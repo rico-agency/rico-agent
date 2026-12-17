@@ -19,12 +19,12 @@ npm install -g rico-agent
 Then, in the git repository of your project:
 
 ```sh
-rico init
+rico install
 ```
 
-`rico init` asks a few questions (language, AI tools, way of working). Press Enter to keep each default. Nothing is written before the final confirmation.
+`rico install` asks a few questions (language, way of working, AI tool). Press Enter to keep each default. Nothing is written before the final confirmation.
 
-No Node? Clone the repository and run `./install.sh` instead. To try without installing: `npx rico-agent init`.
+No Node? Clone the repository and run `./install.sh` instead. To try without installing: `npx rico-agent install`.
 
 ## First steps
 
@@ -95,7 +95,7 @@ Each agent has one job. The commands call them for you, and a badge in the termi
 
 ## Two ways of working
 
-You choose at `rico init`, and change with `rico mode`.
+You choose at `rico install`, and change with `rico mode`.
 
 - **Agentic workflow.** The ticket is the source. Plans and analyses are working files, thrown away after delivery. You can let the agents code or code yourself with a guide.
 - **Spec Driven Development.** A written spec is the source of truth. It lives in your repository (`docs/specs` by default) and every line of code traces back to one of its requirements. The agents write all the code. You start with `/rico-spec <feature>`.
@@ -115,7 +115,7 @@ To remove everything: `rico uninstall`. Your project notes in `~/.rico/` are kep
 ## In the terminal
 
 ```sh
-rico init            # install Rico in the current repository
+rico install            # install Rico in the current repository
 rico update          # after updating Rico, or after changing an agent
 rico status          # your projects and their tickets in progress
 rico connect         # your code host, ticket tool and design tool

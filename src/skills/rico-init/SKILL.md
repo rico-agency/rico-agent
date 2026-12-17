@@ -5,7 +5,7 @@ description: Scan of a project linked to Rico — fills in the .rico/PROJECT.md 
 
 # Rico — project scan and agents
 
-Prerequisite: `.rico/` exists at the repository root (link set by `rico init`) with `rico.json`. Otherwise, tell the user to run `rico init` in the repository and stop.
+Prerequisite: `.rico/` exists at the repository root (link set by `rico install`) with `rico.json`. Otherwise, tell the user to run `rico install` in the repository and stop.
 
 Never write in the repository: everything goes into `.rico/` (outside git). Ask the questions in the main session, one step at a time, and nothing is written before the user's approval.
 
@@ -44,7 +44,7 @@ Show the user, then write after approval:
 
 Propose one dev agent per detected zone, named `dev-<zone>`, with one sentence on what it does and the stack it knows. Give concrete examples for this project (for example, for a Flutter + Kotlin + Payload monorepo: `dev-front` Flutter, `dev-bff` Kotlin and SDK generation, `dev-cms` Payload; for Rust + KMP: `dev-rust`, `dev-kmp`). Also propose, only if the project justifies it: a `ci` agent (particular CI), `qa` (journeys to run), `ux-ui` (mockups).
 
-The user keeps, renames or removes each proposal. A zone without a dedicated agent is coded by the generic `dev` agent (already installed, with the model chosen at `rico init`): say so. After creation, put the agent name in the zones table of `PROJECT.md`.
+The user keeps, renames or removes each proposal. A zone without a dedicated agent is coded by the generic `dev` agent (already installed, with the model chosen at `rico install`): say so. After creation, put the agent name in the zones table of `PROJECT.md`.
 
 For each kept agent, write `.rico/agents/<name>.md` in the neutral format:
 

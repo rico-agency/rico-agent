@@ -18,7 +18,7 @@ Never try a change on your real projects. Use a throwaway home:
 
 ```sh
 T=$(mktemp -d); mkdir -p $T/h/repo; git -C $T/h/repo init -q
-HOME=$T/h RICO_HOME=$T/h/.rico ./rico init $T/h/repo --yes
+HOME=$T/h RICO_HOME=$T/h/.rico ./rico install $T/h/repo --yes
 ```
 
 ## Where things are
@@ -35,7 +35,7 @@ HOME=$T/h RICO_HOME=$T/h/.rico ./rico init $T/h/repo --yes
 | The files of a new project folder | `templates/project/` |
 | A file the agents share (who writes it, what it holds) | `contracts/files.json`, then `python3 scripts/validate.py --write` |
 | A check every change must pass | `scripts/validate.py` |
-| A test | `tests/test_<subject>.py`; shared helpers in `tests/support.py` |
+| A test | `tests/test_<subject>.py`; shared helpers in `tests/support.py`. What is drawn in the terminal is tested through a pty (`tests/test_picker.py`) |
 | What Rico says and asks in the terminal, and its French | `rico_cli/ui.py` |
 | Building the files of each AI tool | `rico_cli/build.py` |
 | Links, entry files, git exclusion | `rico_cli/install.py` |
@@ -50,7 +50,7 @@ HOME=$T/h RICO_HOME=$T/h/.rico ./rico init $T/h/repo --yes
 
 These come from how Rico is used; a change that breaks one is not merged.
 
-- **Sources are in English.** The user picks English or French at `rico init`; translations of the CLI go in the `FR` table of `rico_cli/ui.py`.
+- **Sources are in English.** The user picks English or French at `rico install`; translations of the CLI go in the `FR` table of `rico_cli/ui.py`.
 - **Sources are neutral.** An agent or a skill never names an AI tool, a model or a project. What differs per tool goes in `config/tools.json`; what differs per project is read from `.rico/PROJECT.md`.
 - **Never touch what belongs to the user.** Rico never replaces, edits or deletes a file it did not write, in a repository or in a tool's own configuration. A config file with comments is not rewritten.
 - **Nothing visible to git in a project**, except the specs in Spec Driven Development. Everything else is a link or a file excluded through `.git/info/exclude`, line by line.
@@ -85,7 +85,7 @@ writes: [.rico/<folder>/**]
 ## Before you open a pull request
 
 1. `python3 scripts/validate.py` passes: agents, commands, sources in English, contracts, catalogs, docs, then the tests. Add a test for what you changed: a bug gets the test that would have caught it.
-2. A sandbox `rico init` shows nothing skipped and no error, and `git status` of the sandbox repository is empty.
+2. A sandbox `rico install` shows nothing skipped and no error, and `git status` of the sandbox repository is empty.
 3. `README.md`, the pages of `docs/` and `CHANGELOG.md` say what changed, when the user can see it. The README stays short: details go in `docs/`.
 4. One subject per pull request. The title says what changes for the user, in the imperative or as a noun phrase, like the existing commits.
 

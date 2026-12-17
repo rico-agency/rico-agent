@@ -59,7 +59,7 @@ class Modes(Sandbox):
         self.assertTrue(assistant.exists())
 
     def test_french_adds_the_language_note(self):
-        self.rico("init", str(self.repo), stdin="fr\n1\n\n2\n")
+        self.rico("install", str(self.repo), stdin="fr\n1\n\n2\n")
         self.assertIn("in French", self.built("claude/agents/rico-dev.md")[0].read_text())
 
 

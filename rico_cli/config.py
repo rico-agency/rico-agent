@@ -25,17 +25,22 @@ def save_cfg(cfg):
     p.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n")
 
 
-def default_model(harness, meta):
-    tiers = MODELS[harness].get("tiers")
+def tiers_of(harness, cfg=None):
+    """The model of each level for a tool: the ones the user chose at `rico install` when the tool has none of its own, else the catalog's."""
+    return (cfg or {}).get("tiers", {}).get(harness) or MODELS[harness].get("tiers")
+
+
+def default_model(harness, meta, cfg=None):
+    tiers = tiers_of(harness, cfg)
     if not tiers:
         return None, None
     effort = meta.get("effort")
     if effort and effort not in MODELS[harness]["efforts"]:
         effort = "xhigh" if effort == "max" and "xhigh" in MODELS[harness]["efforts"] else None
-    return tiers[meta.get("tier", "standard")], effort
+    return tiers.get(meta.get("tier", "standard")) or None, effort  # no model: the agent uses the model of the session
 
 
 def resolved(cfg, name, harness, meta):
-    model, effort = default_model(harness, meta)
+    model, effort = default_model(harness, meta, cfg)
     chosen = cfg.get("agents", {}).get(name, {}).get(harness, {})
     return chosen.get("model", model), chosen.get("effort", effort)

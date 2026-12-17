@@ -1,4 +1,4 @@
-"""What every test file shares: paths, the answers given to `rico init`, and a throwaway HOME with a git repository."""
+"""What every test file shares: paths, the answers given to `rico install`, and a throwaway HOME with a git repository."""
 import json
 import os
 import re
@@ -15,7 +15,7 @@ sys.dont_write_bytecode = True  # the tests import rico_cli: leave no cache file
 ROOT = Path(__file__).resolve().parent.parent
 RICO = ROOT / "rico"
 TOOLS = json.loads((ROOT / "config/tools.json").read_text())
-# answers to `rico init`, in order: language, way of working, project name, [spec folder in sdd], AI tools; then defaults
+# answers to `rico install`, in order: language, way of working, project name, [spec folder in sdd], AI tools; then defaults
 AGENTIC = "en\n1\n\n{tools}\n"
 SDD = "en\n2\n\n{specs}\n{tools}\n"
 
@@ -53,7 +53,7 @@ class Sandbox(unittest.TestCase):
         return out
 
     def init(self, answers=AGENTIC, tools="all", specs=""):
-        out = self.rico("init", str(self.repo), stdin=answers.format(tools=tools, specs=specs))
+        out = self.rico("install", str(self.repo), stdin=answers.format(tools=tools, specs=specs))
         self.assertNotIn("skipped", out)
         return out
 

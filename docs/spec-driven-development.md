@@ -1,6 +1,6 @@
 # Two ways of working
 
-Rico works in one of two ways. You choose at `rico init`, right after the language, and you can change later:
+Rico works in one of two ways. You choose at `rico install`, right after the language, and you can change later:
 
 ```sh
 rico mode sdd        # Spec Driven Development
@@ -39,9 +39,9 @@ The spec says what the feature must do, as numbered requirements (`R-1`, `R-2`â€
 
 ### Where the specs live
 
-In your repository, in a folder you choose at `rico init` (`docs/specs` by default). They are committed and pushed with the code, after your validation, so they follow your branches and reach your team.
+In your repository, in a folder you choose at `rico install` (`docs/specs` by default). They are committed and pushed with the code, after your validation, so they follow your branches and reach your team.
 
-This is the one thing Rico writes in your repository. Tickets, plans and reports stay outside git. To keep the specs outside git too, answer `-` when `rico init` asks for the folder.
+This is the one thing Rico writes in your repository. Tickets, plans and reports stay outside git. To keep the specs outside git too, answer `-` when `rico install` asks for the folder.
 
 ```
 docs/specs/

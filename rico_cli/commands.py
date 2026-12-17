@@ -10,9 +10,9 @@ from pathlib import Path
 
 from . import core
 from .core import DATA, HARNESSES, HOME, LABELS, MODELS, PREFIX, REFERENCE_TOOLS, RICO, TOOLS, tpath
-from .ui import ask, choose, confirm, say
+from .ui import ask, choose, confirm, interactive, say, tr
 from .sources import sources
-from .config import cfg_path, default_model, load_cfg, save_cfg
+from .config import cfg_path, default_model, load_cfg, resolved, save_cfg, tiers_of
 from .build import MODES, build, pick_specs, specs_dir, with_prefix
 from .install import ENTRY_MARK, apply_install, drop_dead, foreign_link, git_dir, link_rico, owned, plan_install, rico_line, targets
 from .integrations import connect
@@ -27,36 +27,125 @@ def detect_harnesses():
     return found
 
 
+LEVELS = (("strong", "the hardest work: analysis, architecture, review"), ("standard", "everyday code"), ("fast", "simple and quick tasks"))
+
+
+def ask_tiers(cfg, h, agents):
+    """A tool with no models of its own: ask which models are behind it, then the model of each level. Returns the models to offer afterwards."""
+    say(f"  {MODELS[h]['note']}")
+    families, known = MODELS[h]["families"], MODELS[h]["models"]
+    before = dict(tiers_of(h, cfg))
+    saved = cfg.get("tiers", {}).get(h) or {}
+    default = cfg.get("family", {}).get(h) or []
+    default = [default] if isinstance(default, str) else list(default)  # one name in earlier versions
+    question = f"  Which models behind {LABELS[h]}?"
+    if interactive():
+        options = [(k, f["label"]) for k, f in families.items()]
+        if MODELS[h].get("other", True):
+            options.append(("levels", tr("another provider: I name the models")))
+        options.append(("", tr("the model of your session (none set)")))  # one maker, then its models
+        keys = [k for k in choose(question, options, default[:1] or [""], raw=True, multi=False) if k]
+    else:
+        typed = ask(f"{question} One of: {', '.join(families)}, levels, or \"-\" = the model of your session".replace(", levels" if not MODELS[h].get("other", True) else "\0", ""),
+                    ",".join(default) or "-")
+        keys = [k for k in dict.fromkeys(re.split(r"[,\s]+", typed.strip())) if k in families or k == "levels"][:1]
+        keys = keys if keys or typed.strip() == "-" else default
+    mine = [k for k in keys if k in families]
+    chosen = {level: "" for level, _ in LEVELS}
+    if keys:
+        offered = list(dict.fromkeys(m for k in mine for m in families[k]["models"]))  # the models of every provider checked
+        say(f"  The names come from the public catalog models.dev. If one is refused, `/models` in {LABELS[h]} lists yours.")
+        for level, what in LEVELS:
+            names = [n for n, (meta, _) in agents.items() if meta.get("tier", "standard") == level]
+            if not names:
+                continue
+            same = keys == default  # asked again for the same providers: start from what was chosen
+            current = saved.get(level, "") if same and level in saved else families[mine[0]]["examples"][level] if mine else ""
+            ask_level = f"  Model for {what} ({', '.join(names)})?"
+            if interactive():
+                options = [(x, x) for x in dict.fromkeys(offered + ([current] if current else []))]
+                options += [("?", tr("another model…")), ("", tr("the model of your session (none set)"))]
+                model = choose(ask_level, options, [current], raw=True, multi=False)[0]
+                if model == "?":
+                    model = ask("    Model name", current)
+            else:
+                model = ask(f"{ask_level} \"-\" = the model of your session", current or "-")
+                model = "" if model == "-" else model
+            chosen[level] = model
+    else:
+        say("  Each agent will run on the model of your session. To choose models later: `rico models choose`.")
+    cfg.setdefault("tiers", {})[h] = chosen
+    cfg.setdefault("family", {})[h] = keys
+    for name, (meta, _) in agents.items():  # an agent that followed its level keeps following it
+        entry = cfg.get("agents", {}).get(name, {}).get(h)
+        if entry and entry.get("model") == before.get(meta.get("tier", "standard")):
+            entry.pop("model")
+    return list(dict.fromkeys(known + [m for m in chosen.values() if m]))
+
+
 def ask_models(cfg, agents, label):
+    """One table per AI tool: agent, model, effort. The user checks the agents to change, then picks a model and an effort for each."""
     say(f"\n── Model and effort: {label}")
     for h in cfg["harnesses"]:
         if not MODELS[h].get("tiers"):
             say(f"  {LABELS[h]} : {MODELS[h]['note']}")
             continue
-        say(f"\n  {LABELS[h]} — known models: {', '.join(MODELS[h]['models'])}; efforts: {', '.join(MODELS[h]['efforts'])}")
-        rows = []
-        for i, (name, (meta, _)) in enumerate(agents.items(), 1):
-            model, effort = default_model(h, meta)
+        say(f"\n  {LABELS[h]}")
+        models, efforts, session = MODELS[h]["models"], MODELS[h]["efforts"], tr("(session)")
+        if MODELS[h].get("ask"):
+            models = ask_tiers(cfg, h, agents)
+        rows = {}
+        for name, (meta, _) in agents.items():
+            rec = default_model(h, meta, cfg)
             current = cfg.setdefault("agents", {}).setdefault(name, {}).get(h, {})
-            model, effort = current.get("model", model), current.get("effort", effort)
-            rows.append((name, model, effort))
-            say(f"    {i}. {name:18} recommended: {model}{' / ' + effort if effort else ''}")
-        keep = ask("  Enter = keep all, otherwise numbers of the agents to change", "")
-        change = {int(x) for x in re.findall(r"\d+", keep)}
-        for i, (name, model, effort) in enumerate(rows, 1):
-            m, e = "", ""
-            if i in change:
+            rows[name] = (current.get("model", rec[0]), current.get("effort", rec[1]), rec)
+        a, m, e = tr("Agent|Model|Effort").split("|")
+        wide = max(len(a), *(len(n) for n in rows)) + 2
+        wide_m = max(len(m), *(len(r[0] or session) for r in rows.values())) + 2
+        line = lambda name, model, effort: f"{name:<{wide}}{model or session:<{wide_m}}{effort or '—'}"
+        if interactive():
+            change = choose("  Check the agents to change. Enter with none checked keeps them all.", [(n, line(n, r[0], r[1])) for n, r in rows.items()], [],
+                            raw=True, required=False, header=line(a, m, e), summary=list(rows), empty="all kept")
+            picked = {name: pick_model(h, name, rows[name], models, efforts) for name in change}
+        else:  # no terminal to draw in: the table, then numbers typed on a line
+            print(f"       {line(a, m, e)}")
+            for i, (n, r) in enumerate(rows.items(), 1):
+                print(f"   {i:>2}. {line(n, r[0], r[1])}")
+            numbers = {int(x) for x in re.findall(r"\d+", ask("  Numbers of the agents to change, or Enter to keep them all", ""))}
+            picked = {}
+            for i, (name, (model, effort, _)) in enumerate(rows.items(), 1):
+                if i not in numbers:
+                    continue
                 parts = ask(f"    {name}: \"model effort\" (a dash keeps the value, e.g. \"- low\")", "").split()
-                m = parts[0] if parts and parts[0] != "-" else ""
-                e = parts[1] if len(parts) > 1 and parts[1] != "-" else ""
-            if m and m not in MODELS[h]["models"]:
-                say(f"    ⚠ {m} is not in the known list for {LABELS[h]}: check that your provider has it.")
-            if e and e not in MODELS[h]["efforts"]:
-                say(f"    ⚠ unknown effort {e} for {LABELS[h]}, recommendation kept.")
-                e = ""
-            if not m and not e:
-                say(f"    → {name}: recommendation kept ({model}{' / ' + effort if effort else ''})")
-            cfg["agents"][name][h] = {"model": m or model, **({"effort": e or effort} if (e or effort) else {})}
+                new_m = parts[0] if parts and parts[0] != "-" else model
+                new_e = parts[1] if len(parts) > 1 and parts[1] != "-" else effort
+                if new_e and new_e not in efforts:
+                    say(f"    ⚠ unknown effort {new_e} for {LABELS[h]}, recommendation kept.")
+                    new_e = effort
+                picked[name] = (new_m, new_e)
+        for name, (model, effort, rec) in rows.items():
+            new_m, new_e = picked.get(name, (model, effort))
+            if new_m and new_m not in models:
+                say(f"    ⚠ {new_m} is not in the known list for {LABELS[h]}: check that your provider has it.")
+            if name in picked:
+                say(f"    → {line(name, new_m, new_e)}")
+            follows = MODELS[h].get("ask") and new_m == rec[0]  # left to its level: a later change of the level reaches it
+            cfg["agents"][name][h] = {**({"model": new_m} if new_m and not follows else {}), **({"effort": new_e} if new_e else {})}
+
+
+def pick_model(h, name, row, models, efforts):
+    """The model then the effort of one agent, each from a list where the recommended value is marked."""
+    model, effort, (rec_model, rec_effort) = row
+    mark = lambda value, rec: f"{value}{tr('  (recommended)') if value == rec else ''}"
+    options = [(x, mark(x, rec_model)) for x in dict.fromkeys(models + ([model] if model else []))] + [("?", tr("another model…"))]
+    if MODELS[h].get("ask"):
+        options.append(("", tr("the model of your session (none set)")))
+    new_m = choose(f"  {name}: which model?", options, [model or ""], raw=True, multi=False)[0]
+    if new_m == "?":
+        new_m = ask("    Model name", model or "")
+    options = [("", tr("the tool's default"))] + [(x, mark(x, rec_effort)) for x in efforts]
+    new_e = choose(f"  {name}: which effort?", options, [effort or ""], raw=True, multi=False)[0]
+    return new_m, new_e
 
 
 def recap(cfg, actions, skipped):
@@ -64,9 +153,14 @@ def recap(cfg, actions, skipped):
     say(f"Project {cfg['project']} — repo {cfg['repo']} — folder {DATA / cfg['project']}")
     say(f"AI tools: {', '.join(LABELS[h] for h in cfg['harnesses'])} — scope of generic agents: {cfg['scope']}"
         f" — language: {cfg.get('lang', 'en')} — mode: {MODES[cfg.get('mode', 'agentic')]}")
+    metas = {**sources(RICO / "src")[0], **sources(DATA / cfg["project"])[0]}
     for name, per in sorted(cfg.get("agents", {}).items()):
-        say(f"  {name:18} " + " · ".join(f"{LABELS[h]} {v['model']}{'/' + v['effort'] if v.get('effort') else ''}"
-                                         for h, v in per.items() if h in cfg["harnesses"]))
+        shown = []
+        for h, v in per.items():
+            if h in cfg["harnesses"]:
+                model, effort = resolved(cfg, name, h, metas[name][0]) if name in metas else (v.get("model"), v.get("effort"))
+                shown.append(f"{LABELS[h]} {model or tr('(session)')}{'/' + effort if effort else ''}")
+        say(f"  {name:18} " + " · ".join(shown))
     say(f"\nTo install: {len(actions)} links")
     for _, dest in actions[:40]:
         say(f"  + {dest}")
@@ -96,7 +190,7 @@ def install_hook(cfg):
     say(f"  + hook {hook}")
 
 
-def cmd_init(args):
+def cmd_install(args):
     core.YES = "--yes" in args
     args = [a for a in args if a != "--yes"]
     repo = Path(args[0] if args else os.getcwd()).expanduser().resolve()
@@ -136,7 +230,10 @@ def cmd_init(args):
             say(f"  ℹ {p} exists: Rico will add links without replacing anything.")
 
     say("\n── 2. AI tools")
-    cfg["harnesses"] = choose("Which AI tools do you use (OpenCode, Claude Code…)?", [(h, LABELS[h]) for h in HARNESSES], cfg.get("harnesses") or found or ["opencode"])
+    wanted = cfg.get("harnesses") or found or ["opencode"]
+    # one AI tool in the terminal; several remain possible by numbers, for scripts
+    cfg["harnesses"] = choose("Which AI tool do you use (OpenCode, Claude Code…)?", [(h, LABELS[h]) for h in HARNESSES],
+                              wanted[:1] if interactive() else wanted, multi=not interactive())
 
     unrun = [LABELS[h] for h in cfg["harnesses"] if h not in REFERENCE_TOOLS]
     if unrun:
@@ -193,13 +290,10 @@ def cmd_init(args):
 
     connect(cfg)
 
-    say("\n── 7. Scan and project agents")
-    if confirm("Scan the project to fill the project sheet and rules, and propose code agents?"):
-        cmd = "/rico-init"
-        say(f"  Open {', '.join(LABELS[h] for h in cfg['harnesses'])} in {repo} and run {cmd}.")
-        say("  It scans the project, establishes .rico/ARCHITECTURE.md, fills .rico/PROJECT.md and .rico/rules/, checks MCPs,"
-            "\n  proposes code agents with their model and effort, then runs `rico update` to install them.")
-    say(f"\n── 8. Done\n  Project folder: {home}\n  Backup: `rico backup` · Remove: `rico uninstall {project}`")
+    say(f"\n── 7. Done\n  Project folder: {home}\n  Backup: `rico backup` · Remove: `rico uninstall {project}`")
+    say(f"\n  ➜ Next, the architecture scan: open {', '.join(LABELS[h] for h in cfg['harnesses'])} in {repo} and run /rico-init."
+        "\n    It reads your code, proposes the architecture, the project sheet and the rules,"
+        "\n    and dev agents specific to your code when the project has distinct parts. Nothing is written without your approval.")
     if "_npx" in RICO.parts or "/_npx/" in str(RICO):
         say("  ℹ Run through npx: this copy of Rico is temporary. Later, run its commands as `npx rico-agent <command>`, or install it once with `npm install -g rico-agent` to get `rico`.")
 
@@ -245,10 +339,23 @@ def cmd_set(args):
 
 
 def cmd_models(args):
+    """rico models [tool] lists what Rico knows; rico models choose [project] asks again the models of a project."""
+    if args[:1] == ["choose"]:
+        project = args[1] if len(args) > 1 else current_project()
+        cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
+        agents = {**sources(RICO / "src")[0], **sources(DATA / project)[0]}
+        if cfg.get("mode") == "sdd":
+            agents.pop("dev-assistant", None)
+        ask_models(cfg, agents, "agents")
+        save_cfg(cfg)
+        return cmd_update([project])
     for h in args or HARNESSES:
         info = MODELS[h]
         if not info.get("tiers"):
             say(f"{LABELS[h]} : {info['note']}")
+            continue
+        if info.get("ask"):
+            say(f"{LABELS[h]} : {info['note']} `rico models choose`\n  models: {', '.join(info['models'])}")
             continue
         say(f"{LABELS[h]} : strong={info['tiers']['strong']} standard={info['tiers']['standard']} fast={info['tiers']['fast']}"
             f"\n  models: {', '.join(info['models'])}\n  efforts: {', '.join(info['efforts'])}")
@@ -273,7 +380,7 @@ def cmd_link(args):
 
 def cmd_status(_):
     if not DATA.exists():
-        say("No project. Run `rico init` in a repo.")
+        say("No project. Run `rico install` in a repo.")
         return
     for home in sorted(p for p in DATA.iterdir() if p.is_dir()):
         cfg = load_cfg(home.name) or {}
@@ -358,7 +465,7 @@ def cmd_extend(args):
 
 
 def pick_mode(default):
-    keys = choose("Which way of working?", list(MODES.items()), [default])
+    keys = choose("Which way of working?", list(MODES.items()), [default], multi=False)
     return keys[0] if keys else default
 
 

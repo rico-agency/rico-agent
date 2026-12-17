@@ -1,4 +1,8 @@
 """What Rico says and asks in the terminal, in English or French."""
+import os
+import shutil
+import sys
+
 from . import core
 
 
@@ -8,6 +12,24 @@ FR = [
     ("Spec Driven Development: the spec (R-n requirements) is the source of truth and lives on; /spec → /plan → /do → review against the spec → /pr.",
      "Spec Driven Development : la spec (exigences R-n) est la source de vérité et vit dans le temps ; /spec → /plan → /do → revue face à la spec → /pr."),
     ("Which way of working?", "Quelle façon de travailler ?"),
+    ("↑/↓ move · Space check or uncheck · a all or none · Enter confirm", "↑/↓ se déplacer · Espace cocher ou décocher · a tout ou rien · Entrée valider"),
+    ("↑/↓ move · Enter confirm", "↑/↓ se déplacer · Entrée valider"),
+    ("Agent|Model|Effort", "Agent|Modèle|Puissance"), ("Check the agents to change. Enter with none checked keeps them all.", "Coche les agents à changer. Entrée sans rien cocher les garde tous."),
+    ("all kept", "tous gardés"), ("(session)", "(session)"),
+    ("OpenCode has no models of its own: they come from the providers you set up.", "OpenCode n'a pas de modèles à lui : ils viennent des fournisseurs que tu as configurés."),
+    ("Which models behind ", "Quels modèles derrière "),
+    ("GitHub Copilot gives access to models of several makers: choose which ones your agents use.", "GitHub Copilot donne accès aux modèles de plusieurs éditeurs : choisis ceux que tes agents utilisent."),
+    (", or \"-\" = the model of your session", ", ou « - » = le modèle de ta session"), ("? One of: ", " ? Un parmi : "),     ("levels, or \"-\" = the model of your session", "levels, ou « - » = le modèle de ta session"),
+    ("The names come from the public catalog models.dev. If one is refused, `/models` in ", "Les noms viennent du catalogue public models.dev. Si l'un est refusé, `/models` dans "),
+    (" lists yours.", " liste les tiens."), ("GitHub Copilot (Claude, GPT, Gemini, Grok…)", "GitHub Copilot (Claude, GPT, Gemini, Grok…)"),
+    ("another provider: I name the models", "un autre fournisseur : je donne les modèles"),
+    ("Each agent will run on the model of your session. To choose models later: `rico models choose`.", "Chaque agent tournera sur le modèle de ta session. Pour choisir des modèles plus tard : `rico models choose`."),
+    ("GPT (OpenAI, the models of Codex)", "GPT (OpenAI, les modèles de Codex)"),
+    ("Model for the hardest work: analysis, architecture, review", "Modèle pour le travail le plus difficile : analyse, architecture, revue"),
+    ("Model for everyday code", "Modèle pour le code de tous les jours"), ("Model for simple and quick tasks", "Modèle pour les tâches simples et rapides"),
+    ("the model of your session (none set)", "le modèle de ta session (aucun réglé)"), ('"-" = the model of your session', "« - » = le modèle de ta session"), (": which model?", " : quel modèle ?"), (": which effort?", " : quelle puissance ?"), ("  (recommended)", "  (recommandé)"),
+    ("another model…", "un autre modèle…"), ("the tool's default", "celle par défaut de l'outil"), ("Model name", "Nom du modèle"),
+    ("Numbers of the agents to change, or Enter to keep them all", "Numéros des agents à changer, ou Entrée pour les garder tous"), ("check at least one", "coche au moins une case"),
     ("Run through npx: this copy of Rico is temporary. Later, run its commands as `npx rico-agent <command>`, or install it once with `npm install -g rico-agent` to get `rico`.", "Lancé par npx : cette copie de Rico est temporaire. Ensuite, lance ses commandes avec `npx rico-agent <commande>`, ou installe-le une fois avec `npm install -g rico-agent` pour avoir `rico`."),
     ("written from their documentation, not yet run: check the five points of \"First run in an AI tool\" (docs/ai-tools.md).", "écrits d'après leur documentation, pas encore essayés : vérifie les cinq points de « First run in an AI tool » (README)."),
     ("No .rico here: name the project.", "Pas de .rico ici : donne le nom du projet."),
@@ -18,27 +40,25 @@ FR = [
     ("── 1. Detection", "── 1. Détection"),
     ("── 2. AI tools", "── 2. Outils IA"), ("── 3. Models", "── 3. Modèles"),
     ("── 4. Scope", "── 4. Portée"), ("── 5. Summary", "── 5. Récapitulatif"), ("── 6. Install", "── 6. Installation"),
-    ("── 7. Scan and project agents", "── 7. Scan et agents du projet"), ("── 8. Done", "── 8. Fin"),
+    ("── 7. Done", "── 7. Fin"),
     ("── Integrations", "── Intégrations"), ("══ Summary", "══ Récapitulatif"), ("── Model and effort: ", "── Modèle et effort : "),
     ("Project name", "Nom du projet"), ("Existing configuration found", "Configuration existante trouvée"),
     ("its choices are the defaults.", "ses choix servent de défauts."), ("Installed AI tools: ", "Outils IA installés : "),
     ("Repo ", "Dépôt "), ("is a link to", "est un lien vers"), ("(outside Rico): Rico will not write into it.", "(hors Rico) : Rico n'écrira pas dedans."),
     ("exists: Rico will add links without replacing anything.", "existe : Rico y ajoutera des liens sans rien remplacer."),
-    ("Which AI tools do you use (OpenCode, Claude Code…)?", "Quels outils IA utilises-tu (OpenCode, Claude Code…) ?"),         ("generic agents linked in this repo only · global: available in all your projects", "agents génériques liés dans ce dépôt seulement · global : disponibles dans tous tes projets"),
+    ("Which AI tool do you use (OpenCode, Claude Code…)?", "Quel outil d'IA utilises-tu (OpenCode, Claude Code…) ?"),         ("generic agents linked in this repo only · global: available in all your projects", "agents génériques liés dans ce dépôt seulement · global : disponibles dans tous tes projets"),
     ("Scope (project/global)", "Portée (project/global)"), ("Install?", "J'installe ?"), ("Nothing installed. Choices saved in", "Rien d'installé. Choix enregistrés dans"),
     ("Link every new worktree automatically (git post-checkout hook)?", "Relier automatiquement chaque nouveau worktree (hook git post-checkout) ?"),
     ("already present", "déjà présent"), (" links · excluded from git", " liens · exclus de git"),
-    ("Scan the project to fill the project sheet and rules, and propose code agents?", "Scanner le projet pour remplir la fiche et les règles, et proposer des agents de code ?"),
+    ("➜ Next, the architecture scan: open ", "➜ Ensuite, le scan d'architecture : ouvre "),
+    ("It reads your code, proposes the architecture, the project sheet and the rules,", "Il lit ton code, propose l'architecture, la fiche du projet et les règles,"),
+    ("and dev agents specific to your code when the project has distinct parts. Nothing is written without your approval.", "et des agents de dev propres à ton code quand le projet a des parties distinctes. Rien n'est écrit sans ton accord."),
     ("Open ", "Ouvre "), (" in /", " dans /"), (" and run ", " et lance "),
-    ("It scans the project, establishes .rico/ARCHITECTURE.md, fills .rico/PROJECT.md and .rico/rules/, checks MCPs,", "Il scanne le projet, établit .rico/ARCHITECTURE.md, remplit .rico/PROJECT.md et .rico/rules/, vérifie les MCP,"),
-    ("proposes code agents with their model and effort, then runs `rico update` to install them.", "propose des agents de code avec leur modèle et leur effort, puis lance `rico update` pour les installer."),
     ("Project folder: ", "Dossier projet : "), ("Backup: ", "Sauvegarde : "), ("Remove: ", "Retrait : "),
     ("Project ", "Projet "), (" — repo ", " — dépôt "), (" — folder ", " — dossier "), ("AI tools: ", "Outils IA : "),
     ("scope of generic agents: ", "portée des agents génériques : "), (" — language: ", " — langue : "), ("none", "aucun"),
     ("To install: ", "À installer : "), (" links", " liens"), ("… and ", "… et "), (" more", " autres"), ("skipped: ", "ignoré : "), ("already exists", "existe déjà"),
-    ("known models: ", "modèles connus : "), ("; efforts: ", " ; efforts : "), ("recommended: ", "recommandé : "),
-    ("Enter = keep all, otherwise numbers of the agents to change", "Entrée = tout garder, sinon numéros des agents à changer"),
-    ("(a dash keeps the value, e.g.", "(un tiret garde la valeur, ex."), ("model effort", "modèle effort"),
+            ("(a dash keeps the value, e.g.", "(un tiret garde la valeur, ex."), ("model effort", "modèle effort"),
     ("is not in the known list for", "n'est pas dans la liste connue de"), ("check that your provider has it.", "vérifie qu'il existe chez ton fournisseur."),
     ("unknown effort", "effort inconnu pour"), ("recommendation kept", "recommandation retenue"),
     ("Numbers separated by commas, \"all\", or Enter for the default", "Numéros séparés par des virgules, « tout », ou Entrée pour le défaut"),
@@ -62,7 +82,7 @@ FR = [
     ("MCP name already configured", "Nom du MCP déjà configuré"), ("CLI command", "Commande CLI"), ("API base URL", "URL de base de l'API"),
     ("Environment variable holding the token", "Variable d'environnement qui contient le jeton"),
     ("Not added: once you add it, tell Rico: ", "Non ajouté : une fois ajouté, préviens Rico : "), ("in your shell profile (or the keychain). Never in .rico.", "dans ton profil shell (ou le trousseau). Jamais dans .rico."), ("rebuilt, ", "recompilé, "), (" new links, ", " nouveaux liens, "), (" dead links removed.", " liens morts retirés."),
-    ("No project. Run `rico init` in a repo.", "Aucun projet. Lance `rico init` dans un dépôt."), ("dead links: ", "liens morts : "),
+    ("No project. Run `rico install` in a repo.", "Aucun projet. Lance `rico install` dans un dépôt."), ("dead links: ", "liens morts : "),
     ("own agents", "agents propres"), ("generic agents", "agents génériques"), ("scope ", "portée "), ("To remove: ", "À retirer : "),
     ("Remove? (the project's ~/.rico folder is kept)", "Je retire ? (le dossier ~/.rico du projet est gardé)"), ("Removed. Data kept in", "Retiré. Données gardées dans"),
     ("hook not installed. Link a worktree with", "hook non installé. Relier un worktree avec"), ("<folder>", "<dossier>"),
@@ -100,9 +120,96 @@ def confirm(prompt, default=True):
     return answer.startswith(("y", "o"))
 
 
-def choose(prompt, options, defaults, raw=False):
-    """options: [(key, label)]; returns the chosen keys. raw: labels come from the sources, never translated."""
+def interactive():
+    """A real terminal on both sides: the list with checkboxes can be drawn and keys read one by one."""
+    if core.YES or not (sys.stdin.isatty() and sys.stdout.isatty()) or os.environ.get("TERM") in (None, "", "dumb"):
+        return False
+    try:
+        import termios  # noqa: F401  (absent outside macOS and Linux)
+        import tty  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+def read_key(fd):
+    """One key press, as a word: up, down, space, enter, all, or the character typed."""
+    ch = os.read(fd, 1)
+    if ch == b"\x1b":
+        seq = os.read(fd, 2)
+        return {b"[A": "up", b"[B": "down", b"OA": "up", b"OB": "down"}.get(seq, "")
+    return {b" ": "space", b"\r": "enter", b"\n": "enter", b"k": "up", b"j": "down", b"a": "all", b"\x03": "stop", b"\x04": "enter"}.get(ch, "")
+
+
+def pick(labels, checked, multi, required=True, summary=None, empty=""):
+    """Checkboxes (multi) or a single choice, moved with the arrows. Returns the indexes kept.
+    required: at least one box; summary: shorter labels for the line that replaces the list; empty: that line when no box is checked."""
+    import termios
+    import tty
+    fd, out = sys.stdin.fileno(), sys.stdout
+    checked, cursor = set(checked), min(checked) if checked else 0
+    height = min(len(labels), max(3, shutil.get_terminal_size((80, 24)).lines - 4))  # a window on a long list
+    hint = tr("↑/↓ move · Space check or uncheck · a all or none · Enter confirm" if multi else "↑/↓ move · Enter confirm")
+    warn, drawn = "", 0
+
+    def draw():
+        nonlocal drawn
+        top = max(0, min(cursor - height // 2, len(labels) - height))
+        lines = []
+        for i in range(top, top + height):
+            box = ("[x]" if i in checked else "[ ]") if multi else ("(•)" if i == cursor else "( )")
+            lines.append(f"  {'❯' if i == cursor else ' '} {box} {labels[i]}")
+        more = f"  … {top + height + 1}-{len(labels)}" if top + height < len(labels) else ""
+        lines.append(f"  {hint}{more}{'  — ' + warn if warn else ''}")
+        out.write((f"\x1b[{drawn}A" if drawn else "") + "".join(f"\r\x1b[2K{line}\n" for line in lines))
+        out.flush()
+        drawn = len(lines)
+
+    saved = termios.tcgetattr(fd)
+    out.write("\x1b[?25l")
+    try:
+        tty.setcbreak(fd)
+        while True:
+            draw()
+            key = read_key(fd)
+            warn = ""
+            if key == "up":
+                cursor = (cursor - 1) % len(labels)
+            elif key == "down":
+                cursor = (cursor + 1) % len(labels)
+            elif key == "space" and multi:
+                checked ^= {cursor}
+            elif key == "all" and multi:
+                checked = set() if len(checked) == len(labels) else set(range(len(labels)))
+            elif key == "stop":
+                raise KeyboardInterrupt
+            elif key == "enter":
+                if not multi:
+                    checked = {cursor}
+                if checked or not required:
+                    break
+                warn = tr("check at least one")
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, saved)
+        out.write("\x1b[?25h")
+        out.flush()
+    kept = sorted(checked)
+    out.write(f"\x1b[{drawn}A\x1b[J  ✓ {', '.join((summary or labels)[i] for i in kept) or empty}\n")  # replace the list by what was kept
+    out.flush()
+    return kept
+
+
+def choose(prompt, options, defaults, raw=False, multi=True, required=True, header="", summary=None, empty=""):
+    """options: [(key, label)]; returns the chosen keys. raw: labels come from the sources, never translated.
+    In a terminal: checkboxes (multi) or a single choice, preselected with the defaults. Otherwise: numbers typed on a line."""
     say(prompt)
+    if interactive():
+        keys = [k for k, _ in options]
+        if header:
+            print(f"        {header}")  # above the labels, after the cursor and the box
+        kept = pick([label if raw else tr(label) for _, label in options], [keys.index(k) for k in defaults if k in keys], multi,
+                    required, summary, tr(empty))
+        return [keys[i] for i in kept]
     for i, (key, label) in enumerate(options, 1):
         print(f"  {i}. {label if raw else tr(label)}{tr('  (default)') if key in defaults else ''}")
     raw = ask("Numbers separated by commas, \"all\", or Enter for the default", "")

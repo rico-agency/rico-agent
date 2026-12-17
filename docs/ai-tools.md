@@ -1,6 +1,6 @@
 # AI tools
 
-Rico writes its agents and commands once, then installs them in the format of each AI tool you choose at `rico init`. You can choose several: the same commands then work in each of them.
+Rico writes its agents and commands once, then installs them in the format of each AI tool you choose at `rico install`. You can choose several: the same commands then work in each of them.
 
 ## How well each tool is known
 
@@ -9,11 +9,11 @@ Rico writes its agents and commands once, then installs them in the format of ea
 | Reference | Claude Code, OpenCode, Codex | Rico is built and checked against these first. |
 | Not yet run | every other tool of the table below | Written from the tool's public documentation. Folders, file formats and model names have not been checked in the tool itself. |
 
-`rico init` tells you when you choose a tool that has not been run yet. Please [report](https://github.com/rico-agency/rico-agent/issues) what does not match: it is the fastest way to make a tool a reference one.
+`rico install` tells you when you choose a tool that has not been run yet. Please [report](https://github.com/rico-agency/rico-agent/issues) what does not match: it is the fastest way to make a tool a reference one.
 
 ## First run in an AI tool
 
-The first time you use a tool, check these five points once, in a repository where you ran `rico init`:
+The first time you use a tool, check these five points once, in a repository where you ran `rico install`:
 
 1. **The commands are there.** Type `/rico-` and look for `/rico-plan`, `/rico-build`… In a tool without commands, look for skills of the same names.
 2. **The agents are there.** Ask "which agents do you have?" and look for `rico-reviewer`, `rico-analyst`… In a tool without agents, look for the skills `rico-role-reviewer`, `rico-role-analyst`…
@@ -52,14 +52,25 @@ Not supported: Aider and Continue (no documented skills or agents), Roo Code (di
 
 ## Models
 
-Each agent has a level: strong, standard or fast. Rico turns that level into a model of your tool, and `rico init` shows the table before installing. To see or change it later:
+Each agent has a level: strong, standard or fast. Rico turns that level into a model of your tool, and `rico install` shows the table before installing. To see or change it later:
 
 ```sh
 rico models                                   # the models Rico knows, per tool
+rico models choose                            # choose again the model and effort of the agents
 rico set <project> <agent> <tool> <model>     # name a model for one agent
 ```
 
-Rico has a model list for Claude Code, OpenCode, Codex, Cursor, Gemini CLI, Devin, Junie, Qwen Code, Factory Droid and Augment. In the other tools, agents use the model of your session unless you name one with `rico set`.
+Rico has a model list for Claude Code, Codex, Cursor, Gemini CLI, Devin, Junie, Qwen Code, Factory Droid and Augment. In the other tools, agents use the model of your session unless you name one with `rico set`.
+
+**GitHub Copilot** gives access to models of several makers, so `rico install` asks which ones your agents use: Claude, GPT, Gemini, or Grok, Kimi and MAI Code. Pick one, then keep or change the model proposed for each level of work. Or keep the model of your session. Switch at any time with `rico models choose`.
+
+**OpenCode** is a case apart too: its models come from the providers you set up, so `rico install` asks which ones are behind it.
+
+| Answer | What the agents use |
+|---|---|
+| One of Claude, GPT, Gemini, GitHub Copilot, DeepSeek, Mistral, Grok, OpenRouter | Rico proposes a model of that provider for each level of work: the hardest work, everyday code, quick tasks. You keep it, pick another, or type yours. GitHub Copilot lists every model it offers (Claude, GPT, Gemini, Grok, Kimi, MAI). The names come from the public catalog models.dev; if one is refused, `/models` in OpenCode lists yours. |
+| Another provider | you name the model of each level yourself, as `provider/model` |
+| The model of your session | no model is set: each agent runs on the model you are using. This is the default, and it always works. Choose models later with `rico models choose`. |
 
 ## Agents that must not write
 

@@ -7,7 +7,7 @@ from support import AGENTIC, Sandbox, TOOLS, frontmatter
 
 class Install(Sandbox):
     def test_yes_mode_installs_and_leaves_git_clean(self):
-        out = self.rico("init", str(self.repo), "--yes")
+        out = self.rico("install", str(self.repo), "--yes")
         self.assertNotIn("skipped", out)
         self.assertTrue((self.repo / ".rico").is_symlink())
         self.assertEqual(self.git("status", "--short"), "")
@@ -60,7 +60,7 @@ class Install(Sandbox):
 
     def test_second_init_keeps_choices_and_warns_nothing(self):
         self.init(tools="2")
-        out = self.rico("init", str(self.repo), "--yes")
+        out = self.rico("install", str(self.repo), "--yes")
         self.assertNotIn("skipped", out)
         self.assertNotIn("hook not installed", out)
         self.assertEqual(self.cfg()["harnesses"], ["claude"])
@@ -87,7 +87,7 @@ class Install(Sandbox):
         theirs = self.repo / ".claude/agents/rico-dev.md"
         theirs.parent.mkdir(parents=True)
         theirs.write_text("theirs\n")
-        out = self.rico("init", str(self.repo), stdin=AGENTIC.format(tools="2"))
+        out = self.rico("install", str(self.repo), stdin=AGENTIC.format(tools="2"))
         self.assertIn("skipped", out)
         self.assertEqual(theirs.read_text(), "theirs\n")
 

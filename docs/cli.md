@@ -6,14 +6,15 @@
 
 | Command | What it does |
 |---|---|
-| `rico init` | Installs Rico in the repository you are in. |
-| `rico init --yes` | Installs again with the choices you already made, without questions. |
+| `rico install` | Installs Rico in the repository you are in. |
+| `rico install --yes` | Installs again with the choices you already made, without questions. |
 | `rico update` | Rebuilds and reinstalls. Run it after updating Rico or changing an agent. |
 | `rico status` | Lists your projects, their AI tools and their tickets in progress. |
 | `rico mode [agentic\|sdd]` | Changes the [way of working](spec-driven-development.md). |
 | `rico connect` | Sets your code host, ticket tool and design tool. |
 | `rico extend <name>` | Adds your own rules to an agent or a command. |
 | `rico models [tool]` | Shows the models Rico knows for each AI tool. |
+| `rico models choose [project]` | Asks again the model and effort of the agents, then rebuilds. Without a name: the project of the current folder. |
 | `rico set <project> <agent> <tool> <model> [effort]` | Names the model of one agent. |
 | `rico link <project> <folder>` | Links a git worktree to a project. |
 | `rico backup [file.tgz]` | Saves your project folders in one file. |
@@ -22,23 +23,29 @@
 
 `update`, `connect`, `mode` and `uninstall` take the project of the folder you are in when you do not name one.
 
-## `rico init`, question by question
+## `rico install`, question by question
 
 Press Enter to keep a default. Nothing is written before the summary at the end.
+
+Choices are lists you move in with the arrows. Where the terminal cannot draw them (a script, a pipe), Rico asks for numbers on a line instead.
 
 1. **Language**: English or French. The agents answer you and write their files in that language.
 2. **Way of working**: Agentic workflow or Spec Driven Development.
 3. **Project**: Rico finds the repository and proposes a name. In Spec Driven Development, it also asks where the specs go in your repository.
-4. **AI tools**: one or several. Rico shows the ones it finds on your machine. See [AI tools](ai-tools.md).
-5. **Models**: a table with a recommended model for each agent. Enter keeps them all.
+4. **AI tool**: a list where you pick one. The tool found on your machine is already selected: move with the arrows, confirm with Enter. Without a terminal to draw in (a script, a pipe), Rico shows numbers to type instead, and several tools can be given there.
+5. **Models**: OpenCode and GitHub Copilot give access to the models of several makers, so Rico first asks which ones you use. For OpenCode it asks which ones are behind it: Claude, GPT, Gemini, GitHub Copilot, DeepSeek, Mistral, Grok, OpenRouter, or another provider. Pick one, or the model of your session. The model of each level of work is then proposed among those of that provider, and you keep it, pick another, or type one. Then, for each AI tool, a table of the agents with their model and effort. Enter keeps them all. To change some, check them with Space, then pick the model and the effort of each in a list where the recommended value is marked. You can also type the name of a model Rico does not know.
 6. **Scope**: `project` installs in this repository only; `global` makes the agents available in all your projects.
 7. **Summary and confirmation.** Then Rico installs.
 8. **Worktrees**: Rico offers a git hook that links new worktrees on their own.
 9. **Your tools**: code host, ticket tool, design tool. See "Connect your tools" below.
 
-After that, open your AI tool in the project and run `/rico-init` once: Rico reads your code and writes down how the project works.
+`rico install` does not read your code: that needs your AI tool. So it ends by telling you the next step, the architecture scan. Open your AI tool in the project and run `/rico-init` once. It reads your code and proposes, for your approval:
 
-## What `rico init` installs
+- the architecture: the parts of the project, the layers, the decisions that hold the code together;
+- the project sheet and the rules of each part;
+- dev agents specific to your code, one per distinct part (for example `rico-dev-mobile` for a Flutter app and `rico-dev-api` for a Go service), when the project has several.
+
+## What `rico install` installs
 
 - A folder for the project in `~/.rico/`, outside any repository.
 - All of Rico's agents and commands, each named `rico-<name>` (`/rico-build`, `rico-reviewer`…), so none takes the name of a command your AI tool already has, such as `/plan` or `/review`. There is nothing to pick: only `dev-assistant` is left out in Spec Driven Development, where you do not code.

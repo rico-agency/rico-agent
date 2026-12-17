@@ -1,10 +1,11 @@
 """Rico 🐧 — agents, skills and commands written once, installed for Claude Code, OpenCode, Codex and many other AI tools.
 
-  rico init [repo] [--yes]         interactive setup: language, AI tools, agents, models, scope, install
+  rico install [repo] [--yes]         interactive setup: language, AI tools, agents, models, scope, install
   rico update [project]            rebuild and reinstall with the saved choices
   rico set <project> <agent> <tool> <model|-> [effort|-]
                                    set an agent's model and effort (used by the rico-init skill)
   rico models [tool]               known models, efforts and tiers per AI tool
+  rico models choose [project]     choose again the model and effort of the agents
   rico link <project> <folder>     link a worktree to the project
   rico status                      projects, AI tools, agents, tickets in progress
   rico mode [agentic|sdd] [project]  switch between Agentic workflow and Spec Driven Development
@@ -21,7 +22,7 @@ import sys
 
 from .core import VERSION
 from .ui import say
-from .commands import cmd_backup, cmd_connect, cmd_extend, cmd_init, cmd_link, cmd_mode, cmd_models, cmd_set, cmd_status, cmd_uninstall, cmd_update
+from .commands import cmd_backup, cmd_connect, cmd_extend, cmd_install, cmd_link, cmd_mode, cmd_models, cmd_set, cmd_status, cmd_uninstall, cmd_update
 
 
 def main(argv):
@@ -31,8 +32,10 @@ def main(argv):
     if argv[0] in ("-V", "--version", "version"):
         print(f"rico {VERSION}")
         return
-    commands = {"init": cmd_init, "update": cmd_update, "set": cmd_set, "models": cmd_models, "link": cmd_link,
+    commands = {"install": cmd_install, "update": cmd_update, "set": cmd_set, "models": cmd_models, "link": cmd_link,
                 "status": cmd_status, "backup": cmd_backup, "uninstall": cmd_uninstall, "extend": cmd_extend, "connect": cmd_connect, "mode": cmd_mode}
+    if argv[0] == "init":  # the name the command had; /rico-init is now only the scan, in the AI tool
+        sys.exit("`rico init` is now `rico install`. The scan of the project is /rico-init, in your AI tool.")
     if argv[0] not in commands:
         sys.exit(f"Unknown command: {argv[0]}. Commands: {', '.join(commands)}. `rico --help` for the details.")
     try:

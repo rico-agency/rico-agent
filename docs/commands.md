@@ -1,6 +1,6 @@
 # Commands, in detail
 
-You type these commands in your AI tool, in the repository where you ran `rico init`.
+You type these commands in your AI tool, in the repository where you ran `rico install`.
 
 Three things are true for all of them:
 

@@ -124,7 +124,9 @@ def build(cfg, roots, out):
         for h in cfg["harnesses"]:
             model, effort = resolved(cfg, name, h, meta)
             if h == "opencode":
-                fm = ["---", f"description: {q(desc)}", "mode: subagent", f"model: {model}{'#' + effort if effort else ''}"]
+                fm = ["---", f"description: {q(desc)}", "mode: subagent"]
+                if model:  # none: the agent runs on the model of the session
+                    fm.append(f"model: {model}{'#' + effort if effort else ''}")
                 if color:
                     fm.append(f"color: {q(COLORS[color])}")
                 if meta.get("readonly"):

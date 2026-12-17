@@ -5,7 +5,7 @@ You do not need this page to use Rico. It explains where the files are and why y
 ## The idea
 
 - **Written once.** Agents and commands are plain Markdown, in a neutral format that names no AI tool and no project.
-- **Built for each tool.** `rico init` and `rico update` turn them into the files each AI tool expects.
+- **Built for each tool.** `rico install` and `rico update` turn them into the files each AI tool expects.
 - **Kept outside your repository.** Everything lives in `~/.rico/`. Your repository gets links, hidden from git on your machine.
 - **Your project is described once.** The agents know nothing about your project: they read a project sheet that `/rico-init` fills.
 

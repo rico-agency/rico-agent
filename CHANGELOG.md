@@ -12,8 +12,15 @@ First version. Written and tested as a tool (31 automated tests); the agents the
 - **A ticket**: `/refinement`, `/plan`, `/do`, `/review`, `/acceptance-testing`, `/pr`, `/feedback`, `/retro`, chained by `/build`; `/quick` for a small one; `/status` to know where things stand.
 - **Guards**: traceability table per ticket, readiness gate before coding, change along the way, nothing committed, pushed or published without "Validate".
 - **Spec Driven Development**: `/spec`, `/spec import`, `/spec audit`, `/spec product`.
+- **Choices in the terminal**: the AI tool, the way of working and the model provider are picked in a list, preselected (arrows, Enter); agents are checked in a list with checkboxes. Numbers typed on a line remain where there is no terminal.
+- **OpenCode models**: `rico install` asks which models are behind OpenCode (Claude, GPT, Gemini, GitHub Copilot, DeepSeek, Mistral, Grok, OpenRouter, another provider, or the session's model: one choice), then proposes the model of each level of work. The default is the model of the session instead of a fixed provider.
+- **`rico install`**: the terminal command `rico init` is renamed `rico install` (the old name says so). It ends by pointing to `/rico-init` in your AI tool, which is now the only "init": the scan of the project, proposing the architecture, the project sheet, the rules and dev agents specific to your code.
+- **Copilot models**: with GitHub Copilot as AI tool, `rico install` asks which of its models the agents use; `rico models choose` switches later.
+- **Model lists**: Fable 5.2 is offered for Claude Code and behind OpenCode; GitHub Copilot lists every model it offers; the OpenCode ids come from models.dev.
+- **`rico models choose`**: asks the models and efforts again for a project, then rebuilds.
+- **Models at init**: one table per AI tool (agent, model, effort); the agents to change are checked, then model and effort are picked from lists.
 - **Names**: everything is installed as `rico-<name>`; the prefix is no longer a choice.
-- **Agents**: `rico init` no longer asks which agents to install: all of them are, except `dev-assistant` in Spec Driven Development.
+- **Agents**: `rico install` no longer asks which agents to install: all of them are, except `dev-assistant` in Spec Driven Development.
 - **Contracts**: `contracts/files.json` declares every file the agents share (writer, readers, shape); `contracts/README.md` is generated from it.
 - **Validation**: `python3 scripts/validate.py` runs every check, then the tests; it is what CI runs.
 - **Security policy**: `SECURITY.md`.

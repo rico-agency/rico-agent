@@ -178,7 +178,7 @@ def remote_host(repo):
 
 
 def pick(kind, question, default):
-    keys = choose(question, [(k, v["label"]) for k, v in INTEGRATIONS[kind].items()], [default])
+    keys = choose(question, [(k, v["label"]) for k, v in INTEGRATIONS[kind].items()], [default], multi=False)
     return keys[0] if keys else default
 
 

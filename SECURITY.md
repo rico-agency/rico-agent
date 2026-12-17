@@ -14,7 +14,7 @@ Only the latest version is supported.
 
 Knowing this helps to judge a report.
 
-- **It writes in three places**: its own folder `~/.rico/`; links and one entry file in the repositories where you ran `rico init`, all hidden through `.git/info/exclude`; and, only on your yes, an MCP server entry in the configuration file of an AI tool, after a backup of that file.
+- **It writes in three places**: its own folder `~/.rico/`; links and one entry file in the repositories where you ran `rico install`, all hidden through `.git/info/exclude`; and, only on your yes, an MCP server entry in the configuration file of an AI tool, after a backup of that file.
 - **It never replaces a file it did not write**, and never rewrites a configuration file that has comments.
 - **It runs `git`** to find the repository and to install an optional `post-checkout` hook that links new worktrees.
 - **It does not use the network.** The `rico` command downloads nothing and sends nothing.

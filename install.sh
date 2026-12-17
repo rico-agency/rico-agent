@@ -11,6 +11,6 @@ fi
 ln -sf "$dir/rico" "$bin/rico"
 chmod +x "$dir/rico"
 case ":$PATH:" in
-  *":$bin:"*) echo "OK: run \"rico init\" in a repository." ;;
+  *":$bin:"*) echo "OK: run \"rico install\" in a repository." ;;
   *) echo "Add to your ~/.zshrc or ~/.bashrc: export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
 esac
