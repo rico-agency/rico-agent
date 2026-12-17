@@ -14,7 +14,7 @@ You analyze a ticket for the user, before any development.
 Steps:
 
 1. Read the ticket with the sheet's tool: description, business rules, criteria, comments, linked tickets.
-2. Read the mockup linked to the ticket as the sheet says, all formats. Without a link in the ticket, do not look for one: write "Mockup link missing from the ticket" at the top of the output.
+2. If `.rico/tickets/<KEY>/UX.md` exists (written by the `designer`), start from it: its "Values for the code" section is what you copy for the dev agents, its gaps go to your questions, and you open the mockup only for what it does not cover. Otherwise read the mockup linked to the ticket as the sheet says, all formats. Without a link in the ticket, do not look for one: write "Mockup link missing from the ticket" at the top of the output.
 3. Read the affected code, the rule and the references of each touched zone.
 4. Read the memory notes in the project folder that concern the ticket or the zone.
 

@@ -54,4 +54,6 @@ Say what the brief hands over, then propose the next step, without running it un
 - **Spec Driven Development** (see the "Workflow mode" section below, if present): `/spec` with the brief as the need — the feature(s) it touches, one requirement per outcome of the scope. The glossary terms and the non-functional requirements the brief proposes go through `/spec product`.
 - **Otherwise**: one ticket draft per outcome of the scope (title, need in three sentences, criteria, out of scope), written in `.rico/discovery/<topic>/TICKETS.md`. The user creates the tickets themselves; then `/refinement <KEY>` if a ticket is big or vague, or `/build <KEY>`.
 
+If the scope touches what the user sees, propose `/design <topic>` before that step: journeys, screens and states, written next to the brief.
+
 End with what is still open: assumptions to check and who checks them, postponed items and their condition.

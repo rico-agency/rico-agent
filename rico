@@ -44,7 +44,6 @@ def tpath(path, repo=None):
     return HOME / path[2:] if path.startswith("~/") else (repo or Path(".")) / path
 
 
-READ_TOOLS = "Read, Grep, Glob, Bash"
 # Slash commands the AI tool ships itself and that share a name with a Rico command (checked in the tool's docs).
 BUILTIN_NAMES = {"claude": ("plan", "review", "feedback")}
 # How "rerun the same agent with its session ID" is done in each AI tool (appended to the skills).
@@ -352,8 +351,9 @@ def build(cfg, roots, out):
                 fm = ["---", f"name: {pname}", f"description: {q(desc)}", f"model: {model}"]
                 if effort:
                     fm.append(f"effort: {effort}")
-                if meta.get("readonly"):
-                    fm.append(f"tools: {READ_TOOLS}{', Write, Edit' if meta.get('writes') else ''}")
+                if meta.get("readonly") and not meta.get("writes"):
+                    # a deny-list, not an allow-list: `tools:` would also cut the MCP tools (tickets, design, code host)
+                    fm.append("disallowedTools: Write, Edit, NotebookEdit")
                 write(out / "claude/agents" / f"{pname}.md", "\n".join(fm + ["---", ""]) + body + readonly_note(meta))
             elif h == "codex":
                 toml = [f"name = {q(pname)}", f"description = {q(desc)}", f"model = {q(model)}"]
