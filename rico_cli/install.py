@@ -2,7 +2,7 @@
 import subprocess
 from pathlib import Path
 
-from .core import DATA, HOME, RICO, TOOLS, tpath
+from .core import DATA, HOME, PREFIX, RICO, TOOLS, tpath
 from .ui import say
 from .sources import sources
 from .build import pre
@@ -67,7 +67,7 @@ def plan_install(cfg):
 
 def is_generic(item, cfg):
     generic, skills, commands = sources(RICO / "src")
-    prefix = cfg.get("prefix", "")
+    prefix = PREFIX
     names = set(generic) | {s.name for s in skills} | set(commands) | {f"role-{n}" for n in generic}
     stem = item.name.split(".")[0]
     return stem in names or (stem.startswith(prefix) and stem[len(prefix):] in names)
@@ -86,7 +86,7 @@ ENTRY_MARK = "<!-- Rico entry file: written by `rico`, hidden from git, removed 
 
 
 def entry_text(cfg):
-    p = cfg.get("prefix", "")
+    p = PREFIX
     sdd = cfg.get("mode") == "sdd"
     first = (f"`/{pre('spec', p)} <ticket>` first (the spec is the source of truth), then `/{pre('build', p)} <ticket>`" if sdd
              else f"`/{pre('quick', p)} <ticket or fix>` for a small one, `/{pre('build', p)} <ticket>` for a full one")

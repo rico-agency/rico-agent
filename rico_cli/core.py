@@ -21,11 +21,11 @@ def tpath(path, repo=None):
     return HOME / path[2:] if path.startswith("~/") else (repo or Path(".")) / path
 
 
-# Slash commands the AI tool ships itself and that share a name with a Rico command (checked in the tool's docs).
 VERSION = "0.1.0"
 # formats written and read back against a real install; the others come from each tool's documentation only
 REFERENCE_TOOLS = ("opencode", "claude", "codex")
-BUILTIN_NAMES = {"claude": ("plan", "review", "feedback", "status")}
+# every agent, skill and command is installed under this prefix, so none takes the name of a command an AI tool ships (/plan, /review…)
+PREFIX = "rico-"
 # How "rerun the same agent with its session ID" is done in each AI tool (appended to the skills).
 RERUN_NOTES = {"claude": ("\n\n## In Claude Code\n\nAn agent's \"session ID\" is its agent ID. To rerun the same agent, continue it with "
                           "`SendMessage` to that ID: starting the agent again creates a new one with an empty context.\n")}

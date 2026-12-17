@@ -12,6 +12,7 @@ First version. Written and tested as a tool (31 automated tests); the agents the
 - **A ticket**: `/refinement`, `/plan`, `/do`, `/review`, `/acceptance-testing`, `/pr`, `/feedback`, `/retro`, chained by `/build`; `/quick` for a small one; `/status` to know where things stand.
 - **Guards**: traceability table per ticket, readiness gate before coding, change along the way, nothing committed, pushed or published without "Validate".
 - **Spec Driven Development**: `/spec`, `/spec import`, `/spec audit`, `/spec product`.
+- **Names**: everything is installed as `rico-<name>`; the prefix is no longer a choice.
 - **Agents**: `rico init` no longer asks which agents to install: all of them are, except `dev-assistant` in Spec Driven Development.
 - **Contracts**: `contracts/files.json` declares every file the agents share (writer, readers, shape); `contracts/README.md` is generated from it.
 - **Validation**: `python3 scripts/validate.py` runs every check, then the tests; it is what CI runs.

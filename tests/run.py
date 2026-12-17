@@ -3,7 +3,7 @@
 
     python3 tests/run.py              # all the tests
     python3 tests/run.py mcp install  # the files test_mcp.py and test_install.py
-    python3 tests/run.py -k prefix    # the tests whose name contains "prefix"
+    python3 tests/run.py -k worktree  # the tests whose name contains "worktree"
     python3 tests/run.py -v           # one line per test
 """
 import sys

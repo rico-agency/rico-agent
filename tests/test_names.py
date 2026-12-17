@@ -7,7 +7,7 @@ from support import ROOT, Sandbox, frontmatter
 
 
 class Names(Sandbox):
-    def test_everything_is_prefixed_by_default(self):
+    def test_everything_is_named_rico(self):
         self.init(tools="2")
         for p in self.links():
             if p.name != ".rico":
@@ -18,23 +18,18 @@ class Names(Sandbox):
         for agent in ("analyst", "reviewer", "po", "pm", "designer"):
             self.assertNotIn(f"`{agent}`", text)
 
-    def test_prefix_can_be_removed_then_put_back(self):
-        self.init(tools="2")
+    def test_the_prefix_is_not_a_choice(self):
+        out = self.init(tools="2")
+        self.assertNotIn("prefix", out.lower())  # no question, no line in the summary
+        self.assertNotIn("prefix", self.cfg())
         cfg_path = self.data / "repo" / "rico.json"
         cfg = self.cfg()
-        cfg["prefix"] = ""
+        cfg["prefix"] = ""  # bare names chosen with an earlier version
         cfg_path.write_text(json.dumps(cfg))
         self.rico("update")
-        self.assertTrue(any(p.name == "reviewer.md" for p in self.links()))
-        # `rico-init` keeps its own name: only names that do not start with "rico" get the prefix
-        self.assertFalse([p.name for p in self.links() if p.name.startswith("rico-") and not p.name.startswith("rico-init")])
-        cfg = self.cfg()
-        cfg["prefix"] = "rico-"
-        cfg_path.write_text(json.dumps(cfg))
-        self.rico("update")
+        self.assertNotIn("prefix", self.cfg())
         self.assertFalse(any(p.name == "reviewer.md" for p in self.links()))
-        self.assertFalse([p for p in (self.repo / ".claude").rglob("*") if p.is_symlink() and not p.exists()])
-        self.assertNotIn("/reviewer.md", (self.repo / ".git/info/exclude").read_text().replace("rico-reviewer.md", ""))
+        self.assertTrue(any(p.name == "rico-reviewer.md" for p in self.links()))
 
     def test_commands_point_to_something_that_exists(self):
         agents = {p.stem for p in (ROOT / "src/agents").glob("*.md")}

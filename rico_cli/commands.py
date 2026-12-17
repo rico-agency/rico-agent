@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from . import core
-from .core import BUILTIN_NAMES, DATA, HARNESSES, HOME, LABELS, MODELS, REFERENCE_TOOLS, RICO, TOOLS, tpath
+from .core import DATA, HARNESSES, HOME, LABELS, MODELS, PREFIX, REFERENCE_TOOLS, RICO, TOOLS, tpath
 from .ui import ask, choose, confirm, say
 from .sources import sources
 from .config import cfg_path, default_model, load_cfg, save_cfg
@@ -25,23 +25,6 @@ def detect_harnesses():
         if any(shutil.which(b) for b in t.get("bins", [])) or apps or tpath(t["home"]).exists():
             found.append(h)
     return found
-
-
-def existing_names(cfg):
-    """Agents, skills and commands already present under the same name (outside Rico)."""
-    generic, skills, commands = sources(RICO / "src")
-    names = set(generic) | {s.name for s in skills} | set(commands)
-    clashes = []
-    for h in cfg["harnesses"]:
-        for scope in ("project", "global"):
-            for _, dest_dir in targets(cfg, h, scope):
-                if not dest_dir.exists():
-                    continue
-                for item in dest_dir.iterdir():
-                    stem = item.name.split(".")[0]
-                    if stem in names and not (item.is_symlink() and owned(item)):
-                        clashes.append(item)
-    return clashes
 
 
 def ask_models(cfg, agents, label):
@@ -80,7 +63,7 @@ def recap(cfg, actions, skipped):
     say("\n══ Summary")
     say(f"Project {cfg['project']} — repo {cfg['repo']} — folder {DATA / cfg['project']}")
     say(f"AI tools: {', '.join(LABELS[h] for h in cfg['harnesses'])} — scope of generic agents: {cfg['scope']}"
-        f" — prefix: {cfg.get('prefix') or 'none'} — language: {cfg.get('lang', 'en')} — mode: {MODES[cfg.get('mode', 'agentic')]}")
+        f" — language: {cfg.get('lang', 'en')} — mode: {MODES[cfg.get('mode', 'agentic')]}")
     for name, per in sorted(cfg.get("agents", {}).items()):
         say(f"  {name:18} " + " · ".join(f"{LABELS[h]} {v['model']}{'/' + v['effort'] if v.get('effort') else ''}"
                                          for h, v in per.items() if h in cfg["harnesses"]))
@@ -169,19 +152,9 @@ def cmd_init(args):
     for old in ("generic_agents", "known_agents"):  # choices of earlier versions
         cfg.pop(old, None)
 
-    say("\n── 3. Names")
-    for h in cfg["harnesses"]:
-        if h in BUILTIN_NAMES:
-            say(f"  ℹ {LABELS[h]} already has /{', /'.join(BUILTIN_NAMES[h])}: without a prefix, Rico's commands take these names"
-                " and the built-in ones stay reachable only through their aliases.")
-    clashes = existing_names(cfg)
-    if clashes:
-        say("  Names already taken outside Rico:")
-        for c in clashes[:15]:
-            say(f"    {c}")
-    prefix = ask('Name prefix ("-" = none)', cfg.get("prefix", "rico-") or "-")
-    cfg["prefix"] = "" if prefix.lower() in ("-", "none", "aucun") else prefix
+    cfg.pop("prefix", None)  # a choice of earlier versions: names are always rico-<name>
 
+    say("\n── 3. Models")
     ask_models(cfg, generic, "generic agents")
 
     say("\n── 4. Scope")
@@ -195,7 +168,7 @@ def cmd_init(args):
         g_names = list(g_agents) + [s.name for s in g_skills] + list(g_commands)
         for f in home.rglob("*.md"):
             text = f.read_text().replace("{{projet}}", project).replace("{{depot}}", str(repo))
-            f.write_text(with_prefix(text, g_names, cfg["prefix"]))
+            f.write_text(with_prefix(text, g_names, PREFIX))
     cfg["installed"] = cfg.get("installed", [])
     _, proj_skills, _ = sources(home)
     proj_agents, _, _ = sources(home)
@@ -235,7 +208,7 @@ def cmd_update(args):
     project = args[0] if args else current_project()
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     home = DATA / project
-    for old in ("generic_agents", "known_agents"):  # choices of earlier versions: every agent is installed now
+    for old in ("generic_agents", "known_agents", "prefix"):  # choices of earlier versions: every agent, always rico-<name>
         cfg.pop(old, None)
     build(cfg, [RICO / "src", home], home / "dist")
     stale = drop_dead(cfg)
@@ -260,9 +233,8 @@ def cmd_set(args):
     project, agent, harness, model = args[:4]
     effort = args[4] if len(args) > 4 else "-"
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
-    prefix = cfg.get("prefix", "")
-    if prefix and agent.startswith(prefix):
-        agent = agent[len(prefix):]
+    if agent.startswith(PREFIX):
+        agent = agent[len(PREFIX):]
     entry = cfg.setdefault("agents", {}).setdefault(agent, {}).setdefault(harness, {})
     if model != "-":
         entry["model"] = model

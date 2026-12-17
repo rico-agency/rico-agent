@@ -3,7 +3,7 @@ import json
 import re
 import shutil
 
-from .core import DATA, RERUN_NOTES, RICO, TOOLS
+from .core import DATA, PREFIX, RERUN_NOTES, RICO, TOOLS
 from .ui import ask, say
 from .sources import q, sources
 from .config import resolved
@@ -104,7 +104,7 @@ def build(cfg, roots, out):
         agents.update(a)
         skills += s
         commands.update(c)
-    prefix = cfg.get("prefix", "")
+    prefix = PREFIX
     names = list(agents) + [s.name for s in skills] + list(commands)
     lang = with_prefix(mode_note(cfg), names, prefix) + language_note(cfg)
     if cfg.get("mode") != "sdd":
