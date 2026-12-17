@@ -26,7 +26,7 @@ Then, in your AI tool, opened in that repository:
 
 Nothing is committed, pushed or published without your "Validate", and Rico never replaces one of your files. Update with `git -C ~/rico pull` then `rico update`; remove with `rico uninstall`.
 
-**Status: 0.1.0.** The tool is covered by automated tests (`python3 tests/test_rico.py`); the agents have not yet been run on enough real tickets to call their behavior proven. Claude Code, OpenCode and Codex are the reference tools; the others are written from their documentation and marked "not yet run" below. Changes: `CHANGELOG.md`. License: MIT.
+**Status: 0.1.0.** The tool is covered by automated tests (`python3 tests/test_rico.py`); the agents have not yet been run on enough real tickets to call their behavior proven. Claude Code, OpenCode and Codex are the reference tools; the others are written from their documentation and marked "not yet run" below. Changes: `CHANGELOG.md`. Contributing: `CONTRIBUTING.md`. License: MIT.
 
 ## Principle
 

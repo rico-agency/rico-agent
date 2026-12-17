@@ -1,0 +1,89 @@
+# Contributing to Rico
+
+Thanks for helping. Rico is small on purpose: one Python file, a few JSON catalogs, and prompts written once for every AI tool. Read `README.md` first: principle, layout and flows.
+
+## Set up
+
+Needs macOS or Linux, Python 3.11 or later and git. No dependency to install.
+
+```sh
+git clone https://github.com/rico-agency/rico-agent.git
+cd rico-agent
+python3 tests/test_rico.py
+```
+
+Never try a change on your real projects. Use a throwaway home:
+
+```sh
+T=$(mktemp -d); mkdir -p $T/h/repo; git -C $T/h/repo init -q
+HOME=$T/h RICO_HOME=$T/h/.rico ./rico init $T/h/repo --yes
+```
+
+## Where things are
+
+| You want to change | Edit |
+|---|---|
+| What an agent does | `src/agents/<name>.md` |
+| A flow (the steps of a command) | `src/skills/<name>/SKILL.md` |
+| A command's entry | `src/commands/<name>.md` |
+| What Spec Driven Development adds | `src/modes/sdd.md` |
+| An AI tool: folders, formats, MCP file | `config/tools.json` |
+| Models per tool and tier | `config/models.json` |
+| Code hosts, ticket and design tools | `config/integrations.json` |
+| The files of a new project folder | `templates/project/` |
+| Install, build, links, git exclusion | `rico` |
+
+`dist/` is generated: never edit it.
+
+## Rules that do not bend
+
+These come from how Rico is used; a change that breaks one is not merged.
+
+- **Sources are in English.** The user picks English or French at `rico init`; translations of the CLI go in the `FR` table of `rico`.
+- **Sources are neutral.** An agent or a skill never names an AI tool, a model or a project. What differs per tool goes in `config/tools.json`; what differs per project is read from `.rico/PROJECT.md`.
+- **Never touch what belongs to the user.** Rico never replaces, edits or deletes a file it did not write, in a repository or in a tool's own configuration. A config file with comments is not rewritten.
+- **Nothing visible to git in a project**, except the specs in Spec Driven Development. Everything else is a link or a file excluded through `.git/info/exclude`, line by line.
+- **Nothing public without the user's "Validate".** No commit, push, pull request, comment or ticket is created by an agent on its own. Agents cannot ask questions: they write them at the top of their output and the main session asks.
+- **Every stop offers "Validate", "Correct", "Stop"**, at most one more option, and a free answer.
+- **Rico never installs a tool, logs in, or stores a token.** Direct accesses (a CLI, an API token) are information only.
+- **Do not invent a format.** A folder, a frontmatter key or a model name for an AI tool comes from that tool's documentation; link it in the pull request. If the documentation does not say, leave it out.
+
+## Common changes
+
+**An agent.** Create `src/agents/<name>.md` with the neutral frontmatter:
+
+```markdown
+---
+name: <name>
+description: "What it does and when to use it."
+icon: 🔧
+color: blue
+tier: strong | standard | fast
+effort: low | medium | high
+readonly: true | false
+writes: [.rico/<folder>/**]
+---
+```
+
+`readonly: true` without `writes` forbids every write; with `writes`, only those folders. `color` is one of red, blue, green, yellow, purple, orange, pink, cyan. Refer to other agents and commands by their bare name in backticks (`` `analyst` ``, `/plan`): the build adds the prefix.
+
+**A command.** A skill in `src/skills/<name>/SKILL.md` holds the procedure; `src/commands/<name>.md` only loads it. Say which stops ask the user and with which options.
+
+**An AI tool.** Add an entry to `config/tools.json`, modeled on a tool of the same family, then its tiers in `config/models.json` if the tool lets an agent choose its model. Say in the pull request what you ran in the real tool and what you only read in its documentation.
+
+## Before you open a pull request
+
+1. `python3 tests/test_rico.py` passes. Add a test for what you changed: a bug gets the test that would have caught it.
+2. A sandbox `rico init` shows nothing skipped and no error, and `git status` of the sandbox repository is empty.
+3. `README.md` and `CHANGELOG.md` say what changed, when the user can see it.
+4. One subject per pull request. The title says what changes for the user, in the imperative or as a noun phrase, like the existing commits.
+
+The tests check the tool, not how an agent behaves. If you changed a prompt, say in the pull request on which AI tool and which kind of ticket you tried it.
+
+## Reporting a problem
+
+Open an issue with the AI tool and its version, the way of working (Agentic workflow or Spec Driven Development), the command you ran, what you expected and what happened. Remove anything private from what you paste: ticket content, code, tokens.
+
+## License
+
+By contributing, you agree that your contribution is released under the MIT license of this repository.
