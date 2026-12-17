@@ -33,6 +33,7 @@ Nothing is committed, pushed or published without your "Validate", and Rico neve
 - **Generic** (`src/`): roles and flows, identical for every project. They know no project: they read `.rico/PROJECT.md`.
 - **Project-specific** (`~/.rico/<projet>/`, outside any repository): the `PROJECT.md` sheet, rules, memory, dev agents, and per-ticket working files.
 - **In the repository**: only links (`.rico`, `.opencode`, `.claude`, `.codex`, `.agents`), excluded via `.git/info/exclude`. Nothing is committed, the team sees nothing.
+- **One entry file at the root**, also hidden from git: `CLAUDE.local.md` for Claude Code, `AGENTS.md` for the tools that read it. A few lines telling any session to read `.rico/` and to use Rico's commands. Created only if absent: an `AGENTS.md` or `CLAUDE.md` of yours is never touched.
 - **The lasting spec is the code and the tests.** Files in `tickets/` are disposable.
 
 ## Tree
