@@ -29,7 +29,8 @@ class Npm(Sandbox):
         env = dict(os.environ, npm_config_cache=str(self.tmp / "npm-cache"), npm_config_update_notifier="false")
         r = subprocess.run(["npm", "pack", "--dry-run", "--json"], capture_output=True, text=True, cwd=str(ROOT), env=env)
         packed = json.loads(r.stdout)
-        files = {f["path"] for f in (packed[0] if isinstance(packed, list) else packed)["files"]}  # a list up to npm 11, one object after
+        entry = packed[0] if isinstance(packed, list) else next(iter(packed.values()))  # a list up to npm 11, an object by package name after
+        files = {f["path"] for f in entry["files"]}
         for must in ("rico", "rico_cli/cli.py", "rico_cli/core.py", "docs/commands.md", "bin/rico.js", "config/tools.json", "src/agents/dev.md", "src/skills/build/SKILL.md",
                      "templates/project/PROJECT.md", "README.md", "LICENSE", "package.json"):
             self.assertIn(must, files)
