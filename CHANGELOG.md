@@ -12,4 +12,5 @@ First version. Written and tested as a tool (31 automated tests); the agents the
 - **A ticket**: `/refinement`, `/plan`, `/do`, `/review`, `/acceptance-testing`, `/pr`, `/feedback`, `/retro`, chained by `/build`; `/quick` for a small one; `/status` to know where things stand.
 - **Guards**: traceability table per ticket, readiness gate before coding, change along the way, nothing committed, pushed or published without "Validate".
 - **Spec Driven Development**: `/spec`, `/spec import`, `/spec audit`, `/spec product`.
+- **Distribution**: npm package `rico-agent` (`npm install -g rico-agent`, or `npx rico-agent`), a thin Node launcher over the Python script; or a clone and `install.sh`.
 - **Integrations**: `rico connect` for the code host, tickets and design; MCP servers read and added for most tools, tokens never stored by Rico.

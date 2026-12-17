@@ -4,7 +4,7 @@ Thanks for helping. Rico is small on purpose: one Python file, a few JSON catalo
 
 ## Set up
 
-Needs macOS or Linux, Python 3.11 or later and git. No dependency to install.
+Needs macOS or Linux, Python 3.9 or later and git (Node only to try the npm launcher). No dependency to install.
 
 ```sh
 git clone https://github.com/rico-agency/rico-agent.git
@@ -79,6 +79,15 @@ writes: [.rico/<folder>/**]
 4. One subject per pull request. The title says what changes for the user, in the imperative or as a noun phrase, like the existing commits.
 
 The tests check the tool, not how an agent behaves. If you changed a prompt, say in the pull request on which AI tool and which kind of ticket you tried it.
+
+## Releasing
+
+For maintainers. The version lives in two places that a test keeps equal: `VERSION` in `rico` and `version` in `package.json`.
+
+1. Bump both, and add the entry to `CHANGELOG.md`.
+2. `python3 tests/test_rico.py`, then `npm pack --dry-run` to read the list of files that would ship.
+3. Commit, tag `v<version>`, push the commit and the tag.
+4. `npm publish` (first time: `npm login`). A published version cannot be replaced: a mistake means a new version.
 
 ## Reporting a problem
 

@@ -1,0 +1,48 @@
+{
+  "name": "rico-agent",
+  "version": "0.1.0",
+  "description": "Agents, skills and commands written once and installed for Claude Code, OpenCode, Codex and other AI tools: from the idea to the pull request, with nothing committed in your repository.",
+  "bin": {
+    "rico": "bin/rico.js",
+    "rico-agent": "bin/rico.js"
+  },
+  "files": [
+    "bin",
+    "rico",
+    "src",
+    "config",
+    "templates",
+    "assets/logo.svg",
+    "assets/roles.svg",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "python3 tests/test_rico.py"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "keywords": [
+    "ai",
+    "agents",
+    "claude-code",
+    "opencode",
+    "codex",
+    "cli",
+    "workflow",
+    "spec-driven-development"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rico-agency/rico-agent.git"
+  },
+  "homepage": "https://github.com/rico-agency/rico-agent#readme",
+  "bugs": {
+    "url": "https://github.com/rico-agency/rico-agent/issues"
+  },
+  "license": "MIT"
+}

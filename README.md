@@ -8,13 +8,21 @@ The BMAD mechanics (roles, ticket → plan → steps → review → retro, blind
 
 ## Quick start
 
-Needs macOS or Linux, Python 3.11 or later, git, and at least one AI tool (Claude Code, OpenCode, Codex…). Windows is not supported: Rico installs symbolic links.
+Needs macOS or Linux, Python 3.9 or later, git, and at least one AI tool (Claude Code, OpenCode, Codex…). Windows is not supported: Rico installs symbolic links.
+
+With npm (Node 16 or later):
+
+```sh
+npm install -g rico-agent            # once: makes "rico" available in the terminal
+cd ~/Projects/my-project             # a git repository
+rico init                            # answers a few questions; Enter keeps each default
+```
+
+Without installing: `npx rico-agent init`, then `npx rico-agent <command>` for the rest. Or from the sources, with no Node at all:
 
 ```sh
 git clone https://github.com/rico-agency/rico-agent.git ~/rico
 ~/rico/install.sh                    # once: makes "rico" available in the terminal
-cd ~/Projects/my-project             # a git repository
-rico init                            # answers a few questions; Enter keeps each default
 ```
 
 Then, in your AI tool, opened in that repository:
@@ -24,7 +32,7 @@ Then, in your AI tool, opened in that repository:
 3. `/rico-build <ticket>` — a full ticket: plan, code, review, acceptance testing, PR.
 4. `/rico-status` — where things stand and the next command, any time.
 
-Nothing is committed, pushed or published without your "Validate", and Rico never replaces one of your files. Update with `git -C ~/rico pull` then `rico update`; remove with `rico uninstall`.
+Nothing is committed, pushed or published without your "Validate", and Rico never replaces one of your files. Update with `npm update -g rico-agent` (or `git -C ~/rico pull`) then `rico update`; remove with `rico uninstall`.
 
 **Status: 0.1.0.** The tool is covered by automated tests (`python3 tests/test_rico.py`); the agents have not yet been run on enough real tickets to call their behavior proven. Claude Code, OpenCode and Codex are the reference tools; the others are written from their documentation and marked "not yet run" below. Changes: `CHANGELOG.md`. Contributing: `CONTRIBUTING.md`. License: MIT.
 

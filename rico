@@ -64,6 +64,7 @@ FR = [
     ("Spec Driven Development: the spec (R-n requirements) is the source of truth and lives on; /spec → /plan → /do → review against the spec → /pr.",
      "Spec Driven Development : la spec (exigences R-n) est la source de vérité et vit dans le temps ; /spec → /plan → /do → revue face à la spec → /pr."),
     ("Which way of working?", "Quelle façon de travailler ?"),
+    ("Run through npx: this copy of Rico is temporary. Later, run its commands as `npx rico-agent <command>`, or install it once with `npm install -g rico-agent` to get `rico`.", "Lancé par npx : cette copie de Rico est temporaire. Ensuite, lance ses commandes avec `npx rico-agent <commande>`, ou installe-le une fois avec `npm install -g rico-agent` pour avoir `rico`."),
     ("written from their documentation, not yet run: check the five points of \"First run in an AI tool\" (README).", "écrits d'après leur documentation, pas encore essayés : vérifie les cinq points de « First run in an AI tool » (README)."),
     ("No .rico here: name the project.", "Pas de .rico ici : donne le nom du projet."),
     ("  + new agent: ", "  + nouvel agent : "), (" (remove it with `rico init`)", " (retire-le avec `rico init`)"),
@@ -719,7 +720,10 @@ def install_hook(cfg):
     if hook.exists():
         say(f"  ⚠ {hook} already exists: hook not installed. Link a worktree with `rico link {cfg['project']} <folder>`.")
         return
-    hook.write_text(f"#!/bin/sh\n# Rico: link every new worktree\n[ -e .rico ] || \"{RICO / 'rico'}\" link {cfg['project']} \"$(pwd)\" >/dev/null 2>&1\nexit 0\n")
+    # the path of this install first; if it is gone (an `npx` cache, a moved clone), the `rico` of the PATH
+    hook.write_text("#!/bin/sh\n# Rico: link every new worktree\n[ -e .rico ] && exit 0\n"
+                    f"R=\"{RICO / 'rico'}\"; [ -x \"$R\" ] || R=\"$(command -v rico 2>/dev/null)\"\n"
+                    f"[ -n \"$R\" ] && \"$R\" link {cfg['project']} \"$(pwd)\" >/dev/null 2>&1\nexit 0\n")
     hook.chmod(0o755)
     cfg["hook"] = str(hook)
     say(f"  + hook {hook}")
@@ -840,6 +844,8 @@ def cmd_init(args):
         say("  It scans the project, establishes .rico/ARCHITECTURE.md, fills .rico/PROJECT.md and .rico/rules/, checks MCPs,"
             "\n  proposes code agents with their model and effort, then runs `rico update` to install them.")
     say(f"\n── 12. Done\n  Project folder: {home}\n  Backup: `rico backup` · Remove: `rico uninstall {project}`")
+    if "_npx" in RICO.parts or "/_npx/" in str(RICO):
+        say("  ℹ Run through npx: this copy of Rico is temporary. Later, run its commands as `npx rico-agent <command>`, or install it once with `npm install -g rico-agent` to get `rico`.")
 
 
 LEGACY_AGENTS = ("analyst", "architect", "dev", "dev-assistant", "po", "publisher", "qa", "retro", "reviewer")

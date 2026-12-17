@@ -446,6 +446,40 @@ class Cli(Sandbox):
         self.assertNotRegex(out, r"Claude Code[^\n]*not yet run")
 
 
+class Npm(Sandbox):
+    def test_package_version_matches_the_cli(self):
+        pkg = json.loads((ROOT / "package.json").read_text())
+        out = self.rico("--version")
+        self.assertEqual(out.strip(), f"rico {pkg['version']}")
+        for rel in pkg["files"] + list(pkg["bin"].values()):
+            self.assertTrue((ROOT / rel).exists(), rel)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_node_launcher_runs_rico(self):
+        env = dict(os.environ, HOME=str(self.home), RICO_HOME=str(self.data))
+        r = subprocess.run(["node", str(ROOT / "bin/rico.js"), "--version"], capture_output=True, text=True, env=env)
+        self.assertRegex(r.stdout, r"^rico \d+\.\d+\.\d+")
+        r = subprocess.run(["node", str(ROOT / "bin/rico.js"), "nope"], capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 1)  # the exit code of Rico comes through
+
+    @unittest.skipUnless(shutil.which("npm"), "npm is not installed")
+    def test_packed_files_are_the_tool_and_nothing_private(self):
+        env = dict(os.environ, npm_config_cache=str(self.tmp / "npm-cache"), npm_config_update_notifier="false")
+        r = subprocess.run(["npm", "pack", "--dry-run", "--json"], capture_output=True, text=True, cwd=str(ROOT), env=env)
+        files = {f["path"] for f in json.loads(r.stdout)[0]["files"]}
+        for must in ("rico", "bin/rico.js", "config/tools.json", "src/agents/dev.md", "src/skills/build/SKILL.md",
+                     "templates/project/PROJECT.md", "README.md", "LICENSE", "package.json"):
+            self.assertIn(must, files)
+        for rel in files:
+            self.assertFalse(rel.startswith(("tests/", ".github/", ".idea/", "dist/")) or rel.endswith(".DS_Store"), rel)
+
+    def test_worktree_hook_survives_a_moved_install(self):
+        self.init(tools="2")
+        hook = (self.repo / ".git/hooks/post-checkout").read_text()
+        self.assertIn("command -v rico", hook)
+        self.assertIn("# Rico: link every new worktree", hook)
+
+
 class Catalogs(unittest.TestCase):
     def test_tools_catalog_is_coherent(self):
         models = json.loads((ROOT / "config/models.json").read_text())
