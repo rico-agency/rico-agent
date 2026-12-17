@@ -1,25 +1,25 @@
 ---
 name: architecture
-description: Établit ou revoit l'architecture du projet (.rico/ARCHITECTURE.md, décisions D-n) avec l'agent architecte, validée décision par décision par l'utilisateur. À utiliser quand l'utilisateur lance /architecture, demande d'établir ou de revoir l'architecture, d'ajouter, modifier ou remplacer une décision, ou depuis /rico-init.
-argument-hint: "[établir | décision à ajouter ou revoir]"
+description: Establishes or revises the project architecture (.rico/ARCHITECTURE.md, D-n decisions) with the architect agent, validated decision by decision by the user. Use when the user runs /architecture, asks to establish or revise the architecture, to add, modify or replace a decision, or from /rico-init.
+argument-hint: "[establish | decision to add or revise]"
 ---
 
 # Architecture
 
-Tout se passe dans la session principale. Chaque question propose « Valider », « Corriger », « Arrêter », au plus une option propre, et un champ libre « Autre ».
+Everything happens in the main session. Each question offers "Validate", "Correct", "Stop", at most one specific option, and a free "Other" field.
 
-## 1. Établir (fichier encore au modèle, argument « établir », ou depuis `/rico-init`)
+## 1. Establish (file still the template, "establish" argument, or from `/rico-init`)
 
-1. Demander si un document d'architecture existe hors du dépôt (chemin à donner), sinon continuer.
-2. Lancer `architecte` en mode « établir ». Garder son identifiant de session.
-3. Montrer le résumé : couches, flux, contrats, puis le tableau des décisions (numéro, titre, statut, preuve), les écarts et les questions.
-4. Valider décision par décision, les `à confirmer` d'abord (les `constatées` peuvent être validées en bloc) : « Valider » (statut `validée`), « Corriger » (l'utilisateur précise, le même `architecte` reprend la fiche), « Arrêter », plus « Retirer » (la décision n'entre pas).
-5. Après validation, relancer le même `architecte` pour écrire `.rico/ARCHITECTURE.md` depuis le brouillon validé, puis supprimer le brouillon.
+1. Ask whether an architecture document exists outside the repository (path to give), otherwise continue.
+2. Run `architect` in "establish" mode. Keep its session ID.
+3. Show the summary: layers, flows, contracts, then the table of decisions (number, title, status, proof), the gaps and the questions.
+4. Validate decision by decision, the `to confirm` ones first (the `observed` ones can be validated as a block): "Validate" (status `validated`), "Correct" (the user says what, the same `architect` revises the entry), "Stop", plus "Remove" (the decision does not go in).
+5. After validation, rerun the same `architect` to write `.rico/ARCHITECTURE.md` from the validated draft, then delete the draft.
 
-## 2. Revoir (une décision à ajouter, modifier ou remplacer)
+## 2. Revise (a decision to add, modify or replace)
 
-Lancer `architecte` en mode « revoir » avec la demande. Montrer le diff proposé. « Valider » : le relancer pour écrire ; « Corriger » : il reprend.
+Run `architect` in "revise" mode with the request. Show the proposed diff. "Validate": rerun it to write; "Correct": it revises.
 
-## 3. Effets
+## 3. Effects
 
-Après chaque écriture, signaler les tickets en cours (`.rico/tickets/*/PLAN.md` avec des étapes `à faire`) qui citent une décision modifiée ou remplacée, sans les changer.
+After each write, flag the tickets in progress (`.rico/tickets/*/PLAN.md` with `to do` steps) that cite a modified or replaced decision, without changing them.

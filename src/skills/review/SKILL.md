@@ -1,47 +1,47 @@
 ---
 name: review
-description: Revue de code (diff local, branche, MR ou PR). À utiliser dès que l'utilisateur demande une review, une revue, une relecture ou la vérification d'une MR, quelle que soit la formulation, sauf une revue guidée ou pas à pas.
-argument-hint: "[numéro de MR, branche ou rien pour le diff courant]"
+description: Code review (local diff, branch, MR or PR). Use as soon as the user asks for a review, a walkthrough or the check of an MR, whatever the wording, except a guided or step by step review.
+argument-hint: "[MR number, branch or nothing for the current diff]"
 ---
 
-# Revue de code
+# Code review
 
-**Fiche projet** : lire d'abord `.rico/PROJET.md` à la racine du dépôt (`.rico/` est le « dossier projet », un lien vers des fichiers hors git), puis `.rico/ARCHITECTURE.md` et `.rico/AGENTS.md`. Sans fiche, partir des `AGENTS.md`, `CONTRIBUTING.md` et `README.md` du dépôt, et le noter dans les angles morts.
+**Project sheet**: first read `.rico/PROJECT.md` at the repository root (`.rico/` is the "project folder", a link to files outside git), then `.rico/ARCHITECTURE.md` and `.rico/AGENTS.md`. Without a sheet, start from the repository's `AGENTS.md`, `CONTRIBUTING.md` and `README.md`, and note it in the blind spots.
 
-Suivre ces étapes dans l'ordre, sans rendre de constat avant la fin de l'étape 3.
+Follow these steps in order, without returning any finding before the end of step 3.
 
-## 1. Cerner le changement
+## 1. Pin down the change
 
-- Sans argument : diff de la branche courante contre sa cible. Lancé par `build` : `git diff <baseline_revision>..HEAD` de `PLAN.md`.
-- Numéro de MR ou de PR : la lire avec l'outil de la fiche (`glab`, `gh`…), diff et fils de discussion.
-- Autre branche que la courante : la lire dans un worktree comme le dit la fiche, sans toucher au checkout principal ; proposer de le supprimer à la fin.
-- Lister les zones touchées (table de la fiche).
-- Ticket : partir de `.rico/tickets/<CLE>/ANALYSE.md` s'il existe ; sinon lire le ticket avec l'outil de la fiche. UI touchée sans analyse : relever le lien de maquette ; sans lien, le demander (un agent l'écrit en tête de son rendu).
+- Without argument: diff of the current branch against its target. Run by `build`: `git diff <baseline_revision>..HEAD` from `PLAN.md`.
+- MR or PR number: read it with the sheet's tool (`glab`, `gh`…), diff and discussion threads.
+- Branch other than the current one: read it in a worktree as the sheet says, without touching the main checkout; propose to delete it at the end.
+- List the affected zones (sheet table).
+- Ticket: start from `.rico/tickets/<KEY>/ANALYSIS.md` if it exists; otherwise read the ticket with the sheet's tool. UI affected without analysis: note the mockup link; without a link, ask for it (an agent writes it at the top of its output).
 
-## 2. Lire les références, en entier
+## 2. Read the references, in full
 
-- Par zone touchée : sa règle et ses références (table de la fiche).
-- Les notes de revue et de mémoire que la fiche liste pour toute revue, et celles pour l'UI si elle est touchée.
+- Per affected zone: its rule and its references (sheet table).
+- The review and memory notes the sheet lists for any review, and those for the UI if it is affected.
 
-## 3. Vérifier
+## 3. Check
 
-Passer le diff à trois lentilles, chacune séparément et dans cet ordre :
+Run the diff through three lenses, each separately and in this order:
 
-1. **Cas limites** : vide, null, erreurs, droits, concurrence, données anciennes, i18n, plus les cas propres au projet listés dans la fiche.
-2. **Trous de vérification** : chaque règle de gestion du ticket a un test qui échouerait sans le code ; régressions par rapport à la branche cible ; chaque angle mort de `PLAN.md` traité ou accepté.
-3. **Conformité** : d'abord chaque décision `D-n` de `.rico/ARCHITECTURE.md` qui concerne les zones touchées, contrôlée comme le dit sa ligne « Vérifiable par » (un constat cite la décision : « viole D-1 ») ; les contrats de l'index modifiés et leurs consommateurs ; puis règles et références de chaque zone, règles d'équipe de `.rico/AGENTS.md`.
+1. **Edge cases**: empty, null, errors, permissions, concurrency, old data, i18n, plus the project-specific cases listed in the sheet.
+2. **Verification gaps**: each business rule of the ticket has a test that would fail without the code; regressions compared to the target branch; each blind spot of `PLAN.md` handled or accepted.
+3. **Compliance**: first each `D-n` decision of `.rico/ARCHITECTURE.md` that concerns the affected zones, checked as its "Checkable by" line says (a finding cites the decision: "violates D-1"); the modified contracts of the index and their consumers; then rules and references of each zone, team rules of `.rico/AGENTS.md`.
 
-UI : comparer à la maquette format par format, comme le décrit la fiche. Si la MR n'est pas de l'utilisateur, ne relever que le code.
+UI: compare to the mockup format by format, as the sheet describes. If the MR is not the user's, only report on the code.
 
-## 4. Rendre la revue
+## 4. Return the review
 
-- La liste des références lues.
-- Les constats du plus grave au moins grave, chacun avec fichier, ligne, problème et scénario concret qui le déclenche. Pas de constat sans scénario.
-- Architecture : tableau des décisions `D-n` concernées, respectée / violée / non vérifiable.
-- UI : tableau format par élément (présent, conforme, écart).
-- « Angles morts » : ce qui n'a pas pu être vérifié et pourquoi (ticket ou maquette absents, outil inaccessible, format non vu, test ou build non lancé, fichier généré non relu). « Aucun » seulement si tout a été couvert.
-- Ne rien corriger ni poster sans accord de l'utilisateur.
+- The list of references read.
+- The findings from most to least severe, each with file, line, problem and concrete scenario that triggers it. No finding without a scenario.
+- Architecture: table of the `D-n` decisions concerned, respected / violated / not checkable.
+- UI: table format per element (present, compliant, gap).
+- "Blind spots": what could not be checked and why (ticket or mockup missing, tool unreachable, format not seen, test or build not run, generated file not read). "None" only if everything was covered.
+- Correct nothing and post nothing without the user's approval.
 
-## 5. Repasse
+## 5. Re-review
 
-Quand des constats ont été corrigés, relancer le même `reviewer` sur le diff des corrections (depuis le commit de la revue précédente), avec la liste des constats traités : pour chacun, corrigé, partiellement ou non corrigé, puis les nouveaux constats et angles morts. Recommencer tant qu'il reste des constats à corriger ; au-delà de deux repasses, demander avant de continuer.
+When findings have been fixed, rerun the same `reviewer` on the diff of the fixes (since the commit of the previous review), with the list of handled findings: for each, fixed, partially or not fixed, then the new findings and blind spots. Repeat as long as there are findings to fix; beyond two re-reviews, ask before continuing.

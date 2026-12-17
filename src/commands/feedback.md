@@ -1,9 +1,9 @@
 ---
 name: feedback
-description: "Retours de revue : sur ta PR (corrections ou commentaires utiles), ou ta revue de la PR d'un autre (commentaires simples, verdict, suivi)."
+description: "Review feedback: on your PR (fixes or useful comments), or your review of someone else's PR (simple comments, verdict, follow-up)."
 skill: feedback
 ---
 
-Charge le skill `feedback`, puis suis sa procédure à la lettre.
+Load the `feedback` skill, then follow its procedure to the letter.
 
-Arguments : $ARGUMENTS
+Arguments: $ARGUMENTS

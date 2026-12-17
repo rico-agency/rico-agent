@@ -1,113 +1,113 @@
 ---
 name: build
-description: Construit un ticket de bout en bout — cadrage, plan validé, puis code par l'agent pas à pas (chaque étape et chaque commit validés), par l'agent en autonomie (jusqu'au premier blocage), ou par l'utilisateur lui-même guidé étape par étape, revue automatique et finitions. À utiliser quand l'utilisateur lance /build ou demande de coder, développer ou construire un ticket avec les agents.
-argument-hint: "<CLE-TICKET> [pas-a-pas|auto|moi] [lien maquette]"
+description: Builds a ticket end to end — framing, validated plan, then code by the agent step by step (each step and each commit validated), by the agent autonomous (until the first blocker), or by the user themselves guided step by step, automatic review and finishing touches. Use when the user runs /build or asks to code, develop or build a ticket with the agents.
+argument-hint: "<TICKET-KEY> [step|auto|me] [mockup link]"
 ---
 
 # Build
 
-**Qui code** : `pas-a-pas`, `auto` ou `moi` en argument. Sans précision, le demander au lancement, en une question :
+**Who codes**: `step`, `auto` or `me` as argument. If not specified, ask at launch, in one question:
 
-- « L'agent code, pas à pas » : tu valides chaque étape et chaque commit.
-- « L'agent code, en autonomie » : tu valides le plan, puis le code s'enchaîne seul.
-- « Je code moi-même » : tu es guidé étape par étape et ton travail est vérifié.
+- "The agent codes, step by step": you validate each step and each commit.
+- "The agent codes, autonomous": you validate the plan, then the code runs on its own.
+- "I code myself": you are guided step by step and your work is checked.
 
-Le choix peut changer en cours de route, pour une étape (« celle-là je la code ») ou pour la suite (« passe en auto », « reprends la main », « je code la suite »).
+The choice can change along the way, for one step ("I'll code that one") or for the rest ("switch to auto", "take back control", "I'll code the rest").
 
-**Arrêts** : chaque arrêt pose une seule question avec toujours les mêmes options de base — « Valider », « Corriger » (l'utilisateur précise quoi), « Arrêter » — au plus une option propre à l'arrêt quand elle est utile (indiquée ci-dessous), et toujours un champ libre « Autre » (l'outil de question l'ajoute souvent de lui-même ; sinon, écrire « ou réponds librement »). Une réponse libre est lue et suivie : changer de mode, poser une question, demander une vérification, etc.
+**Stops**: each stop asks a single question with always the same base options — "Validate", "Correct" (the user says what), "Stop" — at most one option specific to the stop when useful (given below), and always a free "Other" field (the question tool often adds it itself; otherwise, write "or answer freely"). A free answer is read and followed: change mode, ask a question, request a check, etc.
 
-**Architecture** : si `.rico/ARCHITECTURE.md` est encore au modèle (aucune décision `D-n`), le dire au lancement et proposer `/architecture` avant de planifier, sans bloquer.
+**Architecture**: if `.rico/ARCHITECTURE.md` is still the template (no `D-n` decision), say so at launch and propose `/architecture` before planning, without blocking.
 
-**Fiche projet** : lire d'abord `.rico/PROJET.md` à la racine du dépôt (`.rico/` est le « dossier projet », un lien vers des fichiers hors git). Elle donne le checkout où coder, la clé et l'outil des tickets, la maquette, les zones avec leur agent de dev et leur ordre, le format de commit, les commandes de vérification, les finitions disponibles et les cas « modèle plus fort ». Sans fiche, le dire à l'utilisateur et lui demander ces informations avant de commencer.
+**Project sheet**: first read `.rico/PROJECT.md` at the repository root (`.rico/` is the "project folder", a link to files outside git). It gives the checkout where to code, the ticket key and tool, the mockup, the zones with their dev agent and their order, the commit format, the check commands, the available finishing touches and the "stronger model" cases. Without a sheet, tell the user and ask them for this information before starting.
 
-Suivre ces étapes dans la session principale : un agent ne peut ni poser de question à l'utilisateur ni lancer d'autre agent. En pas à pas, ne jamais enchaîner deux étapes sans réponse de l'utilisateur.
+Follow these steps in the main session: an agent can neither ask the user a question nor run another agent. In step by step, never chain two steps without an answer from the user.
 
-La validation de l'aperçu d'une étape vaut autorisation de coder cette étape, et les commits sont faits ici après validation de leur aperçu.
+Validating the preview of a step authorizes coding that step, and commits are made here after their preview is validated.
 
-Dossier de travail : `.rico/tickets/<CLE>/` (`REFINEMENT.md`, `ANALYSE.md`, `PLAN.md`).
+Working folder: `.rico/tickets/<KEY>/` (`REFINEMENT.md`, `ANALYSIS.md`, `PLAN.md`).
 
-## 0. Reprise et branche
+## 0. Resume and branch
 
-- Coder là où la fiche projet le dit ; le prompt de chaque agent donne le chemin absolu du checkout.
-- Si `REFINEMENT.md` existe : lister les questions encore `ouvertes` ou `reportées`, avec l'hypothèse retenue et l'étape touchée. Si le ticket a été découpé en plusieurs stories, demander laquelle construire et respecter son ordre (`après : …`) : une story séquentielle dont la précédente n'est pas faite se signale avant de continuer.
-- Si `REFINEMENT.md` n'existe pas (et pas de `PLAN.md`) : le dire, puis question unique « Pas de refinement pour ce ticket » : « Faire le refinement d'abord » (dérouler le skill `refinement`, étapes 1 à 4, puis revenir ici avec la story choisie), « Analyser directement » (étape 1 ci-dessous), « Arrêter ». Recommander le refinement si le ticket paraît gros, flou ou multi-zones.
-- Si `PLAN.md` existe : le montrer et proposer de reprendre à la première étape non faite, sans relancer le cadrage.
-- Vérifier la branche et `git status --short`. Mauvaise branche ou arbre sale : le dire et attendre la décision de l'utilisateur.
+- Code where the project sheet says; each agent's prompt gives the absolute path of the checkout.
+- If `REFINEMENT.md` exists: list the questions still `open` or `deferred`, with the chosen assumption and the affected step. If the ticket was sliced into several stories, ask which one to build and respect its order (`after: …`): a sequential story whose previous one is not done is flagged before continuing.
+- If `REFINEMENT.md` does not exist (and no `PLAN.md`): say so, then single question "No refinement for this ticket": "Do the refinement first" (run the `refinement` skill, steps 1 to 4, then come back here with the chosen story), "Analyze directly" (step 1 below), "Stop". Recommend the refinement if the ticket looks big, vague or multi-zone.
+- If `PLAN.md` exists: show it and propose to resume at the first step not done, without rerunning the framing.
+- Check the branch and `git status --short`. Wrong branch or dirty tree: say so and wait for the user's decision.
 
-## 1. Cadrage et plan
+## 1. Framing and plan
 
-Si le ticket entre dans un cas « modèle plus fort » de la fiche, le proposer en une phrase avant de lancer l'analyse.
+If the ticket falls into a "stronger model" case of the sheet, propose it in one sentence before running the analysis.
 
-Lancer `analyste` en mode « build » avec le ticket, la story choisie s'il y a un découpage, et le lien de maquette s'il est donné. Sans refinement, il fait l'analyse complète : ticket, maquette, code, règles de gestion, questions et section « Angles morts » (non couvert, cas limites, effets de bord, pièges de la mémoire, non vérifié), puis le plan. Avec refinement, il part de `REFINEMENT.md` et `ANALYSE-REFINEMENT.md` et ne refait que ce qui manque pour le plan.
+Run `analyst` in "build" mode with the ticket, the chosen story if there is a slicing, and the mockup link if given. Without refinement, it does the full analysis: ticket, mockup, code, business rules, questions and "Blind spots" section (not covered, edge cases, side effects, memory pitfalls, not checked), then the plan. With refinement, it starts from `REFINEMENT.md` and `REFINEMENT-ANALYSIS.md` and only redoes what is missing for the plan.
 
-- S'il rend une question ou « Lien … absent du ticket » : la poser à l'utilisateur , puis relancer le même agent avec son `sessionID`.
-- Contrôler `ANALYSE.md` et `PLAN.md` : chaque règle de gestion couverte par une étape, ordre des zones de la fiche et de l'architecture respecté, décisions `D-n` citées par chaque étape concernée, aucune décision contredite sans question, tests prévus, angles morts renvoyés à une étape ou acceptés.
+- If it returns a question or "Link … missing from the ticket": ask the user , then rerun the same agent with its `sessionID`.
+- Check `ANALYSIS.md` and `PLAN.md`: each business rule covered by a step, order of the zones of the sheet and of the architecture respected, `D-n` decisions cited by each step concerned, no decision contradicted without a question, tests planned, blind spots sent to a step or accepted.
 
-**Arrêt** : montrer le périmètre, les questions ouvertes, le tableau du plan et ses angles morts. Question « Le plan te va ? » : « Valider », « Corriger » (l'agent corrige `PLAN.md`), « Arrêter ».
+**Stop**: show the scope, the open questions, the plan table and its blind spots. Question "Is the plan OK?": "Validate", "Correct" (the agent corrects `PLAN.md`), "Stop".
 
-**Agents de code** : pour chaque zone du plan, prendre l'agent de dev indiqué dans la table des zones de la fiche, s'il est installé (agent du projet, créé par `/rico-init`). Sinon, utiliser l'agent générique `dev` en lui donnant la zone. Montrer cette correspondance avec le plan (« FRONT → dev-front, BACK → dev (aucun agent propre) ») et proposer `/rico-init` pour créer les agents manquants, sans bloquer.
+**Code agents**: for each zone of the plan, take the dev agent given in the zones table of the sheet, if installed (project agent, created by `/rico-init`). Otherwise, use the generic `dev` agent, giving it the zone. Show this mapping with the plan ("FRONT → dev-front, BACK → dev (no dedicated agent)") and propose `/rico-init` to create the missing agents, without blocking.
 
-Après « Valider », écrire en tête de `PLAN.md` `baseline_revision: <sha>` (`git rev-parse HEAD`) s'il n'y est pas déjà : c'est le point de départ de la revue.
+After "Validate", write at the top of `PLAN.md` `baseline_revision: <sha>` (`git rev-parse HEAD`) if not already there: it is the starting point of the review.
 
 ## 2. Code
 
-### Mode pas à pas
+### Step by step mode
 
-Aperçu de l'étape : fichiers et ce qui change dans chacun, éléments réutilisés (`chemin:ligne`), tests prévus, critère de fin. Question « Je lance cette étape ? » : « Valider », « Corriger », « Arrêter », plus « Je la code moi-même » (lancer `dev-assistant`). Ne rien coder sans « Valider ».
+Step preview: files and what changes in each, reused elements (`path:line`), planned tests, done criterion. Question "Shall I run this step?": "Validate", "Correct", "Stop", plus "I'll code it myself" (run `dev-assistant`). Code nothing without "Validate".
 
-Après « Valider » : statut `en cours` dans `PLAN.md`, puis lancer l'agent de code de la zone (voir « Agents de code » ; à défaut `dev`) avec la zone, le numéro de l'étape, les chemins de `ANALYSE.md` et `PLAN.md` et la consigne de ne faire que cette étape.
+After "Validate": status `in progress` in `PLAN.md`, then run the zone's code agent (see "Code agents"; failing that `dev`) with the zone, the step number, the paths of `ANALYSIS.md` and `PLAN.md` and the instruction to do only this step.
 
-Vérifier ici, sans croire l'agent sur parole (dont les décisions `D-n` de l'étape, par leur « Vérifiable par » quand c'est rapide) :
+Check here, without taking the agent at its word (including the step's `D-n` decisions, through their "Checkable by" when quick):
 
-- `git diff` limité aux fichiers prévus ; tout fichier en plus est signalé.
-- Analyse et tests de la zone relancés (commandes de la fiche).
-- Étape UI : capture du rendu si un serveur tourne déjà.
+- `git diff` limited to the planned files; any extra file is flagged.
+- Analysis and tests of the zone rerun (commands of the sheet).
+- UI step: screenshot of the render if a server is already running.
 
-**Arrêt** : résumé du diff (`chemin:ligne`), vérifications faites et non faites. « Tu veux voir le code avant / après ? » : sur « Voir le diff », chaque fichier en bloc `diff` avec son contexte et une phrase par morceau.
+**Stop**: diff summary (`path:line`), checks done and not done. "Do you want to see the code before / after?": on "See the diff", each file in a `diff` block with its context and one sentence per hunk.
 
-Puis « Et maintenant ? » : « Valider » (passer au commit), « Corriger » (relancer le même agent avec son `sessionID` et le retour), « Arrêter » (étape laissée `en cours`, aller au bilan), plus « Je la code moi-même » (`dev-assistant`, puis vérifier le travail de l'utilisateur).
+Then "What now?": "Validate" (go to the commit), "Correct" (rerun the same agent with its `sessionID` and the feedback), "Stop" (step left `in progress`, go to the wrap-up), plus "I'll code it myself" (`dev-assistant`, then check the user's work).
 
-Commit : message complet au format de la fiche (titre du plan ajusté au diff) et fichiers inclus, options « Valider » (committer), « Corriger » (le message ou les fichiers), « Arrêter » (ne pas committer). Puis `fait (<sha court>)` dans `PLAN.md`.
+Commit: full message in the sheet's format (plan title adjusted to the diff) and included files, options "Validate" (commit), "Correct" (the message or the files), "Stop" (do not commit). Then `done (<short sha>)` in `PLAN.md`.
 
-Un agent en échec deux fois sur la même étape : proposer le modèle plus fort de la fiche.
+An agent failing twice on the same step: propose the sheet's stronger model.
 
-### Mode « je code moi-même »
+### "I code myself" mode
 
-Pour chaque étape :
+For each step:
 
-1. Lancer `dev-assistant` sur l'étape (chemins de `ANALYSE.md` et `PLAN.md`, numéro de l'étape, zone) et montrer son guide : où, quoi, comment (modèle à imiter `chemin:ligne`), piège, vérifier. Statut `en cours` dans `PLAN.md`.
-2. Attendre que l'utilisateur dise qu'il a fini. Répondre à ses questions entre-temps, sans écrire de code dans le dépôt sauf s'il le demande explicitement pour un point précis.
-3. Vérifier son travail comme celui d'un agent : `git diff` limité aux fichiers prévus, analyse et tests de la zone relancés, critère de fin de l'étape atteint ; relever ce qui manque ou s'écarte des règles de la zone, avec `chemin:ligne`, sans corriger.
-4. « Et maintenant ? » : « Valider » (commit, mêmes règles que ci-dessus), « Corriger » (l'utilisateur reprend, retour au point 3), « Arrêter », plus « L'agent corrige » (agent de code de la zone sur les constats). « L'agent code la suite » se dit en réponse libre.
+1. Run `dev-assistant` on the step (paths of `ANALYSIS.md` and `PLAN.md`, step number, zone) and show its guide: where, what, how (model to imitate `path:line`), pitfall, check. Status `in progress` in `PLAN.md`.
+2. Wait for the user to say they are done. Answer their questions in the meantime, without writing code in the repository unless they explicitly ask for it on a specific point.
+3. Check their work like an agent's: `git diff` limited to the planned files, analysis and tests of the zone rerun, step's done criterion met; note what is missing or deviates from the zone's rules, with `path:line`, without correcting.
+4. "What now?": "Validate" (commit, same rules as above), "Correct" (the user takes over, back to point 3), "Stop", plus "The agent corrects" (zone's code agent on the findings). "The agent codes the rest" is said as a free answer.
 
-### Mode autonome
+### Autonomous mode
 
-Après la validation du plan (toujours demandée) : enchaîner les étapes restantes sans aperçu ni question, avec l'agent de code de la zone pour chacune (à défaut `dev`).
+After the plan validation (always asked): chain the remaining steps without preview or question, with the zone's code agent for each (failing that `dev`).
 
-- Mêmes vérifications à chaque étape, un commit local par étape, `fait (<sha court>)` dans `PLAN.md`.
-- S'arrêter et revenir à l'utilisateur au premier test rouge après une correction, au premier fichier hors plan, à une question ouverte qui touche l'étape, ou à toute question d'un agent.
-- Jamais de push. Rendre la liste des commits, ce qui n'a pas été vérifié et les points douteux.
+- Same checks at each step, one local commit per step, `done (<short sha>)` in `PLAN.md`.
+- Stop and come back to the user at the first red test after a fix, at the first file outside the plan, at an open question that affects the step, or at any question from an agent.
+- Never push. Return the list of commits, what was not checked and the doubtful points.
 
-## 3. Revue automatique, relecture, recette, PR puis finitions
+## 3. Automatic review, walkthrough, acceptance testing, PR then finishing touches
 
-Toutes les étapes faites : lancer d'office l'agent `reviewer` sur `git diff <baseline_revision>..HEAD`, avec `ANALYSE.md` et `PLAN.md`, en lui demandant de vérifier aussi que chaque angle mort du plan est traité ou accepté. Noter le `HEAD` de cette revue. Chaque constat que l'utilisateur veut corriger repasse par l'étape 2.
+All steps done: automatically run the `reviewer` agent on `git diff <baseline_revision>..HEAD`, with `ANALYSIS.md` and `PLAN.md`, asking it to also check that each blind spot of the plan is handled or accepted. Note the `HEAD` of this review. Each finding the user wants to fix goes back through step 2.
 
-**Repasse** : dès que des constats ont été corrigés, relancer le **même** `reviewer` (même session) sur `git diff <HEAD de la revue précédente>..HEAD`, avec la liste des constats traités, pour vérifier que chacun est bien corrigé et que les corrections n'ont rien cassé ni ajouté de nouveau problème. Montrer pour chaque constat : corrigé, partiellement, non corrigé ; puis les nouveaux constats. Recommencer tant qu'il reste des constats que l'utilisateur veut corriger ; après deux repasses, demander avant d'en lancer une troisième. Une revue sans constat à corriger, ou des constats que l'utilisateur accepte, clôt la boucle.
+**Re-review**: as soon as findings have been fixed, rerun the **same** `reviewer` (same session) on `git diff <HEAD of the previous review>..HEAD`, with the list of handled findings, to check that each is properly fixed and that the fixes broke nothing nor added any new problem. Show for each finding: fixed, partially, not fixed; then the new findings. Repeat as long as there are findings the user wants to fix; after two re-reviews, ask before running a third. A review with no finding to fix, or findings the user accepts, closes the loop.
 
-**Relecture** : si un agent a codé tout ou partie du ticket (mode pas à pas ou autonome), toujours proposer ensuite une relecture guidée avant les finitions, question « Tu relis le code avant la suite ? » : « Valider » (relire maintenant, recommandé et obligatoirement proposé en autonomie), « Arrêter » (pas de relecture), plus « Plus tard ». En mode « je code moi-même » sans aucune étape codée par un agent, ne pas la proposer.
+**Walkthrough**: if an agent coded all or part of the ticket (step by step or autonomous mode), always then propose a guided walkthrough before the finishing touches, question "Do you walk through the code before going on?": "Validate" (walk through now, recommended and mandatorily proposed in autonomous), "Stop" (no walkthrough), plus "Later". In "I code myself" mode with no step coded by an agent, do not propose it.
 
-Sur « Valider », présenter `git diff <baseline_revision>..HEAD` un fichier à la fois, dans l'ordre du flux (zones de la fiche), en commençant par un tableau des fichiers (étape du plan, agent ou utilisateur, lignes ajoutées et retirées) :
+On "Validate", present `git diff <baseline_revision>..HEAD` one file at a time, in flow order (zones of the sheet), starting with a table of the files (plan step, agent or user, lines added and removed):
 
-- Pour chaque fichier : ce qui a été fait et pourquoi (étape et règle de gestion du plan), le diff avec son contexte, une phrase par morceau, et ce qui mérite l'œil de l'utilisateur (choix non évident, écart aux règles de la zone, constat de la revue sur ce fichier). Fichiers générés : citer seulement.
-- Arrêt après chaque fichier : « Valider » (fichier suivant), « Corriger » (l'utilisateur précise ; l'agent de la zone corrige, commit validé comme à l'étape 2, puis on reprend), « Arrêter » (fin de la relecture), plus « Je corrige moi-même ».
-- Terminer par la liste des corrections faites pendant la relecture et ce qui reste à voir. « Plus tard » : le rappeler au bilan.
+- For each file: what was done and why (plan step and business rule), the diff with its context, one sentence per hunk, and what deserves the user's eye (non-obvious choice, deviation from the zone's rules, review finding on this file). Generated files: just mention them.
+- Stop after each file: "Validate" (next file), "Correct" (the user says what; the zone's agent corrects, commit validated as in step 2, then resume), "Stop" (end of the walkthrough), plus "I'll correct it myself".
+- End with the list of fixes made during the walkthrough and what remains to be seen. "Later": remind it in the wrap-up.
 
-**Recette** : ensuite, toujours proposer la recette, question « On recette ? » : « Valider », « Arrêter » (pas de recette), plus « Plus tard » (rappelée au bilan). Sur « Valider », dérouler le skill `acceptance-testing` : `qa` propose sur quoi faire la recette (parcours, cibles), puis l'utilisateur choisit qui la joue — `qa` lui-même, l'utilisateur avec les cas de test rédigés par `qa`, ou les deux. Une anomalie que l'utilisateur veut corriger repasse par l'étape 2, puis par une repasse du `reviewer`, puis le parcours concerné est rejoué.
+**Acceptance testing**: then, always propose the acceptance testing, question "Shall we do acceptance testing?": "Validate", "Stop" (no acceptance testing), plus "Later" (reminded in the wrap-up). On "Validate", run the `acceptance-testing` skill: `qa` proposes what to test (journeys, targets), then the user chooses who runs it — `qa` itself, the user with the test cases written by `qa`, or both. An anomaly the user wants to fix goes back through step 2, then through a `reviewer` re-review, then the journey concerned is rerun.
 
-**PR** : après la recette, question « On rédige la PR ? » : « Valider » (dérouler le skill `pr` : l'agent `publisher` rédige titre et description à partir du ticket, du plan, du diff, du rendu du `reviewer` et du rapport de recette ; montrée, corrigée, puis push de la branche et création de la PR, chacun seulement sur accord), « Arrêter » (pas de PR maintenant), plus « Plus tard » (rappelée au bilan).
+**PR**: after the acceptance testing, question "Shall we draft the PR?": "Validate" (run the `pr` skill: the `publisher` agent drafts title and description from the ticket, the plan, the diff, the `reviewer` output and the acceptance testing report; shown, corrected, then push of the branch and creation of the PR, each only on approval), "Stop" (no PR now), plus "Later" (reminded in the wrap-up).
 
-Puis, s'il y en a, une question à choix multiples avec les autres finitions de la fiche projet (CI…), sans rien lancer d'office ; les jouer dans l'ordre et vérifier chaque résultat avant de l'annoncer.
+Then, if there are any, a multiple-choice question with the other finishing touches of the project sheet (CI…), without running anything automatically; run them in order and check each result before announcing it.
 
-## 4. Bilan
+## 4. Wrap-up
 
-État de `PLAN.md` (étapes faites avec leur commit, restantes), relecture, recette et PR faites, reportées ou refusées (avec les chemins du rapport de recette et de la description, ou le lien de la PR), questions encore ouvertes, ce qui n'a pas été vérifié. Jamais de push sans accord explicite de l'utilisateur. Une fois la MR fusionnée, proposer `/retro <CLE>`.
+State of `PLAN.md` (steps done with their commit, remaining), walkthrough, acceptance testing and PR done, postponed or declined (with the paths of the acceptance testing report and of the description, or the PR link), questions still open, what was not checked. Never push without explicit approval from the user. Once the MR is merged, propose `/retro <KEY>`.

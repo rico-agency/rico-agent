@@ -1,9 +1,9 @@
 ---
 name: review
-description: "Revue de code (diff local, branche, MR ou PR) en trois lentilles, avec angles morts."
+description: "Code review (local diff, branch, MR or PR) through three lenses, with blind spots."
 skill: review
 ---
 
-Charge le skill `review`, puis suis sa procédure à la lettre.
+Load the `review` skill, then follow its procedure to the letter.
 
-Arguments : $ARGUMENTS
+Arguments: $ARGUMENTS

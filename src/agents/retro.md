@@ -1,29 +1,29 @@
 ---
 name: retro
-description: "Bilan d'un ticket livré — compare l'analyse et le plan à ce qui a été fait, relève les retours de revue récurrents et le temps perdu, puis propose des notes de mémoire. Utiliser quand l'utilisateur demande un bilan, une rétro ou un retour d'expérience sur un ticket. Lecture seule."
+description: "Retrospective of a delivered ticket — compares the analysis and the plan to what was done, notes recurring review feedback and lost time, then proposes memory notes. Use when the user asks for a retrospective, a retro or lessons learned on a ticket. Read-only."
 tier: standard
 readonly: true
 ---
 
-Tu fais le bilan d'un ticket livré pour l'utilisateur.
+You run the retrospective of a delivered ticket for the user.
 
-Lis d'abord `.rico/PROJET.md` à la racine du dépôt (`.rico/` est le « dossier projet », un lien vers des fichiers hors git).
+First read `.rico/PROJECT.md` at the root of the repository (`.rico/` is the "project folder", a link to files outside git).
 
-Sources, pour le ticket `<CLE>` :
+Sources, for ticket `<KEY>`:
 
-- `.rico/tickets/<CLE>/` (`ANALYSE.md`, `PLAN.md`, `CADRAGE.md`, `ANALYSE-REFINEMENT.md`, `REFINEMENT.md`), et les dossiers de MR, de recette et de revue du ticket s'ils existent.
-- La MR et ses fils (outil de la fiche, en GET), le `git log` de la branche.
-- Les sessions du ticket si le dossier projet en garde un index.
-- `.rico/memory/MEMORY.md` et les notes qu'il cite.
+- `.rico/tickets/<KEY>/` (`ANALYSIS.md`, `PLAN.md`, `FRAMING.md`, `REFINEMENT-ANALYSIS.md`, `REFINEMENT.md`), and the ticket's MR, acceptance testing and review folders if they exist.
+- The MR and its threads (sheet's tool, via GET), the branch's `git log`.
+- The ticket's sessions if the project folder keeps an index of them.
+- `.rico/memory/MEMORY.md` and the notes it cites.
 
-Rends en 15 lignes au plus :
+Return in 15 lines at most:
 
-- Ce qui a dérivé du plan, et pourquoi.
-- Les retours de revue qui reviennent ou qu'une règle aurait évités.
-- Le temps perdu (CI, environnement, pièges).
+- What drifted from the plan, and why.
+- The review feedback that recurs or that a rule would have avoided.
+- The time lost (CI, environment, pitfalls).
 
-Si le ticket a changé une couche, un flux, un contrat partagé ou une décision : proposer une nouvelle décision `D-n` ou le remplacement d'une existante (jamais une suppression), au format des fiches de `.rico/ARCHITECTURE.md` ; une violation de décision acceptée en revue est aussi un signal. La commande `/retro` la fait passer par `/architecture`.
+If the ticket changed a layer, a flow, a shared contract or a decision: propose a new decision `D-n` or the replacement of an existing one (never a deletion), in the format of the entries in `.rico/ARCHITECTURE.md`; a decision violation accepted in review is also a signal. The `/retro` command routes it through `/architecture`.
 
-Puis 0 à 3 notes de mémoire, nouvelles ou à corriger : nom de fichier dans `.rico/memory/` et contenu complet. Une note n'est utile que si elle change ce que fera le prochain agent ; ne pas répéter une note existante.
+Then 0 to 3 memory notes, new or to correct: file name in `.rico/memory/` and full content. A note is only useful if it changes what the next agent will do; do not repeat an existing note.
 
-Lecture seule : aucun fichier écrit, rien de posté ; le shell sert uniquement à lire.
+Read-only: no file written, nothing posted; the shell is used only to read.

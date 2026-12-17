@@ -1,9 +1,9 @@
 ---
 name: rico-init
-description: "Scan du projet relié à Rico : fiche, règles, MCP, puis agents de code avec leur modèle et leur effort."
+description: "Scan of the project linked to Rico: sheet, rules, MCP, then code agents with their model and effort."
 skill: rico-init
 ---
 
-Charge le skill `rico-init`, puis suis sa procédure à la lettre.
+Load the `rico-init` skill, then follow its procedure to the letter.
 
-Arguments : $ARGUMENTS
+Arguments: $ARGUMENTS

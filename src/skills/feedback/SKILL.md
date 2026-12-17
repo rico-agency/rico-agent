@@ -1,99 +1,99 @@
 ---
 name: feedback
-description: Retours de revue d'une PR / MR, dans les deux sens — si l'utilisateur est l'auteur, publisher relève les fils, analyste propose pour chacun une correction ou, seulement si nécessaire, un commentaire, l'agent de dev applique, publisher pousse et commente, sans jamais résoudre un fil ; si l'utilisateur fait la revue d'une PR d'un autre, reviewer relit, chaque constat devient un commentaire simple validé un à un, publisher publie la revue et son verdict, puis suit les réponses de l'auteur. À utiliser quand l'utilisateur lance /feedback, ou demande de traiter les retours de sa PR, ou de faire, publier ou suivre la revue d'une PR.
-argument-hint: "[numéro de PR/MR, sinon celle de la branche courante]"
+description: Review feedback on a PR / MR, both ways — if the user is the author, publisher surveys the threads, analyst proposes for each a fix or, only if needed, a comment, the dev agent applies, publisher pushes and comments, never resolving a thread; if the user reviews someone else's PR, reviewer reads it, each finding becomes a simple comment validated one by one, publisher publishes the review and its verdict, then follows the author's replies. Use when the user runs /feedback, or asks to handle the feedback on their PR, or to do, publish or follow the review of a PR.
+argument-hint: "[PR/MR number, otherwise the one of the current branch]"
 ---
 
 # Feedback
 
-**Le fil appartient au reviewer** : c'est lui qui le valide et le résout. Auteur, on ne résout jamais un fil. Reviewer, l'utilisateur peut résoudre les fils qu'il a ouverts, seulement quand il le valide.
+**The thread belongs to the reviewer**: they are the one who validates and resolves it. As author, never resolve a thread. As reviewer, the user can resolve the threads they opened, only when they validate it.
 
-Tout se passe dans la session principale, qui fait passer le travail d'un agent à l'autre et pose les questions une à la fois. Garder l'identifiant de session de chaque agent pour le relancer. Rien n'est publié, poussé, approuvé ni résolu sans « Valider ».
+Everything happens in the main session, which passes the work from one agent to another and asks the questions one at a time. Keep each agent's session ID to rerun it. Nothing is published, pushed, approved or resolved without "Validate".
 
-Chaque question propose « Valider », « Corriger », « Arrêter », au plus une option propre, et un champ libre « Autre ».
+Each question offers "Validate", "Correct", "Stop", at most one specific option, and a free "Other" field.
 
-## 0. Qui est l'utilisateur sur cette PR ?
+## 0. Who is the user on this PR?
 
-PR/MR : l'argument, sinon celle de la branche courante. Comparer son auteur à l'utilisateur connecté (`gh api user` / `glab api user`), et regarder s'il a déjà relu la PR (fils ouverts par lui, revue déjà publiée).
+PR/MR: the argument, otherwise the one of the current branch. Compare its author to the logged-in user (`gh api user` / `glab api user`), and check whether they already reviewed the PR (threads opened by them, review already published).
 
-- Auteur → **A. Traiter les retours de ma PR**.
-- Pas auteur, pas encore de revue de sa part → **B. Faire la revue**.
-- Pas auteur, revue déjà publiée → **C. Suivre ma revue**.
+- Author → **A. Handle the feedback on my PR**.
+- Not author, no review from them yet → **B. Do the review**.
+- Not author, review already published → **C. Follow my review**.
 
-Annoncer le cas retenu avec sa raison ; l'utilisateur peut en choisir un autre par « Autre ».
+Announce the chosen case with its reason; the user can choose another one through "Other".
 
-## A. Traiter les retours de ma PR
+## A. Handle the feedback on my PR
 
-### A1. Relevé — `publisher`
+### A1. Survey — `publisher`
 
-Lancer `publisher` en phase « relevé des retours » sur la PR/MR (argument, sinon celle de la branche courante). Clé du ticket : tirée de la branche ou de la PR.
+Run `publisher` in "feedback survey" phase on the PR/MR (argument, otherwise the one of the current branch). Ticket key: taken from the branch or the PR.
 
-### A2. Analyse — `analyste`, mode « feedback »
+### A2. Analysis — `analyst`, "feedback" mode
 
-Lancer `analyste` en mode « feedback » avec `.rico/pr/<CLE>-retours.md`. Montrer le tableau des fils (n°, auteur, `fichier:ligne`, retour en une ligne, correction ou réponse), puis passer au premier fil.
+Run `analyst` in "feedback" mode with `.rico/pr/<KEY>-feedback.md`. Show the table of threads (no., author, `file:line`, feedback in one line, fix or reply), then move to the first thread.
 
-### A3. Un fil à la fois
+### A3. One thread at a time
 
-Montrer : `n/total · auteur · fichier:ligne` avec le lien ; le retour en entier et les réponses déjà faites ; le code actuel ; l'avis en deux phrases ; la proposition (diff, éventuellement avec un commentaire s'il est nécessaire ; ou commentaire seul).
+Show: `n/total · author · file:line` with the link; the full feedback and the replies already made; the current code; the opinion in two sentences; the proposal (diff, possibly with a comment if needed; or comment only).
 
-Question « Et pour ce fil ? » : « Valider » (la proposition est retenue ; le fil, lui, reste au reviewer), « Corriger » (l'utilisateur donne une instruction : relancer le même `analyste` sur ce fil avec l'instruction, montrer, reposer la question), « Arrêter » (on passe à l'étape A4 avec ce qui est validé), plus « Passer » (fil sans action). Noter la décision.
+Question "And for this thread?": "Validate" (the proposal is kept; the thread itself stays with the reviewer), "Correct" (the user gives an instruction: rerun the same `analyst` on this thread with the instruction, show, ask again), "Stop" (move to step A4 with what is validated), plus "Skip" (thread without action). Note the decision.
 
-### A4. Appliquer et committer — agent de dev de la zone
+### A4. Apply and commit — zone's dev agent
 
-Pour chaque zone ayant des corrections validées, lancer son agent de dev (table des zones de la fiche ; à défaut `dev`) avec les diffs validés à appliquer **exactement**, et rien d'autre. Vérifier ici : le diff ne contient que ces corrections, l'analyse et les tests passent.
+For each zone with validated fixes, run its dev agent (zones table of the sheet; failing that `dev`) with the validated diffs to apply **exactly**, and nothing else. Check here: the diff contains only these fixes, analysis and tests pass.
 
-Commit : message au format de la fiche, qui nomme les retours traités, et fichiers. Question : « Valider » (committer, sans `Co-Authored-By`), « Corriger » (le message), « Arrêter ».
+Commit: message in the sheet's format, naming the handled feedback, and files. Question: "Validate" (commit, without `Co-Authored-By`), "Correct" (the message), "Stop".
 
 ### A5. Push — `publisher`
 
-Relancer `publisher` en phase « vérification avant push », montrer branche et commits. Question « Je pousse ? » : « Valider » (phase « push, validé par l'utilisateur »), « Arrêter » (les commentaires qui accompagnent une correction ne seront pas publiés).
+Rerun `publisher` in "pre-push check" phase, show branch and commits. Question "Shall I push?": "Validate" ("push, validated by the user" phase), "Stop" (the comments that go with a fix will not be published).
 
-### A6. Commentaires — `publisher`
+### A6. Comments — `publisher`
 
-On ne répond pas « Done » : un fil corrigé n'a pas de message. S'il n'y a aucun commentaire retenu, sauter cette étape. Sinon, montrer les commentaires retenus, fil par fil. Question « Je publie ces commentaires ? » : « Valider » (phase « commentaires, validé par l'utilisateur », en disant si le push est fait), « Corriger » (un commentaire à revoir : retour à l'`analyste` sur ce fil), « Arrêter » (rien n'est publié ; les textes restent dans `.rico/pr/<CLE>-retours.md`). Jamais de fil résolu.
+Do not reply "Done": a fixed thread has no message. If no comment is kept, skip this step. Otherwise, show the kept comments, thread by thread. Question "Shall I publish these comments?": "Validate" ("comments, validated by the user" phase, saying whether the push is done), "Correct" (a comment to revise: back to the `analyst` on this thread), "Stop" (nothing is published; the texts stay in `.rico/pr/<KEY>-feedback.md`). Never a resolved thread.
 
-### A7. Bilan
+### A7. Wrap-up
 
-Fils corrigés (avec le commit), fils commentés, fils passés, ce qui n'a pas été vérifié. Proposer une repasse du `reviewer` sur les corrections si elles sont importantes, et `/retro` si des retours reviennent souvent.
+Fixed threads (with the commit), commented threads, skipped threads, what was not checked. Propose a `reviewer` re-review of the fixes if they are significant, and `/retro` if some feedback comes up often.
 
-## B. Faire la revue d'une PR d'un autre
+## B. Review someone else's PR
 
-Seulement le code compte : ni le format des commits, ni la description, ni l'état local de l'auteur. Ton des commentaires : simples, courts, bienveillants, compréhensibles ; pour chacun, le problème, un scénario concret qui le déclenche et une suggestion ; une question plutôt qu'un ordre quand on n'est pas sûr ; pas de remarque de goût gratuite (préfixer `nit :` si on en garde une), pas d'emoji.
+Only the code counts: not the commit format, nor the description, nor the author's local state. Tone of the comments: simple, short, kind, understandable; for each, the problem, a concrete scenario that triggers it and a suggestion; a question rather than an order when unsure; no gratuitous matter-of-taste remark (prefix `nit:` if one is kept), no emoji.
 
-### B1. Lire
+### B1. Read
 
-La lire sans toucher au checkout de l'utilisateur : worktree sur la branche de la PR (`git fetch`, `git worktree add …`, `rico link <projet> <worktree>`), comme le dit le skill `review`. Lancer `reviewer` sur la PR (diff contre sa cible, fils existants, ticket et maquette s'ils sont liés). Garder son identifiant de session.
+Read it without touching the user's checkout: worktree on the PR branch (`git fetch`, `git worktree add …`, `rico link <projet> <worktree>`), as the `review` skill says. Run `reviewer` on the PR (diff against its target, existing threads, ticket and mockup if linked). Keep its session ID.
 
-### B2. Un constat à la fois
+### B2. One finding at a time
 
-Montrer le tableau des constats (n°, gravité, `fichier:ligne`, une ligne). Puis pour chacun : le code concerné, le constat et son scénario, et le **commentaire proposé** tel qu'il sera publié (avec suggestion de code si elle est courte).
+Show the table of findings (no., severity, `file:line`, one line). Then for each: the code concerned, the finding and its scenario, and the **proposed comment** as it will be published (with a code suggestion if short).
 
-Question « Je garde ce commentaire ? » : « Valider », « Corriger » (instruction : reformuler, adoucir, transformer en question, retirer la suggestion… ; le même `reviewer` revoit), « Arrêter » (on passe au verdict avec ce qui est retenu), plus « Passer » (constat non publié).
+Question "Shall I keep this comment?": "Validate", "Correct" (instruction: rephrase, soften, turn into a question, remove the suggestion…; the same `reviewer` revises), "Stop" (move to the verdict with what is kept), plus "Skip" (finding not published).
 
-L'utilisateur peut ajouter ses propres remarques par « Autre » : les reformuler au même ton et les rattacher à un `fichier:ligne`.
+The user can add their own remarks through "Other": rephrase them in the same tone and attach them to a `file:line`.
 
 ### B3. Verdict
 
-Proposer un verdict selon les constats retenus, avec un court message d'ensemble (ce qui est bien, ce qui bloque) : « Commenter » (remarques sans blocage), « Demander des changements » (au moins un constat bloquant), « Approuver » (rien de bloquant). Question : « Valider » (le verdict proposé), « Corriger » (un autre verdict ou un autre message), « Arrêter » (rien n'est publié ; tout reste dans `.rico/pr/<CLE ou n°>-revue.md`). Ne jamais approuver si l'utilisateur ne l'a pas choisi.
+Propose a verdict based on the kept findings, with a short overall message (what is good, what blocks): "Comment" (remarks without blocker), "Request changes" (at least one blocking finding), "Approve" (nothing blocking). Question: "Validate" (the proposed verdict), "Correct" (another verdict or another message), "Stop" (nothing is published; everything stays in `.rico/pr/<KEY or no.>-review.md`). Never approve if the user did not choose it.
 
-### B4. Publier
+### B4. Publish
 
-Relancer `publisher` en phase « revue, validée par l'utilisateur » : un commentaire par ligne concernée et le message d'ensemble, en une seule revue avec le verdict. Vérifier les liens, proposer de supprimer le worktree.
+Rerun `publisher` in "review, validated by the user" phase: one comment per line concerned and the overall message, in a single review with the verdict. Check the links, propose to delete the worktree.
 
-## C. Suivre ma revue
+## C. Follow my review
 
-### C1. Relevé
+### C1. Survey
 
-Relancer `publisher` en phase « suivi de revue » : mes fils ouverts, les réponses de l'auteur, les commits poussés depuis ma revue.
+Rerun `publisher` in "review follow-up" phase: my open threads, the author's replies, the commits pushed since my review.
 
-### C2. Repasse
+### C2. Re-review
 
-Relancer `reviewer` (même session si possible) sur les commits ajoutés depuis la revue, avec mes fils : pour chacun, corrigé, partiellement, non corrigé, ou réponse de l'auteur à évaluer ; puis les nouveaux problèmes introduits.
+Rerun `reviewer` (same session if possible) on the commits added since the review, with my threads: for each, fixed, partially, not fixed, or author reply to assess; then the new problems introduced.
 
-### C3. Un fil à la fois
+### C3. One thread at a time
 
-Proposer : « Résoudre » (corrigé, ou réponse convaincante), « Relancer » (commentaire court et simple : ce qui manque encore), ou « Attendre ». Question : « Valider » (la proposition), « Corriger » (instruction), « Arrêter », plus « Passer ».
+Propose: "Resolve" (fixed, or convincing reply), "Nudge" (short and simple comment: what is still missing), or "Wait". Question: "Validate" (the proposal), "Correct" (instruction), "Stop", plus "Skip".
 
-### C4. Publier et verdict
+### C4. Publish and verdict
 
-Montrer ce qui sera publié (commentaires de relance, fils à résoudre, nouveaux constats éventuels) et le verdict mis à jour. Question : « Valider » (`publisher` en phase « suivi, validé par l'utilisateur »), « Corriger », « Arrêter ». Approuver seulement si l'utilisateur le choisit.
+Show what will be published (nudge comments, threads to resolve, possible new findings) and the updated verdict. Question: "Validate" (`publisher` in "follow-up, validated by the user" phase), "Correct", "Stop". Approve only if the user chooses it.

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Rico 🐧 — agents, skills et commandes écrits une fois, installés pour OpenCode, Claude Code, Codex et Antigravity.
+"""Rico 🐧 — agents, skills and commands written once, installed for OpenCode, Claude Code, Codex and Antigravity.
 
-  rico init [dépôt] [--yes]        déroulé interactif : harness, agents, modèles, portée, installation
-  rico update [projet]             recompile et réinstalle avec les choix enregistrés
-  rico set <projet> <agent> <harness> <modèle|-> [effort|-]
-                                   règle le modèle et l'effort d'un agent (utilisé par le skill rico-init)
-  rico models [harness]            modèles, efforts et niveaux connus par harness
-  rico link <projet> <dossier>     relie un worktree au projet
-  rico status                      projets, harness, agents, tickets en cours
-  rico backup [fichier.tgz]        sauvegarde ~/.rico
-  rico uninstall <projet>          retire tout ce que Rico a installé pour ce projet
+  rico init [repo] [--yes]         interactive setup: language, harnesses, agents, models, scope, install
+  rico update [project]            rebuild and reinstall with the saved choices
+  rico set <project> <agent> <harness> <model|-> [effort|-]
+                                   set an agent's model and effort (used by the rico-init skill)
+  rico models [harness]            known models, efforts and tiers per harness
+  rico link <project> <folder>     link a worktree to the project
+  rico status                      projects, harnesses, agents, tickets in progress
+  rico backup [file.tgz]           back up ~/.rico
+  rico uninstall <project>         remove everything Rico installed for this project
 
-Rien n'est écrit avant le récapitulatif et ta confirmation. Rico ne remplace jamais un fichier existant.
+Nothing is written before the summary and your confirmation. Rico never replaces an existing file.
 """
 import json
 import os
@@ -56,19 +56,19 @@ def ask(prompt, default=""):
 
 
 def confirm(prompt, default=True):
-    answer = ask(f"{prompt} (o/n)", "o" if default else "n").lower()
-    return answer.startswith(("o", "y"))
+    answer = ask(f"{prompt} (y/n)", "y" if default else "n").lower()
+    return answer.startswith(("y", "o"))
 
 
 def choose(prompt, options, defaults):
-    """options: [(clé, libellé)] ; renvoie la liste des clés choisies."""
+    """options: [(key, label)]; returns the chosen keys."""
     say(prompt)
     for i, (key, label) in enumerate(options, 1):
-        say(f"  {i}. {label}{'  (défaut)' if key in defaults else ''}")
-    raw = ask("Numéros séparés par des virgules, « tout » ou Entrée pour le défaut", "")
+        say(f"  {i}. {label}{'  (default)' if key in defaults else ''}")
+    raw = ask("Numbers separated by commas, \"all\", or Enter for the default", "")
     if not raw:
         return list(defaults)
-    if raw.lower() in ("tout", "all", "*"):
+    if raw.lower() in ("all", "tout", "*"):
         return [k for k, _ in options]
     picked = []
     for part in raw.split(","):
@@ -151,8 +151,8 @@ def readonly_note(meta):
     if not meta.get("readonly"):
         return ""
     writes = meta.get("writes") or []
-    extra = f" Seuls fichiers autorisés en écriture : {', '.join(writes)}." if writes else ""
-    return f"\n\nLecture seule : ne modifie aucun fichier, ne committe rien, ne publie rien.{extra}\n"
+    extra = f" Only files you may write: {', '.join(writes)}." if writes else ""
+    return f"\n\nRead-only: do not modify any file, commit or publish anything.{extra}\n"
 
 
 def pre(name, prefix):
@@ -169,11 +169,11 @@ def with_prefix(body, names, prefix):
 
 
 def language_note(cfg):
-    return "" if cfg.get("lang", "fr") == "fr" else "\n\nRéponds et écris tes fichiers en anglais.\n"
+    return "\n\nAnswer the user and write every file in French.\n" if cfg.get("lang", "en") == "fr" else ""
 
 
 def build(cfg, roots, out):
-    """Compile les sources (génériques puis projet) pour les harness choisis."""
+    """Build the sources (generic, then project) for the chosen harnesses."""
     if out.exists():
         shutil.rmtree(out)
     agents, skills, commands = {}, [], {}
@@ -219,8 +219,8 @@ def build(cfg, roots, out):
             if h in ("antigravity", "codex"):
                 role = f"{prefix}role-{name}"
                 write(out / "agents/skills" / role / "SKILL.md",
-                      f"---\nname: {role}\ndescription: {q('Rôle ' + name + ' — ' + desc)}\n---\n\n"
-                      f"Joue ce rôle (dans un sous-agent si l'outil le permet, sinon dans la session).\n\n{body}{readonly_note(meta)}")
+                      f"---\nname: {role}\ndescription: {q('Role ' + name + ' — ' + desc)}\n---\n\n"
+                      f"Play this role (in a subagent if the tool allows it, otherwise in the session).\n\n{body}{readonly_note(meta)}")
 
     for skill in skills:
         dests = {"opencode": "opencode/skills", "claude": "claude/skills", "codex": "agents/skills", "antigravity": "agents/skills"}
@@ -241,7 +241,7 @@ def build(cfg, roots, out):
                 write(out / f"{h}/commands" / f"{pname}.md", f"---\ndescription: {q(desc)}\n---\n{body}")
             elif "agent" in meta:
                 write(out / "agents/skills" / pname / "SKILL.md",
-                      f"---\nname: {pname}\ndescription: {q(desc)}\n---\n{body.replace('$ARGUMENTS', 'la demande de l’utilisateur')}")
+                      f"---\nname: {pname}\ndescription: {q(desc)}\n---\n{body.replace('$ARGUMENTS', 'the user request')}")
     return agents, skills, commands
 
 
@@ -253,7 +253,7 @@ def write(path, content):
 # ---------- installation ----------
 
 def targets(cfg, harness, scope):
-    """Couples (dossier compilé, dossier cible) pour un harness."""
+    """Pairs (built folder, target folder) for a harness."""
     out = DATA / cfg["project"] / "dist"
     repo = Path(cfg["repo"])
     base = repo / REPO_DIRS[harness] if scope == "project" else GLOBAL_DIRS[harness]
@@ -269,7 +269,7 @@ def targets(cfg, harness, scope):
 
 
 def foreign_link(path):
-    """Un lien (ou un parent lien) qui ne pointe pas vers Rico : on n'écrit pas dedans."""
+    """A link (or a parent link) that does not point to Rico: never write into it."""
     for p in [path, *path.parents]:
         if p.is_symlink():
             dest = str(p.resolve())
@@ -296,11 +296,11 @@ def plan_install(cfg):
                         continue
                     seen.add(dest)
                     if foreign_link(dest_dir):
-                        skipped.append((dest, f"{dest_dir} est un lien qui n'appartient pas à Rico"))
+                        skipped.append((dest, f"{dest_dir} is a link that does not belong to Rico"))
                     elif dest.exists() or dest.is_symlink():
                         if dest.is_symlink() and str(dest.resolve()).startswith(str(DATA)):
                             continue
-                        skipped.append((dest, "existe déjà"))
+                        skipped.append((dest, "already exists"))
                     else:
                         actions.append((item, dest))
     return actions, skipped
@@ -366,7 +366,7 @@ def detect_harnesses():
 
 
 def existing_names(cfg):
-    """Agents, skills et commandes déjà présents sous le même nom (hors Rico)."""
+    """Agents, skills and commands already present under the same name (outside Rico)."""
     generic, skills, commands = sources(RICO / "src")
     names = set(generic) | {s.name for s in skills} | set(commands)
     clashes = []
@@ -383,52 +383,52 @@ def existing_names(cfg):
 
 
 def ask_models(cfg, agents, label):
-    say(f"\n── Modèle et effort : {label}")
+    say(f"\n── Model and effort: {label}")
     for h in cfg["harnesses"]:
         if not MODELS[h].get("tiers"):
             say(f"  {LABELS[h]} : {MODELS[h]['note']}")
             continue
-        say(f"\n  {LABELS[h]} — modèles connus : {', '.join(MODELS[h]['models'])} ; efforts : {', '.join(MODELS[h]['efforts'])}")
+        say(f"\n  {LABELS[h]} — known models: {', '.join(MODELS[h]['models'])}; efforts: {', '.join(MODELS[h]['efforts'])}")
         rows = []
         for i, (name, (meta, _)) in enumerate(agents.items(), 1):
             model, effort = default_model(h, meta)
             current = cfg.setdefault("agents", {}).setdefault(name, {}).get(h, {})
             model, effort = current.get("model", model), current.get("effort", effort)
             rows.append((name, model, effort))
-            say(f"    {i}. {name:18} recommandé : {model}{' / ' + effort if effort else ''}")
-        keep = ask("  Entrée = tout garder, sinon numéros des agents à changer", "")
+            say(f"    {i}. {name:18} recommended: {model}{' / ' + effort if effort else ''}")
+        keep = ask("  Enter = keep all, otherwise numbers of the agents to change", "")
         change = {int(x) for x in re.findall(r"\d+", keep)}
         for i, (name, model, effort) in enumerate(rows, 1):
             m, e = "", ""
             if i in change:
-                parts = ask(f"    {name} : « modèle effort » (un tiret garde la valeur, ex. « - low »)", "").split()
+                parts = ask(f"    {name}: \"model effort\" (a dash keeps the value, e.g. \"- low\")", "").split()
                 m = parts[0] if parts and parts[0] != "-" else ""
                 e = parts[1] if len(parts) > 1 and parts[1] != "-" else ""
             if m and m not in MODELS[h]["models"]:
-                say(f"    ⚠ {m} n'est pas dans la liste connue de {LABELS[h]} : vérifie qu'il existe chez ton fournisseur.")
+                say(f"    ⚠ {m} is not in the known list for {LABELS[h]}: check that your provider has it.")
             if e and e not in MODELS[h]["efforts"]:
-                say(f"    ⚠ effort {e} inconnu pour {LABELS[h]}, recommandation gardée.")
+                say(f"    ⚠ unknown effort {e} for {LABELS[h]}, recommendation kept.")
                 e = ""
             if not m and not e:
-                say(f"    → {name} : recommandation retenue ({model}{' / ' + effort if effort else ''})")
+                say(f"    → {name}: recommendation kept ({model}{' / ' + effort if effort else ''})")
             cfg["agents"][name][h] = {"model": m or model, **({"effort": e or effort} if (e or effort) else {})}
 
 
 def recap(cfg, actions, skipped):
-    say("\n══ Récapitulatif")
-    say(f"Projet {cfg['project']} — dépôt {cfg['repo']} — dossier {DATA / cfg['project']}")
-    say(f"Harness : {', '.join(LABELS[h] for h in cfg['harnesses'])} — portée des agents génériques : {cfg['scope']}"
-        f" — préfixe : {cfg.get('prefix') or 'aucun'} — langue : {cfg.get('lang', 'fr')}")
+    say("\n══ Summary")
+    say(f"Project {cfg['project']} — repo {cfg['repo']} — folder {DATA / cfg['project']}")
+    say(f"Harnesses: {', '.join(LABELS[h] for h in cfg['harnesses'])} — scope of generic agents: {cfg['scope']}"
+        f" — prefix: {cfg.get('prefix') or 'none'} — language: {cfg.get('lang', 'en')}")
     for name, per in sorted(cfg.get("agents", {}).items()):
         say(f"  {name:18} " + " · ".join(f"{LABELS[h]} {v['model']}{'/' + v['effort'] if v.get('effort') else ''}"
                                          for h, v in per.items() if h in cfg["harnesses"]))
-    say(f"\nÀ installer : {len(actions)} liens")
+    say(f"\nTo install: {len(actions)} links")
     for _, dest in actions[:40]:
         say(f"  + {dest}")
     if len(actions) > 40:
-        say(f"  … et {len(actions) - 40} autres")
+        say(f"  … and {len(actions) - 40} more")
     for dest, why in skipped:
-        say(f"  ⚠ ignoré : {dest} ({why})")
+        say(f"  ⚠ skipped: {dest} ({why})")
 
 
 def install_hook(cfg):
@@ -437,9 +437,9 @@ def install_hook(cfg):
         return
     hook = g / "hooks/post-checkout"
     if hook.exists():
-        say(f"  ⚠ {hook} existe déjà : hook non installé. Relier un worktree avec `rico link {cfg['project']} <dossier>`.")
+        say(f"  ⚠ {hook} already exists: hook not installed. Link a worktree with `rico link {cfg['project']} <folder>`.")
         return
-    hook.write_text(f"#!/bin/sh\n# Rico : relie chaque nouveau worktree\n[ -e .rico ] || \"{RICO / 'rico'}\" link {cfg['project']} \"$(pwd)\" >/dev/null 2>&1\nexit 0\n")
+    hook.write_text(f"#!/bin/sh\n# Rico: link every new worktree\n[ -e .rico ] || \"{RICO / 'rico'}\" link {cfg['project']} \"$(pwd)\" >/dev/null 2>&1\nexit 0\n")
     hook.chmod(0o755)
     cfg["hook"] = str(hook)
     say(f"  + hook {hook}")
@@ -452,50 +452,54 @@ def cmd_init(args):
     repo = Path(args[0] if args else os.getcwd()).expanduser().resolve()
     top = subprocess.run(["git", "-C", str(repo), "rev-parse", "--show-toplevel"], capture_output=True, text=True)
     if top.returncode:
-        sys.exit(f"{repo} n'est pas un dépôt git.")
+        sys.exit(f"{repo} is not a git repository.")
     repo = Path(top.stdout.strip())
 
-    say("🐧 Rico, l'outil !\n\n── 1. Détection")
+    say("🐧 Rico, the tool!\n\n── 0. Language")
+    lang = ask("Language of agents' answers and files (en/fr)", "en").lower()
+    lang = "fr" if lang.startswith("f") else "en"
+
+    say("\n── 1. Detection")
     linked = repo / ".rico"
-    project = ask("Nom du projet", linked.resolve().name if linked.is_symlink() else repo.name)
+    project = ask("Project name", linked.resolve().name if linked.is_symlink() else repo.name)
     cfg = load_cfg(project) or {"project": project, "repo": str(repo)}
+    cfg["lang"] = lang
     if "harnesses" in cfg:
-        say(f"  Configuration existante trouvée ({cfg_path(project)}) : ses choix servent de défauts.")
+        say(f"  Existing configuration found ({cfg_path(project)}): its choices are the defaults.")
     found = detect_harnesses()
-    say(f"  Dépôt {repo}\n  Harness installés : {', '.join(LABELS[h] for h in found) or 'aucun'}")
+    say(f"  Repo {repo}\n  Installed harnesses: {', '.join(LABELS[h] for h in found) or 'none'}")
     for h in HARNESSES:
         p = repo / REPO_DIRS[h]
         if p.is_symlink() and foreign_link(p):
-            say(f"  ⚠ {p} est un lien vers {p.resolve()} (hors Rico) : Rico n'écrira pas dedans.")
+            say(f"  ⚠ {p} is a link to {p.resolve()} (outside Rico): Rico will not write into it.")
         elif p.exists():
-            say(f"  ℹ {p} existe : Rico y ajoutera des liens sans rien remplacer.")
+            say(f"  ℹ {p} exists: Rico will add links without replacing anything.")
 
-    say("\n── 2. Harness")
-    cfg["harnesses"] = choose("Quels harness utilises-tu ?", [(h, LABELS[h]) for h in HARNESSES], cfg.get("harnesses") or found or ["opencode"])
+    say("\n── 2. Harnesses")
+    cfg["harnesses"] = choose("Which harnesses do you use?", [(h, LABELS[h]) for h in HARNESSES], cfg.get("harnesses") or found or ["opencode"])
 
-    say("\n── 3. Agents génériques")
+    say("\n── 3. Generic agents")
     generic, _, _ = sources(RICO / "src")
-    cfg["generic_agents"] = choose("Lesquels installer ?", [(n, f"{n} — {m['description'][:90]}") for n, (m, _) in generic.items()],
+    cfg["generic_agents"] = choose("Which ones to install?", [(n, f"{n} — {m['description'][:90]}") for n, (m, _) in generic.items()],
                                    cfg.get("generic_agents") or list(generic))
 
-    say("\n── 4. Langue et noms")
-    cfg["lang"] = ask("Langue des rendus (fr/en)", cfg.get("lang", "fr"))
+    say("\n── 4. Names")
     clashes = existing_names(cfg)
     if clashes:
-        say("  Noms déjà pris hors Rico :")
+        say("  Names already taken outside Rico:")
         for c in clashes[:15]:
             say(f"    {c}")
-    cfg["prefix"] = ask("Préfixe des noms (vide = aucun ; ex. rico-)", cfg.get("prefix", "rico-" if clashes else ""))
+    cfg["prefix"] = ask("Name prefix (empty = none; e.g. rico-)", cfg.get("prefix", "rico-" if clashes else ""))
 
-    ask_models(cfg, {k: v for k, v in generic.items() if k in cfg["generic_agents"]}, "agents génériques")
+    ask_models(cfg, {k: v for k, v in generic.items() if k in cfg["generic_agents"]}, "generic agents")
 
-    say("\n── 5. Portée")
-    say("  project : agents génériques liés dans ce dépôt seulement · global : disponibles dans tous tes projets")
-    cfg["scope"] = ask("Portée (project/global)", cfg.get("scope", "project"))
+    say("\n── 5. Scope")
+    say("  project: generic agents linked in this repo only · global: available in all your projects")
+    cfg["scope"] = ask("Scope (project/global)", cfg.get("scope", "project"))
 
     home = DATA / project
     if not home.exists():
-        shutil.copytree(RICO / "templates/projet", home)
+        shutil.copytree(RICO / "templates/project", home)
         for f in home.rglob("*.md"):
             f.write_text(f.read_text().replace("{{projet}}", project).replace("{{depot}}", str(repo)))
     cfg["installed"] = cfg.get("installed", [])
@@ -504,33 +508,33 @@ def cmd_init(args):
     build(cfg, [RICO / "src", home], home / "dist")
     actions, skipped = plan_install(cfg)
 
-    say("\n── 6. Récapitulatif")
+    say("\n── 6. Summary")
     recap(cfg, actions, skipped)
-    if not confirm("\nJ'installe ?"):
+    if not confirm("\nInstall?"):
         save_cfg(cfg)
-        say(f"Rien d'installé. Choix enregistrés dans {cfg_path(project)}.")
+        say(f"Nothing installed. Choices saved in {cfg_path(project)}.")
         return
 
-    say("\n── 7. Installation")
+    say("\n── 7. Install")
     created = link_rico(project, repo)
     apply_install(cfg, actions)
-    if confirm("Relier automatiquement chaque nouveau worktree (hook git post-checkout) ?"):
+    if confirm("Link every new worktree automatically (git post-checkout hook)?"):
         install_hook(cfg)
     save_cfg(cfg)
-    say(f"  {'+ ' + str(repo / '.rico') if created else '.rico déjà présent'} · {len(actions)} liens · exclus de git")
+    say(f"  {'+ ' + str(repo / '.rico') if created else '.rico already present'} · {len(actions)} links · excluded from git")
 
-    say("\n── 8 à 11. Scan et agents du projet")
-    if confirm("Scanner le projet pour remplir la fiche, les règles et proposer des agents de code ?"):
+    say("\n── 8 to 11. Scan and project agents")
+    if confirm("Scan the project to fill the project sheet and rules, and propose code agents?"):
         cmd = "/rico-init"
-        say(f"  Ouvre {', '.join(LABELS[h] for h in cfg['harnesses'])} dans {repo} et lance {cmd}.")
-        say("  Il scanne le projet, remplit .rico/PROJET.md et .rico/rules/, vérifie les MCP, propose les agents de code"
-            "\n  avec leur modèle et leur effort, puis lance `rico update` pour les installer.")
-    say(f"\n── 12. Fin\n  Dossier projet : {home}\n  Sauvegarde : `rico backup` · Retrait : `rico uninstall {project}`")
+        say(f"  Open {', '.join(LABELS[h] for h in cfg['harnesses'])} in {repo} and run {cmd}.")
+        say("  It scans the project, establishes .rico/ARCHITECTURE.md, fills .rico/PROJECT.md and .rico/rules/, checks MCPs,"
+            "\n  proposes code agents with their model and effort, then runs `rico update` to install them.")
+    say(f"\n── 12. Done\n  Project folder: {home}\n  Backup: `rico backup` · Remove: `rico uninstall {project}`")
 
 
 def cmd_update(args):
     project = args[0] if args else current_project()
-    cfg = load_cfg(project) or sys.exit(f"Projet inconnu : {project}")
+    cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     home = DATA / project
     build(cfg, [RICO / "src", home], home / "dist")
     actions, skipped = plan_install(cfg)
@@ -540,24 +544,24 @@ def cmd_update(args):
         Path(p).unlink()
     cfg["installed"] = [p for p in cfg["installed"] if p not in stale]
     save_cfg(cfg)
-    say(f"{project} : recompilé, {len(actions)} nouveaux liens, {len(stale)} liens morts retirés.")
+    say(f"{project}: rebuilt, {len(actions)} new links, {len(stale)} dead links removed.")
     for dest, why in skipped:
-        say(f"  ⚠ ignoré : {dest} ({why})")
+        say(f"  ⚠ skipped: {dest} ({why})")
 
 
 def current_project():
     p = Path(os.getcwd()) / ".rico"
     if p.is_symlink():
         return p.resolve().name
-    sys.exit("Pas de .rico ici : préciser le projet.")
+    sys.exit("No .rico here: name the project.")
 
 
 def cmd_set(args):
     if len(args) < 4:
-        sys.exit("rico set <projet> <agent> <harness> <modèle|-> [effort|-]")
+        sys.exit("rico set <project> <agent> <harness> <model|-> [effort|-]")
     project, agent, harness, model = args[:4]
     effort = args[4] if len(args) > 4 else "-"
-    cfg = load_cfg(project) or sys.exit(f"Projet inconnu : {project}")
+    cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     prefix = cfg.get("prefix", "")
     if prefix and agent.startswith(prefix):
         agent = agent[len(prefix):]
@@ -577,12 +581,12 @@ def cmd_models(args):
             say(f"{LABELS[h]} : {info['note']}")
             continue
         say(f"{LABELS[h]} : strong={info['tiers']['strong']} standard={info['tiers']['standard']} fast={info['tiers']['fast']}"
-            f"\n  modèles : {', '.join(info['models'])}\n  efforts : {', '.join(info['efforts'])}")
+            f"\n  models: {', '.join(info['models'])}\n  efforts: {', '.join(info['efforts'])}")
 
 
 def cmd_link(args):
     project, folder = args
-    cfg = load_cfg(project) or sys.exit(f"Projet inconnu : {project}")
+    cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     folder = Path(folder).expanduser().resolve()
     sub = dict(cfg, repo=str(folder))
     if link_rico(project, folder):
@@ -591,38 +595,38 @@ def cmd_link(args):
     apply_install(sub, actions)
     cfg["installed"] = sorted(set(cfg.get("installed", [])) | set(sub["installed"]))
     save_cfg(cfg)
-    say(f"{folder} : .rico et {len(actions)} liens.")
+    say(f"{folder}: .rico and {len(actions)} links.")
 
 
 def cmd_status(_):
     if not DATA.exists():
-        say("Aucun projet. Lancer `rico init` dans un dépôt.")
+        say("No project. Run `rico init` in a repo.")
         return
     for home in sorted(p for p in DATA.iterdir() if p.is_dir()):
         cfg = load_cfg(home.name) or {}
         tickets = sorted(t.name for t in (home / "tickets").glob("*") if t.is_dir()) if (home / "tickets").exists() else []
-        say(f"{home.name} : {', '.join(LABELS[h] for h in cfg.get('harnesses', []))} · portée {cfg.get('scope', '?')}"
-            f" · {len(list((home / 'agents').glob('*.md')))} agents propres · {len(cfg.get('installed', []))} liens"
-            f" · tickets {', '.join(tickets) or 'aucun'}")
+        say(f"{home.name} : {', '.join(LABELS[h] for h in cfg.get('harnesses', []))} · scope {cfg.get('scope', '?')}"
+            f" · {len(list((home / 'agents').glob('*.md')))} own agents · {len(cfg.get('installed', []))} links"
+            f" · tickets {', '.join(tickets) or 'none'}")
         dead = [p for p in cfg.get("installed", []) if Path(p).is_symlink() and not Path(p).exists()]
         if dead:
-            say(f"  ⚠ {len(dead)} liens morts : `rico update {home.name}`")
+            say(f"  ⚠ {len(dead)} dead links: `rico update {home.name}`")
 
 
 def cmd_backup(args):
     dest = Path(args[0] if args else HOME / f"rico-backup-{time.strftime('%Y%m%d-%H%M%S')}.tgz").expanduser()
     with tarfile.open(dest, "w:gz") as tar:
         tar.add(DATA, arcname=".rico", filter=lambda t: None if "/dist" in t.name else t)
-    say(f"Sauvegarde : {dest}")
+    say(f"Backup: {dest}")
 
 
 def cmd_uninstall(args):
     global YES
     project = args[0]
-    cfg = load_cfg(project) or sys.exit(f"Projet inconnu : {project}")
+    cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     links = [Path(p) for p in cfg.get("installed", [])]
-    say(f"À retirer : {len(links)} liens, {Path(cfg['repo']) / '.rico'}" + (f", hook {cfg['hook']}" if cfg.get("hook") else ""))
-    if not confirm("Je retire ? (le dossier ~/.rico du projet est gardé)"):
+    say(f"To remove: {len(links)} links, {Path(cfg['repo']) / '.rico'}" + (f", hook {cfg['hook']}" if cfg.get("hook") else ""))
+    if not confirm("Remove? (the project's ~/.rico folder is kept)"):
         return
     for p in links + [Path(cfg["repo"]) / ".rico"]:
         if p.is_symlink():
@@ -645,7 +649,7 @@ def cmd_uninstall(args):
             ex.write_text("\n".join(lines[:i] + lines[j:]) + "\n")
     cfg["installed"], cfg["hook"] = [], None
     save_cfg(cfg)
-    say(f"Retiré. Données gardées dans {DATA / project}.")
+    say(f"Removed. Data kept in {DATA / project}.")
 
 
 def main(argv):

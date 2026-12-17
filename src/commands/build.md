@@ -1,9 +1,9 @@
 ---
 name: build
-description: "Construit un ticket : plan validé, puis code pas à pas (validation à chaque étape) ou en autonomie, revue automatique et finitions."
+description: "Builds a ticket: validated plan, then code step by step (validation at each step) or autonomous, automatic review and finishing touches."
 skill: build
 ---
 
-Charge le skill `build`, puis suis sa procédure à la lettre.
+Load the `build` skill, then follow its procedure to the letter.
 
-Arguments : $ARGUMENTS
+Arguments: $ARGUMENTS

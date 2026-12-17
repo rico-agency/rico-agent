@@ -1,47 +1,47 @@
 ---
 name: refinement
-description: Préparation d'un refinement d'un ou plusieurs tickets — le po cadre, l'analyste vérifie le code et ses angles morts, le po découpe en fonctionnel et/ou technique, en parallèle ou en séquence ; après la réunion, consigne les réponses. À utiliser quand l'utilisateur lance /refinement ou demande de préparer un refinement, une estimation, un découpage ou les questions d'un ticket.
-argument-hint: "<CLE> [<CLE> …] [lien maquette]"
+description: Preparation of a refinement of one or more tickets — the po frames, the analyst checks the code and its blind spots, the po slices into functional and/or technical, in parallel or in sequence; after the meeting, records the answers. Use when the user runs /refinement or asks to prepare a refinement, an estimate, a slicing or the questions of a ticket.
+argument-hint: "<KEY> [<KEY> …] [mockup link]"
 ---
 
 # Refinement
 
-**Arrêts** : chaque arrêt pose une seule question avec toujours les mêmes options de base — « Valider », « Corriger » (l'utilisateur précise quoi), « Arrêter » — au plus une option propre à l'arrêt quand elle est utile (indiquée ci-dessous), et toujours un champ libre « Autre » (l'outil de question l'ajoute souvent de lui-même ; sinon, écrire « ou réponds librement »). Une réponse libre est lue et suivie : changer de mode, poser une question, demander une vérification, etc.
+**Stops**: each stop asks a single question with always the same base options — "Validate", "Correct" (the user says what), "Stop" — at most one option specific to the stop when useful (given below), and always a free "Other" field (the question tool often adds it itself; otherwise, write "or answer freely"). A free answer is read and followed: change mode, ask a question, request a check, etc.
 
-Lire d'abord `.rico/PROJET.md`. Tout se passe dans la session principale : un agent ne lance pas d'autre agent, c'est toi qui fais passer les rendus. Rien n'est posté sur l'outil de tickets sans accord de l'utilisateur.
+First read `.rico/PROJECT.md`. Everything happens in the main session: an agent does not run another agent, you are the one who passes the outputs along. Nothing is posted to the ticket tool without the user's approval.
 
-Plusieurs tickets : dérouler les étapes 1 à 3 pour chacun, les tickets en parallèle entre eux.
+Several tickets: run steps 1 to 3 for each, the tickets in parallel with each other.
 
-## 1. Cadrage — `po`, phase 1
+## 1. Framing — `po`, phase 1
 
-Lancer `po` en phase « cadrage » avec le ticket et le lien de maquette s'il est donné. Garder son identifiant de session : la phase 2 le reprend.
+Run `po` in "framing" phase with the ticket and the mockup link if given. Keep its session ID: phase 2 resumes it.
 
-- « Lien maquette absent du ticket » et UI touchée : demander le lien à l'utilisateur, puis relancer le même `po`.
-- Contrôler `CADRAGE.md` : critères numérotés, demandes à l'analyste concrètes.
+- "Mockup link missing from the ticket" and UI affected: ask the user for the link, then rerun the same `po`.
+- Check `FRAMING.md`: numbered criteria, concrete requests to the analyst.
 
-## 2. Vérification du code — `analyste`, mode refinement
+## 2. Code check — `analyst`, refinement mode
 
-Lancer `analyste` en mode « refinement » avec le chemin de `CADRAGE.md`. Contrôler `ANALYSE-REFINEMENT.md` : chaque demande du po a une réponse, deux ou trois preuves vérifiées ici dans le code.
+Run `analyst` in "refinement" mode with the path of `FRAMING.md`. Check `REFINEMENT-ANALYSIS.md`: each request from the po has an answer, two or three proofs checked here in the code.
 
-## 3. Découpage — `po`, phase 2
+## 3. Slicing — `po`, phase 2
 
-Relancer **le même** `po` (même session) en phase « découpage », avec le chemin de `ANALYSE-REFINEMENT.md`. Contrôler `REFINEMENT.md` : chaque critère du cadrage est dans une story, chaque story séquentielle dit après quoi et pourquoi, pas de cycle de dépendances.
+Rerun **the same** `po` (same session) in "slicing" phase, with the path of `REFINEMENT-ANALYSIS.md`. Check `REFINEMENT.md`: each framing criterion is in a story, each sequential story says after what and why, no dependency cycle.
 
-## 4. Présenter
+## 4. Present
 
-Plusieurs tickets : tableau ticket, découpage, nombre de stories (asynchrones / séquentielles), complexité, questions bloquantes, dépendances entre tickets.
+Several tickets: table of ticket, slicing, number of stories (asynchronous / sequential), complexity, blocking questions, dependencies between tickets.
 
-Par ticket : le besoin, le type de découpage et pourquoi, les stories avec leur ordre (schéma), les risques de l'analyste, les questions par interlocuteur avec l'option recommandée. Liens vers `CADRAGE.md`, `ANALYSE-REFINEMENT.md` et `REFINEMENT.md`.
+Per ticket: the need, the type of slicing and why, the stories with their order (diagram), the analyst's risks, the questions per contact with the recommended option. Links to `FRAMING.md`, `REFINEMENT-ANALYSIS.md` and `REFINEMENT.md`.
 
-Question : « Valider », « Corriger » (relancer le même `po` avec la remarque), « Arrêter », plus « Revérifier un point » (relancer `analyste` sur ce point, puis le `po`).
+Question: "Validate", "Correct" (rerun the same `po` with the remark), "Stop", plus "Recheck a point" (rerun `analyst` on that point, then the `po`).
 
-## 5. Réponses, pendant ou après la réunion
+## 5. Answers, during or after the meeting
 
-Quand l'utilisateur donne des réponses, même sans refaire la préparation :
+When the user gives answers, even without redoing the preparation:
 
-- Dans `REFINEMENT.md`, ajouter une entrée datée au journal (n°, réponse, source, date) et mettre à jour le statut et la réponse dans le tableau.
-- Si une réponse change le découpage ou l'ordre, relancer le `po` en phase 2 avec la réponse ; si elle demande une vérification du code, relancer d'abord `analyste`. Le dire en une phrase.
-- Si le ticket a déjà un `PLAN.md`, signaler les étapes touchées sans les modifier.
-- Sur demande : la liste des questions `ouvertes` ou `reportées` par interlocuteur, et un commentaire récapitulatif proposé sans être posté.
+- In `REFINEMENT.md`, add a dated entry to the log (no., answer, source, date) and update the status and the answer in the table.
+- If an answer changes the slicing or the order, rerun the `po` in phase 2 with the answer; if it requires a code check, rerun `analyst` first. Say so in one sentence.
+- If the ticket already has a `PLAN.md`, flag the affected steps without changing them.
+- On request: the list of `open` or `deferred` questions per contact, and a summary comment proposed without being posted.
 
-`/build` partira ensuite de `REFINEMENT.md` et de l'analyse.
+`/build` will then start from `REFINEMENT.md` and the analysis.

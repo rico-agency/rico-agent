@@ -1,45 +1,45 @@
 ---
 name: acceptance-testing
-description: Recette (acceptance testing) d'un ticket — l'agent qa propose les parcours, l'utilisateur choisit qui joue (qa, lui-même avec les cas de test, ou les deux), les cibles, la vidéo et les parcours ; qa joue sa part avec preuves et rédige les cas de test manuel, puis consigne les résultats joués par l'utilisateur. À utiliser quand l'utilisateur lance /acceptance-testing, accepte la recette proposée par /build, ou demande une recette, une QA, de tester les parcours d'un ticket ou de préparer le test manuel.
-argument-hint: "[<CLE>, sinon tirée du nom de branche]"
+description: Acceptance testing of a ticket — the qa agent proposes the journeys, the user chooses who runs them (qa, themselves with the test cases, or both), the targets, the video and the journeys; qa runs its part with evidence and writes the manual test cases, then records the results run by the user. Use when the user runs /acceptance-testing, accepts the acceptance testing proposed by /build, or asks for acceptance testing, a QA, to test the journeys of a ticket or to prepare the manual test.
+argument-hint: "[<KEY>, otherwise taken from the branch name]"
 ---
 
 # Acceptance testing
 
-Lire d'abord `.rico/PROJET.md`. Tout se passe dans la session principale : `qa` ne pose pas de question, il les écrit en tête de son rendu.
+First read `.rico/PROJECT.md`. Everything happens in the main session: `qa` does not ask questions, it writes them at the top of its output.
 
-**Arrêts** : une validation propose « Valider », « Corriger », « Arrêter », au plus une option propre, et toujours un champ libre « Autre ».
+**Stops**: a validation offers "Validate", "Correct", "Stop", at most one specific option, and always a free "Other" field.
 
-## 1. Propositions
+## 1. Proposals
 
-Lancer `qa` en mode « propositions » avec le ticket (argument, ou clé tirée du nom de branche). Garder son identifiant de session : toutes les suites relancent **le même** `qa`.
+Run `qa` in "proposals" mode with the ticket (argument, or key taken from the branch name). Keep its session ID: all follow-ups rerun **the same** `qa`.
 
-Montrer ses propositions : parcours (recommandés et `manuel seulement` marqués), cibles, vidéos, préalables.
+Show its proposals: journeys (recommended and `manual only` marked), targets, videos, prerequisites.
 
-## 2. Qui joue, et quoi
+## 2. Who runs, and what
 
-Poser en une seule fois, en reprenant ses propositions :
+Ask all at once, using its proposals:
 
-1. **Qui joue** (choix unique, toujours posée, ne jamais supposer) :
-   - « qa les joue » : il lance, joue et rapporte avec captures et vidéos ;
-   - « Je les joue avec les cas de test » : qa ne lance rien, il rédige les cas, tu joues et tu donnes tes résultats ;
-   - « Les deux » : qa joue une partie, tu joues le reste (par défaut, les `manuel seulement` pour toi).
-2. **Parcours** (choix multiple) : recommandés d'abord ; au-delà de huit, lister les autres dans le texte, ajoutables par « Autre ». Pour « Les deux » : préciser lesquels joue qa, les autres vont dans les cas de test.
-3. **Cibles** (choix multiple) : celles que le ticket touche, recommandées d'abord, au plus quatre options (regrouper si besoin).
-4. Si qa joue : **Enregistrement** (« Vidéo des parcours recommandés », « Captures seulement ») et **Autorisations** signalées par qa (créer des données de test, environnement, serveurs déjà lancés à garder).
+1. **Who runs** (single choice, always asked, never assume):
+   - "qa runs them": it launches, runs and reports with screenshots and videos;
+   - "I run them with the test cases": qa launches nothing, it writes the cases, you run them and give your results;
+   - "Both": qa runs part, you run the rest (by default, the `manual only` ones for you).
+2. **Journeys** (multiple choice): recommended first; beyond eight, list the others in the text, addable through "Other". For "Both": specify which ones qa runs, the others go into the test cases.
+3. **Targets** (multiple choice): those the ticket affects, recommended first, at most four options (group if needed).
+4. If qa runs: **Recording** ("Video of the recommended journeys", "Screenshots only") and **Permissions** flagged by qa (create test data, environment, already-running servers to keep).
 
-Ne rien lancer avant la réponse.
+Launch nothing before the answer.
 
-## 3. Exécution
+## 3. Execution
 
-- **qa joue** : relancer `qa` en mode « exécution » avec la sélection exacte, les autorisations et ce qui tourne déjà. Il rédige aussi `CAS-TEST.md` pour ce qu'il n'a pas joué.
-- **Tu joues** : relancer `qa` en mode « cas manuels » avec les parcours et les cibles. Montrer `CAS-TEST.md` (chemin et résumé), puis attendre tes résultats. Quand tu les donnes (OK / KO / remarques / captures, même partiels, même plus tard), relancer `qa` pour les consigner dans `RAPPORT.md`.
-- **Les deux** : lancer d'abord la part de qa en « exécution », puis rédiger tes cas en « cas manuels » dans la même session ; consigner tes résultats quand tu les donnes.
+- **qa runs**: rerun `qa` in "execution" mode with the exact selection, the permissions and what is already running. It also writes `TEST-CASES.md` for what it did not run.
+- **You run**: rerun `qa` in "manual cases" mode with the journeys and the targets. Show `TEST-CASES.md` (path and summary), then wait for your results. When you give them (OK / KO / remarks / screenshots, even partial, even later), rerun `qa` to record them in `REPORT.md`.
+- **Both**: first run qa's part in "execution", then write your cases in "manual cases" in the same session; record your results when you give them.
 
-## 4. Restitution
+## 4. Report back
 
-Avant d'annoncer : ouvrir le rapport et quelques preuves citées ; vérifier que `git status --short` est identique à avant la recette et que les fichiers modifiés temporairement sont restaurés.
+Before announcing: open the report and some cited evidence; check that `git status --short` is identical to before the acceptance testing and that temporarily modified files are restored.
 
-Rendre : qui a joué quoi, anomalies classées, écarts à la maquette, critères couverts ou non, ce qui n'a pas été joué, chemins de `RAPPORT.md`, des captures et vidéos, et de `CAS-TEST.md` (prêt à transmettre au PO).
+Return: who ran what, classified anomalies, gaps from the mockup, criteria covered or not, what was not run, paths of `REPORT.md`, of the screenshots and videos, and of `TEST-CASES.md` (ready to send to the PO).
 
-Question : « Valider », « Corriger » (une anomalie à corriger : la renvoyer à `/build` ou à l'agent de code de la zone, repasse du `reviewer`, puis rejouer le parcours concerné), « Arrêter », plus « Rejouer d'autres parcours ».
+Question: "Validate", "Correct" (an anomaly to fix: send it to `/build` or to the zone's code agent, `reviewer` re-review, then rerun the journey concerned), "Stop", plus "Rerun other journeys".

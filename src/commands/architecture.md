@@ -1,9 +1,9 @@
 ---
 name: architecture
-description: "Établit ou revoit l'architecture du projet (décisions D-n) avec l'agent architecte, validée décision par décision."
+description: "Establishes or revises the project architecture (D-n decisions) with the architect agent, validated decision by decision."
 skill: architecture
 ---
 
-Charge le skill `architecture`, puis suis sa procédure à la lettre.
+Load the `architecture` skill, then follow its procedure to the letter.
 
-Arguments : $ARGUMENTS
+Arguments: $ARGUMENTS

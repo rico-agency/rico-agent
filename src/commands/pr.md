@@ -1,9 +1,9 @@
 ---
 name: pr
-description: "Rédige le titre et la description de la PR / MR pour la revue, avec l'agent publisher ; puis push et création de la PR, chacun sur accord."
+description: "Drafts the PR / MR title and description for review, with the publisher agent; then push and PR creation, each on approval."
 skill: pr
 ---
 
-Charge le skill `pr`, puis suis sa procédure à la lettre.
+Load the `pr` skill, then follow its procedure to the letter.
 
-Arguments : $ARGUMENTS
+Arguments: $ARGUMENTS

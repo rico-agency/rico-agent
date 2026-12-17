@@ -1,75 +1,75 @@
 ---
 name: rico-init
-description: Scan d'un projet relié à Rico — remplit la fiche .rico/PROJET.md, les règles par zone et la mémoire, vérifie les MCP utiles, propose des agents de code adaptés au projet avec leur modèle et leur effort, puis les installe. À utiliser quand l'utilisateur lance /rico-init ou demande de configurer Rico sur le projet.
+description: Scan of a project linked to Rico — fills in the .rico/PROJECT.md project sheet, the per-zone rules and the memory, checks the useful MCPs, proposes code agents suited to the project with their model and effort, then installs them. Use when the user runs /rico-init or asks to configure Rico on the project.
 ---
 
-# Rico — scan et agents du projet
+# Rico — project scan and agents
 
-Pré-requis : `.rico/` existe à la racine du dépôt (lien posé par `rico init`) avec `rico.json`. Sinon, dire à l'utilisateur de lancer `rico init` dans le dépôt et s'arrêter.
+Prerequisite: `.rico/` exists at the repository root (link set by `rico init`) with `rico.json`. Otherwise, tell the user to run `rico init` in the repository and stop.
 
-Ne jamais écrire dans le dépôt : tout va dans `.rico/` (hors git). Poser les questions dans la session principale, une étape à la fois, et rien n'est écrit avant l'accord de l'utilisateur.
+Never write in the repository: everything goes into `.rico/` (outside git). Ask the questions in the main session, one step at a time, and nothing is written before the user's approval.
 
-## 1. Scanner
+## 1. Scan
 
-En lecture seule, éventuellement avec des sous-agents d'exploration qui rendent un résumé court :
+Read-only, possibly with exploration subagents that return a short summary:
 
-- Stack et zones : dossiers de premier niveau, manifestes (`package.json`, `pubspec.yaml`, `build.gradle*`, `Cargo.toml`, `pyproject.toml`, `go.mod`…), monorepo ou non.
-- Références existantes : `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `README.md`, configs de lint et de format, par zone.
-- Commandes de format, d'analyse et de test par zone (scripts, Makefile, CI).
-- CI : `.gitlab-ci.yml`, `.github/workflows/`, autre.
-- PR : modèle d'équipe du dépôt (`.github/pull_request_template.md`, `.gitlab/merge_request_templates/`), conventions de titre, labels et relecteurs vues dans les dernières PR fusionnées ; les noter pour la section « Conventions » de `.rico/modeles/PR.md` (validées au premier `/pr`).
-- Git : outil de MR (`glab` si remote GitLab, `gh` si GitHub), format des commits tiré de `git log --oneline -50`, clé de ticket récurrente (`ABC-123`).
-- Recette : environnements, URL, simulateurs ou navigateurs, commandes de lancement par cible (pour la section « Recette » de la fiche).
-- Tickets et maquettes : outil probable (clé Jira, issues GitHub, Linear) et liens Figma vus dans le dépôt ou les commits.
+- Stack and zones: top-level folders, manifests (`package.json`, `pubspec.yaml`, `build.gradle*`, `Cargo.toml`, `pyproject.toml`, `go.mod`…), monorepo or not.
+- Existing references: `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `README.md`, lint and format configs, per zone.
+- Format, analysis and test commands per zone (scripts, Makefile, CI).
+- CI: `.gitlab-ci.yml`, `.github/workflows/`, other.
+- PR: the repository's team template (`.github/pull_request_template.md`, `.gitlab/merge_request_templates/`), title, label and reviewer conventions seen in the latest merged PRs; note them for the "Conventions" section of `.rico/templates/PR.md` (validated at the first `/pr`).
+- Git: MR tool (`glab` if GitLab remote, `gh` if GitHub), commit format taken from `git log --oneline -50`, recurring ticket key (`ABC-123`).
+- Acceptance testing: environments, URLs, simulators or browsers, launch commands per target (for the "Acceptance testing" section of the sheet).
+- Tickets and mockups: likely tool (Jira key, GitHub issues, Linear) and Figma links seen in the repository or the commits.
 
-## 2. Vérifier les MCP
+## 2. Check the MCPs
 
-Pour chaque harness de `rico.json`, lire sa config MCP (globale et projet) et dire, pour l'outil de tickets et la maquette détectés, si le MCP est présent. Pour un MCP manquant, donner la commande ou la config à ajouter, sans l'ajouter.
+For each harness in `rico.json`, read its MCP config (global and project) and say, for the detected ticket tool and mockup, whether the MCP is present. For a missing MCP, give the command or the config to add, without adding it.
 
 ## 2 bis. Architecture
 
-Dérouler le skill `architecture` en mode « établir » (agent `architecte`, puis validation décision par décision). Si l'utilisateur la reporte, garder le modèle et le dire : les agents travailleront sans décisions `D-n` jusqu'à `/architecture`. Les règles et les agents de code viennent après, pour pouvoir citer les décisions.
+Run the `architecture` skill in "establish" mode (`architect` agent, then validation decision by decision). If the user postpones it, keep the template and say so: the agents will work without `D-n` decisions until `/architecture`. The rules and the code agents come after, so they can cite the decisions.
 
-## 3. Proposer la fiche, les règles et la mémoire
+## 3. Propose the sheet, the rules and the memory
 
-Montrer à l'utilisateur, puis écrire après accord :
+Show the user, then write after approval:
 
-- `.rico/PROJET.md` : chaque section du modèle remplie avec ce qui a été trouvé ; ce qui est deviné est marqué `(à confirmer)`.
-- L'architecture est déjà établie à l'étape 2 bis : s'appuyer sur ses décisions `D-n` ; chaque règle de zone qui découle d'une décision la cite (« voir D-3 »).
-- `.rico/rules/<zone>.md` par zone : la référence à lire en entier en tête, puis 5 à 10 règles tirées des références et du code réel (pas de règle générique).
-- `.rico/memory/MEMORY.md` : seulement les pièges déjà visibles (fichiers générés, étapes de build particulières).
-- Supprimer `.rico/rules/back.md` du modèle s'il ne correspond à aucune zone. Dans la table des zones de `PROJET.md`, mettre `dev` (agent générique) tant qu'aucun agent propre n'existe pour la zone.
+- `.rico/PROJECT.md`: each section of the template filled in with what was found; what is guessed is marked `(to confirm)`.
+- The architecture is already established in step 2 bis: rely on its `D-n` decisions; each zone rule that derives from a decision cites it ("see D-3").
+- `.rico/rules/<zone>.md` per zone: the reference to read in full at the top, then 5 to 10 rules taken from the references and the real code (no generic rule).
+- `.rico/memory/MEMORY.md`: only the pitfalls already visible (generated files, particular build steps).
+- Delete `.rico/rules/back.md` from the template if it matches no zone. In the zones table of `PROJECT.md`, put `dev` (generic agent) as long as no dedicated agent exists for the zone.
 
-## 4. Proposer les agents de code
+## 4. Propose the code agents
 
-Proposer un agent de dev par zone détectée, nommé `dev-<zone>`, avec une phrase sur ce qu'il fait et la stack qu'il connaît. Donner des exemples concrets pour ce projet (par exemple, pour un monorepo Flutter + Kotlin + Payload : `dev-front` Flutter, `dev-bff` Kotlin et génération du SDK, `dev-cms` Payload ; pour Rust + KMP : `dev-rust`, `dev-kmp`). Proposer en plus, seulement si le projet le justifie : un agent `ci` (CI particulière), `qa` (parcours à jouer), `ux-ui` (maquettes).
+Propose one dev agent per detected zone, named `dev-<zone>`, with one sentence on what it does and the stack it knows. Give concrete examples for this project (for example, for a Flutter + Kotlin + Payload monorepo: `dev-front` Flutter, `dev-bff` Kotlin and SDK generation, `dev-cms` Payload; for Rust + KMP: `dev-rust`, `dev-kmp`). Also propose, only if the project justifies it: a `ci` agent (particular CI), `qa` (journeys to run), `ux-ui` (mockups).
 
-L'utilisateur garde, renomme ou retire chaque proposition. Une zone sans agent propre est codée par l'agent générique `dev` (déjà installé, avec le modèle choisi à `rico init`) : le dire. Après création, mettre le nom de l'agent dans la table des zones de `PROJET.md`.
+The user keeps, renames or removes each proposal. A zone without a dedicated agent is coded by the generic `dev` agent (already installed, with the model chosen at `rico init`): say so. After creation, put the agent name in the zones table of `PROJECT.md`.
 
-Pour chaque agent retenu, écrire `.rico/agents/<nom>.md` au format neutre :
+For each kept agent, write `.rico/agents/<name>.md` in the neutral format:
 
 ```markdown
 ---
 name: dev-front
-description: "Implémente une étape de PLAN.md dans la zone FRONT (…stack…), seulement sur demande explicite de coder."
+description: "Implements a step of PLAN.md in the FRONT zone (…stack…), only on explicit request to code."
 tier: standard
 readonly: false
 ---
-Prompt : lire `.rico/PROJET.md`, `.rico/ARCHITECTURE.md` (respecter les décisions `D-n` de la zone, citées dans le prompt), `.rico/rules/<zone>.md` et ses références, `ANALYSE.md` et l'étape ; imiter les voisins ; ne toucher qu'aux fichiers prévus ; lancer format, analyse et tests de la zone ; ne pas committer ; rendre fichiers, commandes, résultats, doutes.
+Prompt: read `.rico/PROJECT.md`, `.rico/ARCHITECTURE.md` (respect the zone's `D-n` decisions, cited in the prompt), `.rico/rules/<zone>.md` and its references, `ANALYSIS.md` and the step; imitate the neighbors; touch only the planned files; run the zone's format, analysis and tests; do not commit; return files, commands, results, doubts.
 ```
 
-## 5. Modèle et effort de chaque agent créé
+## 5. Model and effort of each created agent
 
-Lancer `rico models` dans le terminal (si la commande est introuvable : `~/Projects/rico/install.sh`) pour connaître, par harness choisi, les modèles, les efforts et le niveau recommandé.
+Run `rico models` in the terminal (if the command is not found: `~/Projects/rico/install.sh`) to know, per chosen harness, the models, the efforts and the recommended level.
 
-Pour chaque agent créé et chaque harness, proposer la recommandation (agent de code : `standard`, sans effort ; analyse ou architecture : `strong` + `high`) et demander à l'utilisateur. Sans réponse, garder la recommandation et le lui dire. Enregistrer chaque choix avec :
+For each created agent and each harness, propose the recommendation (code agent: `standard`, without effort; analysis or architecture: `strong` + `high`) and ask the user. Without an answer, keep the recommendation and tell them. Save each choice with:
 
 ```sh
-rico set <projet> <agent> <harness> <modèle|-> [effort|-]
+rico set <projet> <agent> <harness> <model|-> [effort|-]
 ```
 
-Antigravity n'a pas de modèle par agent : le signaler une fois.
+Antigravity has no per-agent model: flag it once.
 
-## 6. Installer et conclure
+## 6. Install and conclude
 
-Lancer `rico update <projet>`, puis rendre : fichiers écrits dans `.rico/`, agents installés par harness avec modèle et effort, MCP manquants, points `(à confirmer)` de la fiche. Rappeler `/build <CLE>` pour démarrer un ticket.
+Run `rico update <projet>`, then return: files written in `.rico/`, agents installed per harness with model and effort, missing MCPs, `(to confirm)` points of the sheet. Remind `/build <KEY>` to start a ticket.

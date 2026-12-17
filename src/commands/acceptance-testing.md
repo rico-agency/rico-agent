@@ -1,9 +1,9 @@
 ---
 name: acceptance-testing
-description: "Recette d'un ticket : l'agent qa propose les parcours, tu choisis, il les joue avec captures et vidéos et rédige les cas de test manuel."
+description: "Acceptance testing of a ticket: the qa agent proposes the journeys, you choose, it runs them with screenshots and videos and writes the manual test cases."
 skill: acceptance-testing
 ---
 
-Charge le skill `acceptance-testing`, puis suis sa procédure à la lettre.
+Load the `acceptance-testing` skill, then follow its procedure to the letter.
 
-Arguments : $ARGUMENTS
+Arguments: $ARGUMENTS
