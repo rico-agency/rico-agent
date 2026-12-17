@@ -1,7 +1,8 @@
 name: release
 
 # Publishes to npm when a tag v<version> is pushed. The tag must match the version of package.json,
-# and the tests must pass first. Needs the secret NPM_TOKEN (an npm "automation" token).
+# and the tests must pass first. No secret: npm trusts this workflow (trusted publisher, set in the
+# settings of the package on npmjs.com: organization rico-agency, repository rico-agent, file release.yml).
 on:
   push:
     tags: ["v*"]
@@ -9,6 +10,9 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # lets npm check that the publication comes from this workflow
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,8 +20,10 @@ jobs:
           python-version: "3.13"
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           registry-url: https://registry.npmjs.org
+      - name: A recent npm (trusted publishing needs 11.5.1 or later)
+        run: npm install -g npm@latest && npm --version
       - name: The tag is the version of the package
         run: |
           version="$(node -p "require('./package.json').version")"
@@ -29,5 +35,3 @@ jobs:
         run: python3 scripts/validate.py
       - name: Publish
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
