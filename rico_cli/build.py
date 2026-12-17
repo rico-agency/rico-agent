@@ -79,11 +79,6 @@ def specs_dir(cfg):
     return team_dir(cfg) + "/specs" if cfg.get("mode") == "sdd" else ""
 
 
-def architecture_file(cfg):
-    """Where the architecture lives: in the team folder in Spec Driven Development, otherwise in `.rico/`, outside git."""
-    return (team_dir(cfg) if cfg.get("mode") == "sdd" else ".rico") + "/ARCHITECTURE.md"
-
-
 def pick_team(cfg):
     if cfg.get("mode") != "sdd":
         return

@@ -46,7 +46,6 @@ dist/                generated: every agent and command, per AI tool
 .rico                                → ~/.rico/<project>
 .claude/agents/rico-dev.md           → ~/.rico/<project>/dist/claude/agents/rico-dev.md
 … one link per file, in the folders of each AI tool you chose
-CLAUDE.local.md or AGENTS.md         a few lines pointing to .rico/
 ```
 
 Each of these is listed in `.git/info/exclude`, a git file that stays on your machine. Nothing is added to your `.gitignore`, and `git status` does not change. In Spec Driven Development, the specs, `ARCHITECTURE.md` and `rules/` are the one exception: they are real files in your repository, in one folder, committed on your validation.

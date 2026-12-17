@@ -34,8 +34,7 @@
         "url": "$URL"
       },
       "local": "list"
-    },
-    "entry": "AGENTS.md"
+    }
   },
   "claude": {
     "label": "Claude Code",
@@ -70,8 +69,7 @@
         "type": "http",
         "url": "$URL"
       }
-    },
-    "entry": "CLAUDE.local.md"
+    }
   },
   "codex": {
     "label": "Codex",
@@ -97,8 +95,7 @@
       ],
       "key": "mcp_servers",
       "toml": true
-    },
-    "entry": "AGENTS.md"
+    }
   },
   "antigravity": {
     "label": "Antigravity",
@@ -162,8 +159,7 @@
       "remote": {
         "url": "$URL"
       }
-    },
-    "entry": "AGENTS.md"
+    }
   },
   "grok": {
     "label": "Grok Build (terminal)",
@@ -247,8 +243,7 @@
         "type": "http",
         "url": "$URL"
       }
-    },
-    "entry": "AGENTS.md"
+    }
   },
   "devin": {
     "label": "Devin / Windsurf",
@@ -290,8 +285,7 @@
         "url": "$URL",
         "transport": "http"
       }
-    },
-    "entry": "AGENTS.md"
+    }
   },
   "kilo": {
     "label": "Kilo Code",
@@ -339,8 +333,7 @@
         "url": "$URL"
       },
       "local": "list"
-    },
-    "entry": "AGENTS.md"
+    }
   },
   "junie": {
     "label": "JetBrains Junie",
@@ -502,8 +495,7 @@
         "type": "http",
         "url": "$URL"
       }
-    },
-    "entry": "AGENTS.md"
+    }
   },
   "auggie": {
     "label": "Augment (Auggie)",
@@ -593,8 +585,7 @@
       "remote": {
         "url": "$URL"
       }
-    },
-    "entry": "AGENTS.md"
+    }
   },
   "pi": {
     "label": "Pi",
@@ -614,8 +605,7 @@
       "project": ".agents/skills",
       "global": "~/.agents/skills",
       "build": "agents"
-    },
-    "entry": "AGENTS.md"
+    }
   },
   "goose": {
     "label": "Goose",
@@ -636,8 +626,7 @@
       ],
       "key": "extensions",
       "yaml": true
-    },
-    "entry": "AGENTS.md"
+    }
   },
   "zed": {
     "label": "Zed",
@@ -664,8 +653,7 @@
       "remote": {
         "url": "$URL"
       }
-    },
-    "entry": "AGENTS.md"
+    }
   },
   "crush": {
     "label": "Crush",
@@ -692,8 +680,7 @@
         "url": "$URL"
       },
       "add": false
-    },
-    "entry": "AGENTS.md"
+    }
   },
   "vibe": {
     "label": "Mistral Vibe",
@@ -715,7 +702,6 @@
       ],
       "key": "mcp_servers",
       "toml": "array"
-    },
-    "entry": "AGENTS.md"
+    }
   }
 }

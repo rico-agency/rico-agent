@@ -50,7 +50,6 @@ Choices are lists you move in with the arrows. Where the terminal cannot draw th
 - A folder for the project in `~/.rico/`, outside any repository.
 - All of Rico's agents and commands, each named `rico-<name>` (`/rico-build`, `rico-reviewer`…), so none takes the name of a command your AI tool already has, such as `/plan` or `/review`. There is nothing to pick: only `dev-assistant` is left out in Spec Driven Development, where you do not code.
 - Links to it in your repository, one per file, each hidden from git on your machine.
-- A small entry file at the root (`CLAUDE.local.md` or `AGENTS.md`), also hidden, so that any session knows the project uses Rico. If you already have such a file, Rico leaves it alone and shows you the line to add.
 - If you accept it, a git hook that links new worktrees on their own.
 
 `rico uninstall` removes all of it and nothing else.
@@ -86,7 +85,7 @@ rico update                # then, in each project
 ```
 
 ```sh
-rico uninstall             # removes the links, the entry file and the hook
+rico uninstall             # removes the links and the hook
 ```
 
 Your project folder in `~/.rico/` is kept. `rico backup` saves it in one file.

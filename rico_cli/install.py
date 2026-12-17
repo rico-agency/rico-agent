@@ -1,11 +1,11 @@
-"""Installing what was built: links, entry files and git exclusion."""
+"""Installing what was built: links and git exclusion."""
 import subprocess
 from pathlib import Path
 
 from .core import DATA, HOME, PREFIX, RICO, TOOLS, tpath
 from .ui import say
 from .sources import sources
-from .build import architecture_file, pre
+from .build import pre
 
 
 def targets(cfg, harness, scope):
@@ -82,45 +82,25 @@ def drop_dead(cfg):
     return stale
 
 
+# first line of the entry files earlier versions wrote: how Rico tells its own from a file of the user
 ENTRY_MARK = "<!-- Rico entry file: written by `rico`, hidden from git, removed by `rico uninstall`. Do not edit: your rules go in .rico/AGENTS.md. -->"
 
 
-def entry_text(cfg):
-    p = PREFIX
-    sdd = cfg.get("mode") == "sdd"
-    first = (f"`/{pre('spec', p)} <ticket>` first (the spec is the source of truth), then `/{pre('build', p)} <ticket>`" if sdd
-             else f"`/{pre('quick', p)} <ticket or fix>` for a small one, `/{pre('build', p)} <ticket>` for a full one")
-    return (f"{ENTRY_MARK}\n\n# This project uses Rico\n\n"
-            "Before any work here, read `.rico/PROJECT.md` (the project sheet: zones, commands, conventions), `.rico/AGENTS.md` (the team rules) "
-            f"and `{architecture_file(cfg)}` (the decisions to respect). `.rico/` is a link to files kept outside git: never commit it.\n\n"
-            f"For a ticket, use Rico's commands rather than working freehand: {first}; `/{pre('status', p)}` says where things stand and what to run next.\n\n"
-            "Nothing is committed, pushed or published without the user's explicit approval.\n"
-            + ("\nAnswer the user in French.\n" if cfg.get("lang") == "fr" else ""))
+OLD_ENTRIES = ("CLAUDE.local.md", "AGENTS.md")  # the entry files earlier versions wrote at the root of the repository
 
 
-def write_entries(cfg, repo):
-    """The file each chosen AI tool reads at start (CLAUDE.local.md, AGENTS.md): created only if absent, refreshed only if ours."""
-    ours, wanted = [], list(dict.fromkeys(TOOLS[h]["entry"] for h in cfg["harnesses"] if TOOLS[h].get("entry")))
-    text = entry_text(cfg)
-    for name in wanted:
-        f = repo / name
-        if f.is_symlink() or (f.exists() and not f.read_text(errors="ignore").startswith(ENTRY_MARK)):
-            if name not in cfg.get("entry_told", []):
-                cfg.setdefault("entry_told", []).append(name)
-                say(f"  ℹ {name} already exists: Rico leaves it alone. To make sessions aware of Rico, add this line to it yourself: "
-                    "\"Read .rico/PROJECT.md and .rico/AGENTS.md before any work.\"")
-            continue
-        if not f.exists() or f.read_text() != text:
-            f.write_text(text)
-        ours.append(name)
-    known = set(cfg.get("entries", [])) | {str(repo / n) for n in ours}
-    for path in sorted(known):  # an entry file of a tool that is no longer chosen
+def drop_entries(cfg, repo):
+    """Rico writes no entry file at the root of the repository any more: remove those an earlier version wrote there
+    (recognized by their first line), never a file of the user. Returns the names removed."""
+    dropped = []
+    for path in sorted(set(cfg.get("entries", [])) | {str(repo / n) for n in OLD_ENTRIES}):
         f = Path(path)
-        if f.parent == repo and f.name not in wanted and f.is_file() and f.read_text(errors="ignore").startswith(ENTRY_MARK):
+        if f.is_file() and not f.is_symlink() and f.read_text(errors="ignore").startswith(ENTRY_MARK):
             f.unlink()
-            known.discard(path)
-    cfg["entries"] = sorted(p for p in known if Path(p).exists())
-    return ours
+            dropped.append(f.name)
+    cfg["entries"] = []
+    cfg.pop("entry_told", None)
+    return dropped
 
 
 def apply_install(cfg, actions, prune=False):
@@ -132,8 +112,9 @@ def apply_install(cfg, actions, prune=False):
     cfg["installed"] = sorted(installed)
     repo = Path(cfg["repo"])
     dests = {dest_dir for h in cfg["harnesses"] for _, dest_dir in targets(cfg, h, "project")}
-    names = [".rico"] + write_entries(cfg, repo) + sorted(str(Path(p).relative_to(repo)) for p in installed if Path(p).parent in dests)
-    exclude_in_git(repo, names, prune)
+    names = [".rico"] + sorted(str(Path(p).relative_to(repo)) for p in installed if Path(p).parent in dests)
+    dropped = drop_entries(cfg, repo)
+    exclude_in_git(repo, names, prune or bool(dropped))  # a removed entry file is no longer hidden from git either
 
 
 def git_dir(repo):
@@ -145,8 +126,8 @@ def git_dir(repo):
 
 
 def rico_line(line):
-    """A line of Rico's block in .git/info/exclude: a dot folder or link, or one of the entry files."""
-    return line.startswith("/.") or line[1:] in {t["entry"] for t in TOOLS.values() if t.get("entry")}
+    """A line of Rico's block in .git/info/exclude: a dot folder or link, or an entry file of an earlier version."""
+    return line.startswith("/.") or line[1:] in OLD_ENTRIES
 
 
 def exclude_in_git(repo, names, prune=False):

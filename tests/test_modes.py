@@ -30,7 +30,6 @@ class Modes(Sandbox):
         self.init(tools="2")
         kept, shared = self.data / "repo/ARCHITECTURE.md", self.repo / "_rico/ARCHITECTURE.md"
         self.assertTrue(kept.exists())                                               # Agentic workflow: outside git
-        self.assertIn("`.rico/ARCHITECTURE.md`", (self.repo / "CLAUDE.local.md").read_text())
         kept.write_text("mine\n")
         self.rico("mode", "sdd", stdin="\n")
         self.assertEqual(shared.read_text(), "mine\n")                               # moved, not rewritten
@@ -39,7 +38,6 @@ class Modes(Sandbox):
         self.assertIn("_rico/ARCHITECTURE.md", architect)
         self.assertNotIn(".rico/ARCHITECTURE.md", architect)
         self.assertIn(".rico/ARCHITECTURE-DRAFT.md", architect)                      # the draft stays a working file
-        self.assertIn("`_rico/ARCHITECTURE.md`", (self.repo / "CLAUDE.local.md").read_text())
         self.assertEqual(self.git("status", "--short"), "?? _rico/\n")
         shared.write_text("theirs\n")
         self.rico("mode", "sdd", stdin="\n")
@@ -62,7 +60,6 @@ class Modes(Sandbox):
         for private in ("AGENTS.md", "agents", "memory", "PROJECT.md"):              # the team rules file, the agents and the rest stay outside git
             self.assertTrue((self.data / "repo" / private).exists(), private)
             self.assertFalse((self.repo / "_rico" / private).exists(), private)
-        self.assertIn("`.rico/AGENTS.md`", (self.repo / "CLAUDE.local.md").read_text())
         designer = self.built("claude/agents/rico-designer.md")[0].read_text()       # the design system: written straight into the team folder
         self.assertIn("`_rico/DESIGN.md`", designer)
         self.assertNotIn(".rico/DESIGN.md", designer)

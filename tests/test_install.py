@@ -49,8 +49,7 @@ class Install(Sandbox):
         block = text.split("# Rico", 1)[1].split()
         self.assertIn("/.rico", block)
         self.assertNotIn("/.claude/", block)
-        self.assertIn("/CLAUDE.local.md", block)  # the entry file, hidden like the links
-        self.assertTrue(all("rico" in line for line in block if line != "/CLAUDE.local.md"), block)
+        self.assertTrue(all("rico" in line for line in block), block)  # links only: no entry file
 
     def test_update_is_idempotent(self):
         self.init(tools="2")

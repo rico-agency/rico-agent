@@ -39,7 +39,7 @@ HOME=$T/h RICO_HOME=$T/h/.rico ./rico install $T/h/repo --yes
 | A test | `tests/test_<subject>.py`; shared helpers in `tests/support.py`. What is drawn in the terminal is tested through a pty (`tests/test_picker.py`) |
 | What Rico says and asks in the terminal, and its French | `rico_cli/ui.py` |
 | Building the files of each AI tool | `rico_cli/build.py` |
-| Links, entry files, git exclusion | `rico_cli/install.py` |
+| Links, git exclusion | `rico_cli/install.py` |
 | A command of the CLI (`init`, `update`, `status`…) | `rico_cli/commands.py` |
 | MCP servers and `rico connect` | `rico_cli/integrations.py` |
 
