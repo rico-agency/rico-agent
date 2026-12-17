@@ -23,7 +23,7 @@ The BMAD mechanics (roles, ticket → plan → steps → review → retro, blind
 ├── config/models.json           tier strong | standard | fast → model per tool
 ├── config/tools.json            every AI tool: folders, agent/command format, skills folder, MCP file
 ├── src/                         SINGLE SOURCE, neutral format
-│   ├── agents/                  architect · analyst · po · dev · dev-assistant · reviewer · qa · publisher · retro
+│   ├── agents/                  pm · po · architect · analyst · dev · dev-assistant · reviewer · qa · publisher · retro
 │   ├── skills/                  build · review   (standard SKILL.md)
 │   └── commands/                /build /review /slice /retro
 ├── templates/project/            skeleton of ~/.rico/<projet>/
@@ -142,6 +142,12 @@ If point 1 or 2 fails while `rico status` shows the links, the tool does not fol
 ![The nine roles: po, analyst, architect, dev, dev-assistant, reviewer, qa, publisher, retro](assets/roles.svg)
 
 ```
+/discover <idea>             optional, before any ticket or spec, same in both ways of working
+  1. pm (problem)        → BRIEF.md: problem, outcome wanted, facts and assumptions ⏸
+  2. exploration with you, in the session: five whys, how might we, inversion, pre-mortem
+  3. pm (options)        → three to five options, sized by the analyst, recommendation ⏸ your choice
+  4. pm (decision)       → scope in and out, success signals, handover ⏸
+  5. next: /spec with the brief (Spec Driven Development), or ticket drafts then /refinement or /build
 /refinement (or /slice)
   1. po (framing)        → FRAMING.md: need, criteria, requests to the analyst
   2. analyst             → REFINEMENT-ANALYSIS.md: code, risks, blind spots, complexity

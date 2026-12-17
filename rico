@@ -61,6 +61,7 @@ FR = [
     ("Spec Driven Development: the spec (R-n requirements) is the source of truth and lives on; /spec → /plan → /do → review against the spec → /pr.",
      "Spec Driven Development : la spec (exigences R-n) est la source de vérité et vit dans le temps ; /spec → /plan → /do → revue face à la spec → /pr."),
     ("Which way of working?", "Quelle façon de travailler ?"),
+    ("  + new agent: ", "  + nouvel agent : "), (" (remove it with `rico init`)", " (retire-le avec `rico init`)"),
     ("Specs live in the repository, committed with the code, so they follow the branches and reach the team.", "Les specs vivent dans le dépôt, commitées avec le code : elles suivent les branches et arrivent à l'équipe."),
     ('Spec folder in the repository ("-" = keep the specs outside git)', 'Dossier des specs dans le dépôt ("-" = garder les specs hors de git)'),
     ("A folder inside the repository is expected: docs/specs kept.", "Un dossier du dépôt est attendu : docs/specs gardé."),
@@ -709,6 +710,7 @@ def cmd_init(args):
     prefix = ask('Name prefix ("-" = none)', cfg.get("prefix", "rico-") or "-")
     cfg["prefix"] = "" if prefix.lower() in ("-", "none", "aucun") else prefix
 
+    cfg["known_agents"] = list(generic)
     ask_models(cfg, {k: v for k, v in generic.items() if k in cfg["generic_agents"]}, "generic agents")
 
     say("\n── 5. Scope")
@@ -756,10 +758,26 @@ def cmd_init(args):
     say(f"\n── 12. Done\n  Project folder: {home}\n  Backup: `rico backup` · Remove: `rico uninstall {project}`")
 
 
+LEGACY_AGENTS = ("analyst", "architect", "dev", "dev-assistant", "po", "publisher", "qa", "retro", "reviewer")
+
+
+def new_generic_agents(cfg):
+    """A generic agent added to Rico since the last init or update joins the selection (it was never offered)."""
+    generic = list(sources(RICO / "src")[0])
+    known = cfg.get("known_agents") or LEGACY_AGENTS
+    if cfg.get("generic_agents") is not None:
+        for n in generic:
+            if n not in known and n not in cfg["generic_agents"]:
+                cfg["generic_agents"].append(n)
+                say(f"  + new agent: {n} (remove it with `rico init`)")
+    cfg["known_agents"] = generic
+
+
 def cmd_update(args):
     project = args[0] if args else current_project()
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     home = DATA / project
+    new_generic_agents(cfg)
     build(cfg, [RICO / "src", home], home / "dist")
     stale = drop_dead(cfg)
     actions, skipped = plan_install(cfg)
