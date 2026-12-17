@@ -162,12 +162,14 @@ def cmd_init(args):
         if TOOLS[h].get("note"):
             say(f"  ℹ {LABELS[h]}: {TOOLS[h]['note']}")
 
-    say("\n── 3. Generic agents")
+    # every agent is installed; only the way of working leaves one out (dev-assistant in Spec Driven Development)
     generic, _, _ = sources(RICO / "src")
-    cfg["generic_agents"] = choose("Which ones to install?", [(n, f"{n} — {m['description'][:90]}") for n, (m, _) in generic.items()],
-                                   cfg.get("generic_agents") or list(generic), raw=True)
+    if cfg.get("mode") == "sdd":
+        generic.pop("dev-assistant", None)
+    for old in ("generic_agents", "known_agents"):  # choices of earlier versions
+        cfg.pop(old, None)
 
-    say("\n── 4. Names")
+    say("\n── 3. Names")
     for h in cfg["harnesses"]:
         if h in BUILTIN_NAMES:
             say(f"  ℹ {LABELS[h]} already has /{', /'.join(BUILTIN_NAMES[h])}: without a prefix, Rico's commands take these names"
@@ -180,10 +182,9 @@ def cmd_init(args):
     prefix = ask('Name prefix ("-" = none)', cfg.get("prefix", "rico-") or "-")
     cfg["prefix"] = "" if prefix.lower() in ("-", "none", "aucun") else prefix
 
-    cfg["known_agents"] = list(generic)
-    ask_models(cfg, {k: v for k, v in generic.items() if k in cfg["generic_agents"]}, "generic agents")
+    ask_models(cfg, generic, "generic agents")
 
-    say("\n── 5. Scope")
+    say("\n── 4. Scope")
     say("  project: generic agents linked in this repo only · global: available in all your projects")
     cfg["scope"] = ask("Scope (project/global)", cfg.get("scope", "project"))
 
@@ -201,14 +202,14 @@ def cmd_init(args):
     build(cfg, [RICO / "src", home], home / "dist")
     actions, skipped = plan_install(cfg)
 
-    say("\n── 6. Summary")
+    say("\n── 5. Summary")
     recap(cfg, actions, skipped)
     if not confirm("\nInstall?"):
         save_cfg(cfg)
         say(f"Nothing installed. Choices saved in {cfg_path(project)}.")
         return
 
-    say("\n── 7. Install")
+    say("\n── 6. Install")
     created = link_rico(project, repo)
     drop_dead(cfg)
     apply_install(cfg, actions, prune=True)
@@ -219,37 +220,23 @@ def cmd_init(args):
 
     connect(cfg)
 
-    say("\n── 8 to 11. Scan and project agents")
+    say("\n── 7. Scan and project agents")
     if confirm("Scan the project to fill the project sheet and rules, and propose code agents?"):
         cmd = "/rico-init"
         say(f"  Open {', '.join(LABELS[h] for h in cfg['harnesses'])} in {repo} and run {cmd}.")
         say("  It scans the project, establishes .rico/ARCHITECTURE.md, fills .rico/PROJECT.md and .rico/rules/, checks MCPs,"
             "\n  proposes code agents with their model and effort, then runs `rico update` to install them.")
-    say(f"\n── 12. Done\n  Project folder: {home}\n  Backup: `rico backup` · Remove: `rico uninstall {project}`")
+    say(f"\n── 8. Done\n  Project folder: {home}\n  Backup: `rico backup` · Remove: `rico uninstall {project}`")
     if "_npx" in RICO.parts or "/_npx/" in str(RICO):
         say("  ℹ Run through npx: this copy of Rico is temporary. Later, run its commands as `npx rico-agent <command>`, or install it once with `npm install -g rico-agent` to get `rico`.")
-
-
-LEGACY_AGENTS = ("analyst", "architect", "dev", "dev-assistant", "po", "publisher", "qa", "retro", "reviewer")
-
-
-def new_generic_agents(cfg):
-    """A generic agent added to Rico since the last init or update joins the selection (it was never offered)."""
-    generic = list(sources(RICO / "src")[0])
-    known = cfg.get("known_agents") or LEGACY_AGENTS
-    if cfg.get("generic_agents") is not None:
-        for n in generic:
-            if n not in known and n not in cfg["generic_agents"]:
-                cfg["generic_agents"].append(n)
-                say(f"  + new agent: {n} (remove it with `rico init`)")
-    cfg["known_agents"] = generic
 
 
 def cmd_update(args):
     project = args[0] if args else current_project()
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     home = DATA / project
-    new_generic_agents(cfg)
+    for old in ("generic_agents", "known_agents"):  # choices of earlier versions: every agent is installed now
+        cfg.pop(old, None)
     build(cfg, [RICO / "src", home], home / "dist")
     stale = drop_dead(cfg)
     actions, skipped = plan_install(cfg)

@@ -105,10 +105,6 @@ def build(cfg, roots, out):
         skills += s
         commands.update(c)
     prefix = cfg.get("prefix", "")
-    selected = cfg.get("generic_agents")
-    if selected is not None:
-        generic, _, _ = sources(RICO / "src")
-        agents = {k: v for k, v in agents.items() if k not in generic or k in selected}
     names = list(agents) + [s.name for s in skills] + list(commands)
     lang = with_prefix(mode_note(cfg), names, prefix) + language_note(cfg)
     if cfg.get("mode") != "sdd":

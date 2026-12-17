@@ -30,19 +30,19 @@ Press Enter to keep a default. Nothing is written before the summary at the end.
 2. **Way of working**: Agentic workflow or Spec Driven Development.
 3. **Project**: Rico finds the repository and proposes a name. In Spec Driven Development, it also asks where the specs go in your repository.
 4. **AI tools**: one or several. Rico shows the ones it finds on your machine. See [AI tools](ai-tools.md).
-5. **Agents**: all of them, or a selection.
-6. **Prefix**: `rico-` by default, so the commands are `/rico-build`, `/rico-plan`… This keeps them apart from the commands your AI tool already has, such as `/plan` or `/review`. Answer `-` for no prefix.
-7. **Models**: a table with a recommended model for each agent. Enter keeps them all.
-8. **Scope**: `project` installs in this repository only; `global` makes the agents available in all your projects.
-9. **Summary and confirmation.** Then Rico installs.
-10. **Worktrees**: Rico offers a git hook that links new worktrees on their own.
-11. **Your tools**: code host, ticket tool, design tool. See "Connect your tools" below.
+5. **Prefix**: `rico-` by default, so the commands are `/rico-build`, `/rico-plan`… This keeps them apart from the commands your AI tool already has, such as `/plan` or `/review`. Answer `-` for no prefix.
+6. **Models**: a table with a recommended model for each agent. Enter keeps them all.
+7. **Scope**: `project` installs in this repository only; `global` makes the agents available in all your projects.
+8. **Summary and confirmation.** Then Rico installs.
+9. **Worktrees**: Rico offers a git hook that links new worktrees on their own.
+10. **Your tools**: code host, ticket tool, design tool. See "Connect your tools" below.
 
 After that, open your AI tool in the project and run `/rico-init` once: Rico reads your code and writes down how the project works.
 
 ## What `rico init` installs
 
 - A folder for the project in `~/.rico/`, outside any repository.
+- All of Rico's agents and commands. There is nothing to pick: only `dev-assistant` is left out in Spec Driven Development, where you do not code.
 - Links to it in your repository, one per file, each hidden from git on your machine.
 - A small entry file at the root (`CLAUDE.local.md` or `AGENTS.md`), also hidden, so that any session knows the project uses Rico. If you already have such a file, Rico leaves it alone and shows you the line to add.
 - If you accept it, a git hook that links new worktrees on their own.

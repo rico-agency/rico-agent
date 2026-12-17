@@ -45,18 +45,21 @@ class Agents(Sandbox):
         for d in (".claude/agents", ".cursor/agents", ".gemini/agents"):
             self.assertTrue((self.repo / d / "rico-dev-front.md").exists(), d)
 
-    def test_new_generic_agent_reaches_an_existing_install(self):
-        self.init(tools="2")
+    def test_every_agent_is_installed_whatever_an_old_choice_said(self):
+        out = self.init(tools="2")
+        self.assertNotIn("Which ones to install", out)  # no choice of agents: all of them
+        everything = {p.stem for p in (ROOT / "src/agents").glob("*.md")}
+        installed = lambda: {p.name[len("rico-"):-len(".md")] for p in (self.repo / ".claude/agents").glob("rico-*.md")}
+        self.assertEqual(installed(), everything)
         path = self.data / "repo" / "rico.json"
         cfg = self.cfg()
-        cfg.pop("known_agents")
-        cfg["generic_agents"] = [a for a in cfg["generic_agents"] if a not in ("pm", "designer", "retro")]
+        cfg["generic_agents"] = ["dev", "reviewer"]  # a selection saved by an earlier version
         path.write_text(json.dumps(cfg))
-        out = self.rico("update")
-        self.assertIn("new agent: pm", out)
-        self.assertIn("new agent: designer", out)
-        self.assertNotIn("new agent: retro", out)  # known before, removed by the user: stays removed
-        self.assertNotIn("new agent", self.rico("update"))
+        self.rico("update")
+        self.assertEqual(installed(), everything)
+        self.assertNotIn("generic_agents", self.cfg())
+        self.rico("mode", "sdd", stdin="\n")
+        self.assertEqual(installed(), everything - {"dev-assistant"})  # the one agent Spec Driven Development leaves out
 
     def test_extension_files_are_created_and_read(self):
         self.init(tools="2")
