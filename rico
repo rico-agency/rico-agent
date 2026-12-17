@@ -80,13 +80,15 @@ FR = [
     ("Rico never edits your AI tools' settings itself. Then sign in once from the AI tool (OAuth) and rerun `rico connect`.",
      "Rico ne modifie jamais lui-même les réglages de tes outils IA. Connecte-toi ensuite une fois depuis l'outil IA (OAuth) et relance `rico connect`."),
     ("Saved: ", "Enregistré : "),
-    ("Order: MCP already installed → official MCP of the tool → direct access (CLI or token). Nothing is added without your yes.",
+    ("Order: MCP already installed → official MCP of the tool → direct access (CLI or token, information only). Nothing is added without your yes.",
      "Ordre : MCP déjà installé → MCP officiel de l'outil → accès direct (CLI ou jeton). Rien n'est ajouté sans ton oui."),
     ("MCP found: ", "MCP trouvé : "), ("Use the existing MCP ", "Utiliser le MCP existant "), ("No MCP found.", "Aucun MCP trouvé."),
     ("Official MCP: ", "MCP officiel : "), ("Use the official MCP ", "Utiliser le MCP officiel "), ("Then sign in once from the AI tool (OAuth).", "Connecte-toi ensuite une fois depuis l'outil IA (OAuth)."),
     ("Direct access:", "Accès direct :"), ("Add the MCP ", "Ajouter le MCP "), (", backup first)", ", sauvegarde avant)"), (" to ", " à "),
-    (" missing. Install it (", " manquant. L'installer ("), (" not logged in. Log in now (", " non connecté. Se connecter maintenant ("),
-    ("create a personal token, then put", "crée un jeton personnel, puis mets"), ("in your shell profile (or the keychain). Never in .rico.", "dans ton profil shell (ou le trousseau). Jamais dans .rico."), ("rebuilt, ", "recompilé, "), (" new links, ", " nouveaux liens, "), (" dead links removed.", " liens morts retirés."),
+
+    ("create a personal token, then put", "crée un jeton personnel, puis mets"), (" — you can go through it: ", " — tu peux passer par lui : "), (" then ", " puis "),
+    (" — you can go through the API: ", " — tu peux passer par l'API : "), ("Once it is set up, tell Rico: ", "Une fois en place, préviens Rico : "),
+    ("Not added: once you add it, tell Rico: ", "Non ajouté : une fois ajouté, préviens Rico : "), ("in your shell profile (or the keychain). Never in .rico.", "dans ton profil shell (ou le trousseau). Jamais dans .rico."), ("rebuilt, ", "recompilé, "), (" new links, ", " nouveaux liens, "), (" dead links removed.", " liens morts retirés."),
     ("No project. Run `rico init` in a repo.", "Aucun projet. Lance `rico init` dans un dépôt."), ("dead links: ", "liens morts : "),
     ("own agents", "agents propres"), ("generic agents", "agents génériques"), ("scope ", "portée "), ("To remove: ", "À retirer : "),
     ("Remove? (the project's ~/.rico folder is kept)", "Je retire ? (le dossier ~/.rico du projet est gardé)"), ("Removed. Data kept in", "Retiré. Données gardées dans"),
@@ -875,31 +877,37 @@ def pick(kind, question, default):
 
 
 def offer_mcp(cfg, name, spec, have):
-    """Add an MCP to the chosen AI tools that do not have it yet, each on approval."""
+    """Add an MCP to the chosen AI tools that do not have it yet, each on approval. Returns True if at least one has it."""
+    have = list(have)
     for h in cfg["harnesses"]:
         if h in have:
             continue
         where = "claude mcp add" if h == "claude" and shutil.which("claude") else str(mcp_files(h, Path("."))[0])
         if confirm(f"  Add the MCP {name} to {LABELS[h]} ({where}, backup first)?", False):
-            say(f"    {add_mcp(h, name, spec)}")
+            res = add_mcp(h, name, spec)
+            say(f"    {res}")
+            if res == "ok":
+                have.append(h)
+    return any(h in have for h in cfg["harnesses"])
 
 
 def setup_access(info):
-    """Last resort: CLI or API token. Returns the access description."""
-    acc = info.get("access", {})
+    """Last resort: only inform about the CLI or API token path; nothing is installed. Returns the access description."""
+    acc = dict(info.get("access", {}))
+    ready = True
     if "cli" in acc:
         cli = acc["cli"]
-        if not shutil.which(cli) and confirm(f"  {cli} missing. Install it ({acc['install']})?", False):
-            subprocess.run(acc["install"].split())
-        if shutil.which(cli) and subprocess.run(acc["check"], capture_output=True).returncode:
-            if sys.stdin.isatty() and confirm(f"  {cli} not logged in. Log in now ({acc['login']})?", False):
-                subprocess.run(acc["login"].split())
-        ok = shutil.which(cli) and not subprocess.run(acc["check"], capture_output=True).returncode
-        say(f"  {'✓' if ok else '✗'} CLI {cli}")
+        ok = bool(shutil.which(cli)) and not subprocess.run(acc["check"], capture_output=True).returncode
+        ready &= ok
+        say(f"  {'✓' if ok else '○'} CLI {cli}" + ("" if ok else f" — you can go through it: `{acc['install']}` then `{acc['login']}`"))
     if "token" in acc:
         var = acc["token"]
-        say(f"  {'✓' if os.environ.get(var) else '✗'} {var}"
-            + ("" if os.environ.get(var) else f" — create a personal token, then put `export {var}=…` in your shell profile (or the keychain). Never in .rico."))
+        ok = bool(os.environ.get(var))
+        ready &= ok
+        say(f"  {'✓' if ok else '○'} {var}" + ("" if ok else f" — you can go through the API: create a personal token, then put `export {var}=…` in your shell profile (or the keychain). Never in .rico."))
+    if not ready:
+        say("  Once it is set up, tell Rico: `rico connect`.")
+    acc["ready"] = ready
     return acc
 
 
@@ -917,16 +925,16 @@ def connect_one(cfg, kind, key):
         say(f"  MCP found: {name} ({', '.join(LABELS[h] for h in tools)})")
         if confirm(f"  Use the existing MCP {name}?"):
             spec = next(m[2] for m in matches if m[1] == name)
-            offer_mcp(cfg, name, spec, tools)
-            return {"tool": key, "via": "mcp", "name": name}
+            ready = offer_mcp(cfg, name, spec, tools)
+            return {"tool": key, "via": "mcp", "name": name, "ready": ready}
     # 2. official MCP of the tool
     if "mcp" in info:
         m = info["mcp"]
         say(("  No MCP found. " if not names else "  ") + f"Official MCP: {m['name']} ({m['url']})")
         if confirm(f"  Use the official MCP {m['name']}?"):
-            offer_mcp(cfg, m["name"], {"url": m["url"]}, [])
-            say("  Then sign in once from the AI tool (OAuth).")
-            return {"tool": key, "via": "mcp", "name": m["name"]}
+            ready = offer_mcp(cfg, m["name"], {"url": m["url"]}, [])
+            say("  Then sign in once from the AI tool (OAuth)." if ready else "  Not added: once you add it, tell Rico: `rico connect`.")
+            return {"tool": key, "via": "mcp", "name": m["name"], "ready": ready}
     # 3. direct access (CLI or API token)
     say("  Direct access:")
     return {"tool": key, "via": "access", **setup_access(info)}
@@ -947,6 +955,8 @@ def write_integrations(cfg):
         else:
             how = "none: ask the user"
         extra = f" · key format `{info['key']}`" if "key" in info else ""
+        if rec.get("ready") is False:
+            extra += " · NOT SET UP YET: ask the user, do not try to install it"
         lines.append(f"- **{title}**: {info.get('label', rec['tool'])} — {how}{extra}")
     lines += ["", "Git itself (branch, commit, push) always uses the local `git`."]
     (home / "INTEGRATIONS.md").write_text("\n".join(lines) + "\n")
@@ -954,7 +964,7 @@ def write_integrations(cfg):
 
 def connect(cfg):
     say("\n── Integrations")
-    say("  Order: MCP already installed → official MCP of the tool → direct access (CLI or token). Nothing is added without your yes.")
+    say("  Order: MCP already installed → official MCP of the tool → direct access (CLI or token, information only). Nothing is added without your yes.")
     cur = {k: (v if isinstance(v, str) else v.get("tool")) for k, v in cfg.get("integrations", {}).items()}
     choice = {
         "code": pick("code", "Code host (PR/MR)?", cur.get("code") or remote_host(Path(cfg["repo"]))),
