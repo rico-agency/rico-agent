@@ -1,21 +1,65 @@
 # Two ways of working
 
-Chosen right after the language at `rico init`, changed any time with `rico mode [agentic|sdd]`.
+Rico works in one of two ways. You choose at `rico init`, right after the language, and you can change later:
 
-In Spec Driven Development the agents write all the code: you specify, validate and review. `/do` runs autonomous without asking (or step by step with `step`), and the "I code myself" mode and the `dev-assistant` agent are not installed.
+```sh
+rico mode sdd        # Spec Driven Development
+rico mode agentic    # Agentic workflow
+```
 
-In Spec Driven Development the specs are the one thing Rico writes **inside the repository**: a folder you choose (`docs/specs` by default), committed and pushed with the code after your validation, so they follow the branches and reach the team. Answer `-` to keep them outside git, in the project folder. Tickets, plans, traceability tables and reports stay outside git either way.
+## Which one to choose
 
-- **Agentic workflow**: the ticket is the source; `/refinement` → `/plan` → `/do` → review → `/pr`. Working files are disposable after delivery.
-- **Spec Driven Development**: the spec is the source of truth and lives on in `docs/specs/<feature>/SPEC.md`, in the repository (requirements `R-n` with acceptance criteria). `/spec` (po writes, analyst checks, you validate) → `/plan` (each step cites its `R-n`) → `/do` → review against the spec → acceptance testing from the criteria → `/pr` (lists the `R-n`). Same agents; the rules of `src/modes/sdd.md` are added to each of them.
+| | Agentic workflow | Spec Driven Development |
+|---|---|---|
+| The source of truth | the ticket | a written spec |
+| What stays after delivery | the code and the tests | the code, the tests and the spec |
+| Who writes the code | the agents, or you with a guide | the agents, always |
+| What goes in your repository | nothing | the specs, after your validation |
+| A good fit when | tickets are clear and short-lived | a feature lives long and must stay documented |
 
-## Spec commands
+The agents and most commands are the same in both. Spec Driven Development adds rules to each agent and one command, `/rico-spec`.
 
-`/spec import [folder]` (Spec Driven Development) gives a spec to what already exists: it lists the documents found (BMAD output, `docs/`, PRD, stories…) and the zones of the code, the analyst surveys each chosen feature in `SOURCES.md` (documented and coded, coded only, documented only, contradiction), the po drafts the spec from it, and you settle the contradictions. Source documents are never modified.
+## Agentic workflow
 
-`/spec audit [feature]` (Spec Driven Development) checks that the code still does what a validated spec says: per requirement, respected, untested, diverges, not implemented or not checkable, plus the behaviors the spec does not describe. You settle each drift: the spec is right (a ticket to fix the code), the code is right (the spec is amended and committed), or later. The audit report stays outside git.
+The ticket says what to do. The usual path:
 
-`/spec product` (Spec Driven Development, optional) writes `PRODUCT.md` in the specs folder: vision, users, non-functional requirements `N-n` (each with a measure) and glossary. Every spec uses its words and cites the `N-n` that apply; they get their own lines in `TRACE.md` and are checked by the audit.
+1. `/rico-refinement <ticket>` if the ticket is big or vague.
+2. `/rico-build <ticket>`: plan, code, review, tests, pull request.
+
+Plans and analyses are working files. They stay outside git and can be thrown away once the ticket is delivered.
+
+## Spec Driven Development
+
+The spec says what the feature must do, as numbered requirements (`R-1`, `R-2`…), each with criteria you can check without reading the code. Everything else follows from it:
+
+1. `/rico-spec <feature>`: the po writes the spec, the analyst checks it, you validate it.
+2. `/rico-plan <ticket>`: every step of the plan names the requirements it covers.
+3. `/rico-do <ticket>`: the agents write all the code. You do not code and you are not asked at each step, unless you ask for it with `step`.
+4. The review is done against the spec, the acceptance tests come from its criteria, and the pull request lists the requirements delivered.
+
+### Where the specs live
+
+In your repository, in a folder you choose at `rico init` (`docs/specs` by default). They are committed and pushed with the code, after your validation, so they follow your branches and reach your team.
+
+This is the one thing Rico writes in your repository. Tickets, plans and reports stay outside git. To keep the specs outside git too, answer `-` when `rico init` asks for the folder.
+
+```
+docs/specs/
+├── INDEX.md              the list of specs and their status
+├── PRODUCT.md            optional: what every feature shares
+└── <feature>/
+    ├── SPEC.md           the requirements
+    └── SOURCES.md        only after an import: what existed before
+```
+
+### More with `/rico-spec`
+
+| Command | Use it to |
+|---|---|
+| `/rico-spec <feature>` | Write a spec, or change one. Requirement numbers never change and are never reused. |
+| `/rico-spec import [folder]` | Give a spec to a feature that already exists. Rico reads your documents and your code, shows where they agree and where they contradict each other, and you settle each contradiction. Your documents are never modified. |
+| `/rico-spec audit [feature]` | Check that the code still does what the spec says, requirement by requirement. For each gap you decide: fix the code, change the spec, or later. |
+| `/rico-spec product` | Write what all features share: users, vocabulary, and requirements such as speed or accessibility, each with a measure. |
 
 ---
 

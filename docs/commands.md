@@ -1,69 +1,142 @@
 # Commands, in detail
 
-Every command you type in your AI tool, the agents it runs and where it stops to ask you. `⏸` marks a stop: nothing goes further without your answer. Names are shown bare; with the default prefix they are `/rico-build`, `/rico-plan`…
+You type these commands in your AI tool, in the repository where you ran `rico init`.
 
-![The roles](../assets/roles.svg)
+Three things are true for all of them:
 
-```
-/discover <idea>             optional, before any ticket or spec, same in both ways of working
-  1. pm (problem)        → BRIEF.md: problem, outcome wanted, facts and assumptions ⏸
-  2. exploration with you, in the session: five whys, how might we, inversion, pre-mortem
-  3. pm (options)        → three to five options, sized by the analyst, recommendation ⏸ your choice
-  4. pm (decision)       → scope in and out, success signals, handover ⏸
-  5. next: /spec with the brief (Spec Driven Development), or ticket drafts then /refinement or /build
-/design <topic|KEY> [journeys|mockup|review]   optional, same in both ways of working → UX.md
-  journeys : designer → user journeys, screens, states, content, formats ⏸
-  mockup   : designer reads the mockup with your design tool (Figma or any other) → inventory, values for the code, gaps ⏸
-  review   : designer looks at what was built against the mockup and the design system → findings ⏸ → /do
-/epics <topic>               optional, before the refinement, for a subject bigger than a ticket (a brief, an initiative)
-  pm (epic framing) → analyst (order, size, risks) → pm (epics) → EPICS.md ⏸ → po (first slicing into stories) → STORIES.md ⏸
-  you create the epics, then each one is refined below
-/refinement (or /slice)
-  1. po (framing)        → FRAMING.md: need, criteria, requests to the analyst
-  2. analyst             → REFINEMENT-ANALYSIS.md: code, risks, blind spots, complexity
-  3. po (slicing)        → REFINEMENT.md: functional/technical, async/sequential, questions
-/build <KEY> [step|auto|me]  (if unspecified: asked at launch)
-  1. analyst → ANALYSIS.md + PLAN.md + TRACE.md (+ blind spots) ⏸ validation → baseline_revision
-  2. step : step → zone agent (else dev) → check → ⏸ commit validated
-     auto : steps chained, local commits, stop at first blocker, never push
-     me   : dev-assistant guides you → you code → check of your diff → ⏸ commit
-  3. automatic reviewer on baseline..HEAD (3 lenses + blind spots)
-     → fixes → reviewer re-review of the fixes (until no more findings)
-     → guided file-by-file walkthrough offered (step and auto)
-     → acceptance testing offered (/acceptance-testing, qa agent)
-     → PR offered (/pr, publisher agent) → finishing steps
-  4. summary
-/acceptance-testing → qa             proposals → who plays (qa / you with the test cases / both)
-                                      → REPORT.md, evidence, TEST-CASES.md
-/architecture → architect            establish (at init) or revise a decision D-n, validated by you
-/pr → publisher                      follows templates/PR.md → title + description
-                                      → push? (checks, never --force) → create/update the PR?
-                                      structure corrections → "save as template?"
-/feedback  author:   publisher collects → analyst proposes per thread: fix, or comment only if needed
-                                      → Validate / Correct (instruction) / Stop / Skip
-                                      → zone dev fixes → commit → publisher pushes (+ useful comments), no "Done", thread never resolved
-           reviewer: reviewer reviews → one simple comment per finding, validated one by one → verdict
-                      → publisher publishes the review; follow-up: re-review, resolve / ping / wait
-/quick <KEY | fix>                   short path for a small ticket: analyst confirms it is small → short plan ⏸ → code in one go → reviewer → ⏸ commit → PR
-                                      back to /build as soon as it grows (file outside the plan, second zone, behavior not described…)
-/plan <KEY> → analyst                ANALYSIS.md + PLAN.md + TRACE.md, validated plan, nothing coded
-/do <KEY> [step|auto|me]             codes the validated plan, resumes at the first step not done
-/retro → retro                        validated memory notes
-/status [KEY | topic]                 where it stands, what blocks, the next command; reads only, runs no agent
-```
+- **A command stops and asks.** At each stop you get "Validate", "Correct" or "Stop", and you can always type your own answer.
+- **Nothing is public without your yes.** No commit, push, pull request or comment happens on its own.
+- **You can leave and come back.** The work is saved in files. `/rico-status` tells you where you are.
 
-## Traceability: `TRACE.md`
+A `<ticket>` is a key from your ticket tool (`PROJ-123`) or a sentence.
 
-`TRACE.md` is the traceability table of a ticket, in both ways of working: one line per business rule or criterion (`C-n`), or per requirement (`R-n`) in Spec Driven Development, followed from its plan step to its code, its test, the review verdict and the acceptance result. The analyst creates it, the code agent, the review and the acceptance testing each fill their column, and the PR description reports what is not covered.
+## Do a ticket
 
-## The gate before coding
+### `/rico-build <ticket>`
 
-Before the first step is coded, `/do` passes a readiness gate: no open question a step depends on, every rule or requirement has a plan step, every step has its files, tests and completion criterion, blind spots are routed, and in Spec Driven Development the spec is validated and unchanged since the plan. A failed check codes nothing but proposes a fix per gap: "Validate" applies the proposals, "Correct" changes them, "Stop", or "Code anyway" (gaps recorded in the plan and repeated in the PR).
+The full path, from the ticket to the pull request.
 
-## A change along the way
+1. **Analysis and plan.** The analyst reads the ticket and the code, then writes the plan: small steps, one commit each. **Stop: you validate the plan.**
+2. **Code.** You choose how:
+   - `step`: one step at a time. **Stop after each step: you validate the commit.**
+   - `auto`: all the steps in a row, with local commits. It stops at the first problem and never pushes.
+   - `me`: you write the code and an assistant guides you and checks your diff. Agentic workflow only.
+3. **Review.** The reviewer reads everything that changed. Problems are fixed, then reviewed again, until nothing is left.
+4. **Then, each one offered:** a guided walk through the changed files, acceptance testing, the pull request.
 
-A behavior nobody described that shows up while coding is a change along the way: nothing is coded for it, `/do` proposes the rule or requirement to add, and on "Validate" only that item is amended (spec or analysis, then plan and `TRACE.md`) before the build resumes. "Out of scope" records it and moves on.
+If part of the work is already done (a refinement, a validated plan), `/rico-build` starts from there.
+
+### `/rico-quick <ticket or sentence>`
+
+The short path, for a small fix.
+
+1. The analyst checks that it really is small and writes a short plan. **Stop: you validate.**
+2. The code is written in one go, then reviewed.
+3. **Stop: you validate the commit.** The pull request is offered.
+
+If the fix grows (a file outside the plan, a second part of the code, a behavior nobody described), Rico says so and sends you to `/rico-build`.
+
+### `/rico-plan <ticket>` and `/rico-do <ticket>`
+
+The two halves of `/rico-build`, when you want them apart.
+
+- `/rico-plan` writes the analysis and the plan. Nothing is coded.
+- `/rico-do` codes a validated plan, and resumes at the first step that is not done. Without a plan, it offers to make one.
+
+## Before the code
+
+### `/rico-discover <idea>`
+
+For an idea that is not a ticket yet.
+
+1. The pm writes down the problem and the outcome you want. **Stop.**
+2. You explore it together, in the conversation.
+3. The pm proposes three to five options, sized by the analyst, with a recommendation. **Stop: you choose.**
+4. The pm writes the decision: what is in, what is out, how you will know it worked. **Stop.**
+
+The result is a brief. From there: `/rico-spec` in Spec Driven Development, or ticket drafts to refine or build.
+
+### `/rico-design <topic or ticket>`
+
+Three uses, all written in one file the other agents read:
+
+- `journeys`: the designer describes user journeys, screens, states and texts. No mockup needed.
+- `mockup`: the designer reads a mockup with your design tool (Figma or any other you connected) and lists what the code needs. You can give the link.
+- `review`: the designer compares what was built with the mockup.
+
+The designer never changes anything in your design tool.
+
+### `/rico-epics <topic>`
+
+For a subject bigger than one ticket.
+
+1. The pm proposes epics, the analyst sizes and orders them, the pm decides. **Stop.**
+2. The po cuts each epic into first stories. **Stop.**
+
+You create the epics and stories in your ticket tool yourself. Each one is then refined or built.
+
+### `/rico-refinement <ticket>`
+
+For a ticket that is big or vague.
+
+1. The po writes down the need and its criteria.
+2. The analyst looks at the code: what is affected, the risks, what nobody thought of.
+3. The po slices the ticket and lists the open questions.
+
+`/rico-slice` runs the same steps on a need or an epic.
+
+## Review and deliver
+
+### `/rico-review`
+
+Reviews a local diff, a branch or a pull request. The reviewer never modifies the code. After fixes, it reviews again.
+
+### `/rico-acceptance-testing`
+
+Tests what was built against the ticket. The qa proposes the cases, then you choose who plays them: the qa, you with written test cases, or both. You get a report with the evidence.
+
+### `/rico-pr`
+
+The publisher writes the title and the description, following your project's template.
+
+- **Stop: push?** Checks run first. Never a forced push.
+- **Stop: create or update the pull request?**
+
+If you correct the structure of the description, Rico offers to save it as the template.
+
+### `/rico-feedback`
+
+For the comments of a pull request.
+
+- **You are the author.** For each comment, the analyst proposes a fix, or a reply when one is needed. You validate, correct, skip or stop. The fixes are coded, committed, then pushed. A thread belongs to the reviewer: Rico never resolves it and never answers "Done".
+- **You are the reviewer.** The reviewer reads the code and proposes one simple comment per finding. You validate them one by one, then the review is published.
+
+## Keep the project in shape
+
+### `/rico-init`
+
+Once per project, and again when the project changes a lot. Rico reads the code and writes the project sheet, the rules of each part of the code and the architecture decisions. It can propose dev agents that know one part of your project.
+
+### `/rico-architecture`
+
+Records an architecture decision, or revises one. A replaced decision is marked, never deleted. You validate every change.
+
+### `/rico-retro`
+
+After a ticket: what went well, what did not, what to remember. You choose which notes are kept. The next tickets read them.
+
+### `/rico-status`
+
+Says where a ticket stands, what blocks it and which command to run next. It only reads: no agent runs, nothing changes.
+
+## Three safeguards
+
+**Traceability.** For each ticket, a table follows every rule the ticket states: the plan step that covers it, the code, the test, the review, the acceptance result. The pull request description says what is not covered.
+
+**The gate before coding.** Before the first line of code, `/rico-do` checks that the plan is ready: no open question a step depends on, every rule has a step, every step has its files and tests. If something is missing, nothing is coded and Rico proposes a fix for each gap. You can apply them, change them, stop, or code anyway (the gaps are then written in the pull request).
+
+**A change along the way.** If a behavior nobody described shows up while coding, nothing is coded for it. Rico proposes the rule to add. On your yes, only that rule is added to the plan and the work resumes. You can also set it aside as out of scope.
 
 ---
 
-Back to the [README](../README.md).
+The files behind all this: [contracts](../contracts/README.md). Back to the [README](../README.md).
