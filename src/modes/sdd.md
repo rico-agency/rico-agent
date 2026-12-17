@@ -13,6 +13,7 @@ This project works spec first. The spec is the source of truth and lives as long
 - Before coding, the readiness gate of `/do` blocks on a spec not validated, a `R-n` still pending or without a checkable criterion, a check left `to correct`, or a spec changed after the plan.
 - **The agents write all the code.** The user specifies, validates and reviews; they do not code and are not guided to code. In `/do` and `/build`, do not ask who codes: the code agents run in autonomous mode once the plan is validated and the readiness gate passed (`step` as argument keeps a validation per step, still coded by the agent). The "I code myself" mode, the "I'll code it myself" option and the `dev-assistant` agent do not exist in this way of working: never offer them. Autonomous still stops at every blocker and never pushes.
 - `R-n` ids are never reused; a removed requirement stays, marked `removed (<date>, <reason>)`.
+- Each spec ends with its "History": one dated line per requirement added, changed or removed, with the ticket and the reason. Read it before changing a requirement: it says why it is the way it is.
 
 By role:
 

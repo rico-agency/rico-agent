@@ -121,7 +121,7 @@ Check, requirement by requirement (`R-n`):
 4. **Traceable**: each requirement has a source; a requirement without one, or still `pending` on an open question, is listed.
 5. **Impact on the code**: per requirement, what already does it (`path:line`), what will change, and its size (S, M, L, XL). A requirement the current code contradicts is flagged, not settled.
 
-Replace the "Check" section at the end of `SPEC.md` (dated, never touch the sections above it):
+Replace the "Check" section of `SPEC.md`, placed just above "History", which stays the last section (dated; never touch "History" nor the sections above "Check"):
 
 - Findings: `# | R-n | Kind (vague, missing state, contradiction, no source, impact) | Finding | Proposed correction`, from most to least blocking.
 - Verdict: `ready to validate`, or `to correct` with the numbers of the blocking findings.

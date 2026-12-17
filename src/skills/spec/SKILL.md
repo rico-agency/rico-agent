@@ -22,7 +22,7 @@ Run `po` in "spec" mode with the need, the ticket, the mockup link, and the curr
 - Requirements: `R-n — <behavior>`, each with acceptance criteria (Given / When / Then or a checkable list) and its source (ticket, PO decision, mockup).
 - Out of scope, explicit.
 - Open questions, with a recommended option.
-- Changes: for an existing spec, the `R-n` added, changed or removed (removed ones stay, marked `removed (<date>, <reason>)`; ids are never reused).
+- History, the last section of the file: one dated line per requirement added, changed or removed, with the ticket and the reason (removed ones stay in the requirements, marked `removed (<date>, <reason>)`; ids are never reused).
 
 ## 3. Check — `analyst`
 
@@ -30,9 +30,9 @@ Run `analyst` in "spec check" mode: ambiguous or uncheckable criteria, contradic
 
 ## 4. Validate
 
-Show the requirements, the out of scope, the questions and the check findings. Question "Is the spec OK?": "Validate", "Correct" (the user says what; rerun the same `po`, then the same `analyst` on the changes), "Stop", plus "Answer the questions" (ask them, then rerun `po` with the answers).
+Show the requirements, the out of scope, the questions, the check findings and the new lines of "History". Question "Is the spec OK?": "Validate", "Correct" (the user says what; rerun the same `po`, then the same `analyst` on the changes), "Stop", plus "Answer the questions" (ask them, then rerun `po` with the answers).
 
-After "Validate": status `validated (<date>)` at the top of `SPEC.md`, `INDEX.md` updated (feature, spec, status, ticket).
+After "Validate": status `validated (<date>)` at the top of `SPEC.md`, the new lines of "History" carry this date and the ticket key, `INDEX.md` updated (feature, spec, status, ticket). After "Correct" or "Stop", the lines of a change that was not validated are removed with it: "History" only tells what was validated.
 
 **Commit** — only when the specs folder is inside the repository (its path does not start with `.rico/`); otherwise skip this. Check the branch first: on the default or a protected branch, say so and propose a branch in the sheet's format before committing. Show the full commit message in the sheet's format (for instance `docs(spec): <feature> — R-3 added, R-1 changed`) and the files: only those of `.rico/specs/<feature>/` and `.rico/specs/INDEX.md`, nothing else that may be modified in the tree. Question "Commit the spec?": "Validate" (commit), "Correct" (the message or the files), "Stop" (left uncommitted, say so in the wrap-up), plus "Commit and push" (then `git push` of the current branch, never `--force`, never on a protected branch). A spec is never committed before its validation, and never pushed without one of these two answers.
 
@@ -94,7 +94,7 @@ Show the summary (requirements per verdict), then the drifts from most to least 
 
 ### A4. Apply to the spec
 
-If at least one amendment was decided: rerun the same `po` in "spec" mode as amendments (one per decision, source "audit <date>, user decision"), then the same `analyst` in "spec check" on those requirements. Show them, question "Are the amendments OK?", then the commit question of step 4. Log in the spec's "Changes": `audit (<date>): <n> respected, <n> amended, <n> to fix in the code, <n> later`.
+If at least one amendment was decided: rerun the same `po` in "spec" mode as amendments (one per decision, source "audit <date>, user decision"), then the same `analyst` in "spec check" on those requirements. Show them, question "Are the amendments OK?", then the commit question of step 4. Add to the spec's "History": `audit (<date>): <n> respected, <n> amended, <n> to fix in the code, <n> later`.
 
 End with the lists: code to fix (proposed tickets), amended requirements, questions kept for later, what could not be checked.
 

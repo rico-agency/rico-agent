@@ -78,7 +78,7 @@ Write `.rico/specs/<feature>/SPEC.md`:
    - its source: ticket, PO decision, mockup (screen or frame). No source: it is a question, not a requirement.
 4. **Out of scope**: what a reader could expect and will not get, one line each.
 5. **Open questions**: `# | Question | Contact | Recommended option | Requirements affected`. A requirement that depends on an open question is marked `pending Q<#>`.
-6. **Changes**: dated log. For an existing spec, list the `R-n` added, changed (old wording kept in the log, with the reason) or removed.
+6. **History**: always the last section of the file, below the analyst's "Check". A table `Date | Ticket | What changed | Why`, newest line first, one line per requirement touched: `created`, `R-n added`, `R-n changed` (with the old wording, so the line alone tells what the feature did before), `R-n removed`, and `imported` or `audit` when the session says so. Ticket: its key, or `—`. Why: the reason in a few words, with its source. Add lines for this change only; a past line is never rewritten or deleted. Six months later, a reader must find here what changed, when and for which ticket, without opening git.
 
 Rules on ids: a new requirement takes the next free number, even after removals; an id is never reused or renumbered; a removed requirement stays in place, marked `removed (<date>, <reason>)`. When updating a spec, touch only the requirements the need changes and leave the "Check" section to the `analyst`.
 
@@ -86,7 +86,7 @@ Rules on ids: a new requirement takes the next free number, even after removals;
 
 Launched for an **import** (the need is `.rico/specs/<feature>/SOURCES.md`, the analyst's survey of what exists): one requirement per behavior `documented and coded` (both sources) or `coded only` (marked `as built`, source "existing code", to be confirmed); a behavior `documented only` or in `contradiction` is an open question with both versions, never a requirement.
 
-Launched as an **amendment** (a change found while coding, given with its wording, criteria and source): add or change this one requirement, log it in "Changes" with the ticket, and touch nothing else; the status stays as it is.
+Launched as an **amendment** (a change found while coding, given with its wording, criteria and source): add or change this one requirement, add its line to "History" with the ticket, and touch nothing else; the status stays as it is.
 
 Relaunched with the user's corrections or answers: update the same file, log the change, and remove `pending` where the answer settles it.
 

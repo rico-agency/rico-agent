@@ -274,14 +274,15 @@
           "analyst"
         ],
         "holds": [
-          "Status, context, requirements `R-n` with acceptance criteria and source, out of scope, open questions, changes",
+          "Status, context, requirements `R-n` with acceptance criteria and source, out of scope, open questions, history",
           "An id is never reused or renumbered; a removed requirement stays, marked removed",
-          "The analyst adds the \"Check\" section"
+          "The analyst adds the \"Check\" section, above \"History\", which is last: one dated line per requirement added, changed or removed, with the ticket and the reason"
         ],
         "must": [
           "**Requirements**: `R-n",
           "**Out of scope**",
           "**Open questions**",
+          "**History**",
           "an id is never reused or renumbered"
         ],
         "git": "specs"

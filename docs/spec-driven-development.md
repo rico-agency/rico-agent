@@ -37,6 +37,17 @@ The spec says what the feature must do, as numbered requirements (`R-1`, `R-2`â€
 3. `/rico-do <ticket>`: the agents write all the code. You do not code and you are not asked at each step, unless you ask for it with `step`.
 4. The review is done against the spec, the acceptance tests come from its criteria, and the pull request lists the requirements delivered.
 
+### The history of a spec
+
+Each spec ends with its history: one line per requirement added, changed or removed, with the date, the ticket and the reason. A changed requirement keeps its old wording there.
+
+| Date | Ticket | What changed | Why |
+|---|---|---|---|
+| 2026-03-02 | SHOP-212 | R-4 changed (was: "a basket expires after 24 h") | Legal asked for 7 days |
+| 2026-01-15 | SHOP-180 | created: R-1 to R-5 | First version |
+
+A line is written only when you validate the change, and is never rewritten afterwards. Six months later, it answers "why does it work this way?" without digging in git.
+
 ### Small changes do not need the spec
 
 Not everything goes through a spec. Ask one question: after this change, does the spec still say the truth without being edited?

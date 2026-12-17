@@ -126,9 +126,9 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 
 **`specs/<feature>/SPEC.md`** — The source of truth of a feature: what it must do.
 
-- Status, context, requirements `R-n` with acceptance criteria and source, out of scope, open questions, changes
+- Status, context, requirements `R-n` with acceptance criteria and source, out of scope, open questions, history
 - An id is never reused or renumbered; a removed requirement stays, marked removed
-- The analyst adds the "Check" section
+- The analyst adds the "Check" section, above "History", which is last: one dated line per requirement added, changed or removed, with the ticket and the reason
 
 **`specs/<feature>/SOURCES.md`** — What exists before a spec is imported: documented, coded, or both, and the contradictions.
 

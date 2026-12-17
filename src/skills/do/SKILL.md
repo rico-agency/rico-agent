@@ -101,7 +101,7 @@ Question "This behavior is not covered. Add it?": "Validate", "Correct" (the wor
 
 After "Validate", only this item is touched, by the agents that own the files:
 
-1. The rule. Spec Driven Development: rerun the same `po` in "spec" mode as an amendment of this one requirement, then the same `analyst` in "spec check" on it alone; show the amended requirement and the findings, question "Is the amendment OK?" ("Validate", "Correct", "Stop"); the spec stays `validated`, with the amendment dated in its "Changes". Otherwise: the same `analyst` adds or changes the `C-n` in `ANALYSIS.md`, with its source.
+1. The rule. Spec Driven Development: rerun the same `po` in "spec" mode as an amendment of this one requirement, then the same `analyst` in "spec check" on it alone; show the amended requirement and the findings, question "Is the amendment OK?" ("Validate", "Correct", "Stop"); the spec stays `validated`, with the amendment as a dated line of its "History", with the ticket. Otherwise: the same `analyst` adds or changes the `C-n` in `ANALYSIS.md`, with its source.
 2. The plan: the same `analyst` updates `PLAN.md` (step added or changed; a `done` step is never rewritten, a fix on it is a new step) and the line of `TRACE.md`. Show the changed steps, question "Is the plan change OK?".
 3. Run the readiness gate again on the changed items only, then resume where the build stopped.
 
