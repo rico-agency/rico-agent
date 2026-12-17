@@ -4,8 +4,7 @@
     python3 tests/test_rico.py          # all tests
     python3 tests/test_rico.py -k mcp   # those whose name contains "mcp"
 """
-import importlib.machinery
-import importlib.util
+import importlib
 import json
 import os
 import re
@@ -16,6 +15,8 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+
+sys.dont_write_bytecode = True  # the tests import rico_cli: leave no cache files in the sources
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
@@ -368,11 +369,11 @@ class Agents(Sandbox):
 class Mcp(Sandbox):
     def load(self):
         os.environ.update(HOME=str(self.home), RICO_HOME=str(self.data))
-        loader = importlib.machinery.SourceFileLoader("rico_under_test", str(RICO))
-        spec = importlib.util.spec_from_loader("rico_under_test", loader)
-        mod = importlib.util.module_from_spec(spec)
-        loader.exec_module(mod)
-        return mod
+        for name in [n for n in sys.modules if n == "rico_cli" or n.startswith("rico_cli.")]:
+            del sys.modules[name]  # paths are read at import: load the package again under this HOME
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        return importlib.import_module("rico_cli.integrations")
 
     def setUp(self):
         super().setUp()
@@ -452,7 +453,7 @@ class Npm(Sandbox):
         out = self.rico("--version")
         self.assertEqual(out.strip(), f"rico {pkg['version']}")
         for rel in pkg["files"] + list(pkg["bin"].values()):
-            self.assertTrue((ROOT / rel).exists(), rel)
+            self.assertTrue(list(ROOT.glob(rel)), rel)
 
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_node_launcher_runs_rico(self):
@@ -467,17 +468,33 @@ class Npm(Sandbox):
         env = dict(os.environ, npm_config_cache=str(self.tmp / "npm-cache"), npm_config_update_notifier="false")
         r = subprocess.run(["npm", "pack", "--dry-run", "--json"], capture_output=True, text=True, cwd=str(ROOT), env=env)
         files = {f["path"] for f in json.loads(r.stdout)[0]["files"]}
-        for must in ("rico", "bin/rico.js", "config/tools.json", "src/agents/dev.md", "src/skills/build/SKILL.md",
+        for must in ("rico", "rico_cli/cli.py", "rico_cli/core.py", "docs/commands.md", "bin/rico.js", "config/tools.json", "src/agents/dev.md", "src/skills/build/SKILL.md",
                      "templates/project/PROJECT.md", "README.md", "LICENSE", "package.json"):
             self.assertIn(must, files)
         for rel in files:
-            self.assertFalse(rel.startswith(("tests/", ".github/", ".idea/", "dist/")) or rel.endswith(".DS_Store"), rel)
+            self.assertFalse(rel.startswith(("tests/", ".github/", ".idea/", "dist/")) or rel.endswith((".DS_Store", ".pyc")), rel)
 
     def test_worktree_hook_survives_a_moved_install(self):
         self.init(tools="2")
         hook = (self.repo / ".git/hooks/post-checkout").read_text()
         self.assertIn("command -v rico", hook)
         self.assertIn("# Rico: link every new worktree", hook)
+
+
+class Layout(unittest.TestCase):
+    ORDER = ("core", "ui", "sources", "config", "build", "install", "integrations", "commands", "cli")
+
+    def test_modules_only_import_the_ones_below_them(self):
+        files = {p.stem for p in (ROOT / "rico_cli").glob("*.py")} - {"__init__"}
+        self.assertEqual(files, set(self.ORDER))
+        for i, name in enumerate(self.ORDER):
+            text = (ROOT / "rico_cli" / f"{name}.py").read_text()
+            for used in re.findall(r"(?m)^from \.(\w+) import", text):
+                self.assertLess(self.ORDER.index(used), i, f"{name}.py imports {used}.py")
+
+    def test_running_rico_leaves_no_cache_files(self):
+        subprocess.run([sys.executable, str(RICO), "--version"], capture_output=True)
+        self.assertFalse((ROOT / "rico_cli" / "__pycache__").exists())
 
 
 class Docs(unittest.TestCase):

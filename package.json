@@ -9,6 +9,7 @@
   "files": [
     "bin",
     "rico",
+    "rico_cli/*.py",
     "src",
     "config",
     "docs",

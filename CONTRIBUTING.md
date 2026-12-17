@@ -1,6 +1,6 @@
 # Contributing to Rico
 
-Thanks for helping. Rico is small on purpose: one Python file, a few JSON catalogs, and prompts written once for every AI tool. Read `README.md` first, then `docs/how-it-works.md` for the layout.
+Thanks for helping. Rico is small on purpose: a few Python modules with no dependency, a few JSON catalogs, and prompts written once for every AI tool. Read `README.md` first, then `docs/how-it-works.md` for the layout.
 
 ## Set up
 
@@ -31,7 +31,13 @@ HOME=$T/h RICO_HOME=$T/h/.rico ./rico init $T/h/repo --yes
 | Models per tool and tier | `config/models.json` |
 | Code hosts, ticket and design tools | `config/integrations.json` |
 | The files of a new project folder | `templates/project/` |
-| Install, build, links, git exclusion | `rico` |
+| What Rico says and asks in the terminal, and its French | `rico_cli/ui.py` |
+| Building the files of each AI tool | `rico_cli/build.py` |
+| Links, entry files, git exclusion | `rico_cli/install.py` |
+| A command of the CLI (`init`, `update`, `status`…) | `rico_cli/commands.py` |
+| MCP servers and `rico connect` | `rico_cli/integrations.py` |
+
+`rico` itself is only the launcher. In `rico_cli/` a module imports only the ones below it, in this order: `core`, `ui`, `sources`, `config`, `build`, `install`, `integrations`, `commands`, `cli`. A test checks it.
 
 `dist/` is generated: never edit it.
 
@@ -39,7 +45,7 @@ HOME=$T/h RICO_HOME=$T/h/.rico ./rico init $T/h/repo --yes
 
 These come from how Rico is used; a change that breaks one is not merged.
 
-- **Sources are in English.** The user picks English or French at `rico init`; translations of the CLI go in the `FR` table of `rico`.
+- **Sources are in English.** The user picks English or French at `rico init`; translations of the CLI go in the `FR` table of `rico_cli/ui.py`.
 - **Sources are neutral.** An agent or a skill never names an AI tool, a model or a project. What differs per tool goes in `config/tools.json`; what differs per project is read from `.rico/PROJECT.md`.
 - **Never touch what belongs to the user.** Rico never replaces, edits or deletes a file it did not write, in a repository or in a tool's own configuration. A config file with comments is not rewritten.
 - **Nothing visible to git in a project**, except the specs in Spec Driven Development. Everything else is a link or a file excluded through `.git/info/exclude`, line by line.
@@ -82,7 +88,7 @@ The tests check the tool, not how an agent behaves. If you changed a prompt, say
 
 ## Releasing
 
-For maintainers. The version lives in two places that a test keeps equal: `VERSION` in `rico` and `version` in `package.json`.
+For maintainers. The version lives in two places that a test keeps equal: `VERSION` in `rico_cli/core.py` and `version` in `package.json`.
 
 1. Bump both, and add the entry to `CHANGELOG.md`.
 2. `python3 tests/test_rico.py`, then `npm pack --dry-run` to read the list of files that would ship.

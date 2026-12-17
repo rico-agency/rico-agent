@@ -14,7 +14,8 @@ What Rico writes, where, and why your repository stays clean. For contributors a
 
 ```
 ~/Projects/rico/                 this repository
-├── rico                         CLI (Python, no dependencies)
+├── rico                         launcher of the CLI (Python, no dependencies)
+├── rico_cli/                    the code: core · ui · sources · config · build · install · integrations · commands · cli
 ├── install.sh                   link ~/.local/bin/rico
 ├── src/skills/rico-init/        project scan and code agents (AI part of init)
 ├── config/models.json           tier strong | standard | fast → model per tool
