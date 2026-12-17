@@ -31,14 +31,25 @@ RICO = Path(__file__).resolve().parent
 HOME = Path.home()
 DATA = Path(os.environ.get("RICO_HOME", HOME / ".rico"))
 MODELS = json.loads((RICO / "config/models.json").read_text())
-HARNESSES = ("opencode", "claude", "codex", "antigravity")
+TOOLS = json.loads((RICO / "config/tools.json").read_text())  # every AI tool Rico can install into
+HARNESSES = tuple(TOOLS)
 INTEGRATIONS = json.loads((RICO / "config/integrations.json").read_text())
-LABELS = {"opencode": "OpenCode", "claude": "Claude Code", "codex": "Codex", "antigravity": "Antigravity"}
-BINARIES = {"opencode": ["opencode"], "claude": ["claude"], "codex": ["codex"], "antigravity": ["antigravity", "agy"]}
-REPO_DIRS = {"opencode": ".opencode", "claude": ".claude", "codex": ".codex", "antigravity": ".agents"}
-GLOBAL_DIRS = {"opencode": HOME / ".config/opencode", "claude": HOME / ".claude",
-               "codex": HOME / ".codex", "antigravity": HOME / ".gemini/antigravity"}
+LABELS = {h: t["label"] for h, t in TOOLS.items()}
+for _h in HARNESSES:  # no model catalog: the agents use the session's model unless `rico set` names one
+    MODELS.setdefault(_h, {"tiers": None, "note": "no model list in Rico: agents use the model of the session (`rico set` to name one)."})
+
+
+def tpath(path, repo=None):
+    """A path of config/tools.json: `~/…` under the home folder, anything else under the repo."""
+    return HOME / path[2:] if path.startswith("~/") else (repo or Path(".")) / path
+
+
 READ_TOOLS = "Read, Grep, Glob, Bash"
+# Slash commands the AI tool ships itself and that share a name with a Rico command (checked in the tool's docs).
+BUILTIN_NAMES = {"claude": ("plan", "review", "feedback")}
+# How "rerun the same agent with its session ID" is done in each AI tool (appended to the skills).
+RERUN_NOTES = {"claude": ("\n\n## In Claude Code\n\nAn agent's \"session ID\" is its agent ID. To rerun the same agent, continue it with "
+                          "`SendMessage` to that ID: starting the agent again creates a new one with an empty context.\n")}
 YES = False
 
 
@@ -49,7 +60,11 @@ FR = [
     ("Agentic workflow: the ticket is the source; /refinement → /plan → /do → review → /pr.", "Agentic workflow : le ticket est la source ; /refinement → /plan → /do → revue → /pr."),
     ("Spec Driven Development: the spec (R-n requirements) is the source of truth and lives on; /spec → /plan → /do → review against the spec → /pr.",
      "Spec Driven Development : la spec (exigences R-n) est la source de vérité et vit dans le temps ; /spec → /plan → /do → revue face à la spec → /pr."),
-    ("Which way of working?", "Quelle façon de travailler ?"), (" — mode: ", " — mode : "),
+    ("Which way of working?", "Quelle façon de travailler ?"),
+    ("Specs live in the repository, committed with the code, so they follow the branches and reach the team.", "Les specs vivent dans le dépôt, commitées avec le code : elles suivent les branches et arrivent à l'équipe."),
+    ('Spec folder in the repository ("-" = keep the specs outside git)', 'Dossier des specs dans le dépôt ("-" = garder les specs hors de git)'),
+    ("A folder inside the repository is expected: docs/specs kept.", "Un dossier du dépôt est attendu : docs/specs gardé."),
+    ("(outside git)", "(hors de git)"), (" — mode: ", " — mode : "),
     ("── 1. Detection", "── 1. Détection"),
     ("── 2. AI tools", "── 2. Outils IA"), ("── 3. Generic agents", "── 3. Agents génériques"), ("── 4. Names", "── 4. Noms"),
     ("── 5. Scope", "── 5. Portée"), ("── 6. Summary", "── 6. Récapitulatif"), ("── 7. Install", "── 7. Installation"),
@@ -60,19 +75,21 @@ FR = [
     ("Repo ", "Dépôt "), ("is a link to", "est un lien vers"), ("(outside Rico): Rico will not write into it.", "(hors Rico) : Rico n'écrira pas dedans."),
     ("exists: Rico will add links without replacing anything.", "existe : Rico y ajoutera des liens sans rien remplacer."),
     ("Which AI tools do you use (OpenCode, Claude Code…)?", "Quels outils IA utilises-tu (OpenCode, Claude Code…) ?"), ("Which ones to install?", "Lesquels installer ?"),
-    ("Names already taken outside Rico:", "Noms déjà pris hors Rico :"), ("Name prefix (empty = none; e.g. rico-)", "Préfixe des noms (vide = aucun ; ex. rico-)"),
+    ("Names already taken outside Rico:", "Noms déjà pris hors Rico :"), (" already has /", " a déjà /"),
+    (": without a prefix, Rico's commands take these names and the built-in ones stay reachable only through their aliases.",
+     " : sans préfixe, les commandes de Rico prennent ces noms et celles de l'outil ne restent joignables que par leurs alias."), ('Name prefix ("-" = none)', "Préfixe des noms (« - » = aucun)"),
     ("generic agents linked in this repo only · global: available in all your projects", "agents génériques liés dans ce dépôt seulement · global : disponibles dans tous tes projets"),
     ("Scope (project/global)", "Portée (project/global)"), ("Install?", "J'installe ?"), ("Nothing installed. Choices saved in", "Rien d'installé. Choix enregistrés dans"),
     ("Link every new worktree automatically (git post-checkout hook)?", "Relier automatiquement chaque nouveau worktree (hook git post-checkout) ?"),
     ("already present", "déjà présent"), (" links · excluded from git", " liens · exclus de git"),
     ("Scan the project to fill the project sheet and rules, and propose code agents?", "Scanner le projet pour remplir la fiche et les règles, et proposer des agents de code ?"),
-    ("Open ", "Ouvre "), (" and run ", " et lance "),
+    ("Open ", "Ouvre "), (" in /", " dans /"), (" and run ", " et lance "),
     ("It scans the project, establishes .rico/ARCHITECTURE.md, fills .rico/PROJECT.md and .rico/rules/, checks MCPs,", "Il scanne le projet, établit .rico/ARCHITECTURE.md, remplit .rico/PROJECT.md et .rico/rules/, vérifie les MCP,"),
     ("proposes code agents with their model and effort, then runs `rico update` to install them.", "propose des agents de code avec leur modèle et leur effort, puis lance `rico update` pour les installer."),
     ("Project folder: ", "Dossier projet : "), ("Backup: ", "Sauvegarde : "), ("Remove: ", "Retrait : "),
     ("Project ", "Projet "), (" — repo ", " — dépôt "), (" — folder ", " — dossier "), ("AI tools: ", "Outils IA : "),
     ("scope of generic agents: ", "portée des agents génériques : "), (" — prefix: ", " — préfixe : "), (" — language: ", " — langue : "), ("none", "aucun"),
-    ("To install: ", "À installer : "), (" links", " liens"), (" more", " autres"), ("skipped: ", "ignoré : "), ("already exists", "existe déjà"),
+    ("To install: ", "À installer : "), (" links", " liens"), ("… and ", "… et "), (" more", " autres"), ("skipped: ", "ignoré : "), ("already exists", "existe déjà"),
     ("known models: ", "modèles connus : "), ("; efforts: ", " ; efforts : "), ("recommended: ", "recommandé : "),
     ("Enter = keep all, otherwise numbers of the agents to change", "Entrée = tout garder, sinon numéros des agents à changer"),
     ("(a dash keeps the value, e.g.", "(un tiret garde la valeur, ex."), ("model effort", "modèle effort"),
@@ -137,11 +154,11 @@ def confirm(prompt, default=True):
     return answer.startswith(("y", "o"))
 
 
-def choose(prompt, options, defaults):
-    """options: [(key, label)]; returns the chosen keys."""
+def choose(prompt, options, defaults, raw=False):
+    """options: [(key, label)]; returns the chosen keys. raw: labels come from the sources, never translated."""
     say(prompt)
     for i, (key, label) in enumerate(options, 1):
-        say(f"  {i}. {label}{'  (default)' if key in defaults else ''}")
+        print(f"  {i}. {label if raw else tr(label)}{tr('  (default)') if key in defaults else ''}")
     raw = ask("Numbers separated by commas, \"all\", or Enter for the default", "")
     if not raw:
         return list(defaults)
@@ -265,12 +282,40 @@ def extension_note(kind, name):
 MODES = {"agentic": "Agentic workflow", "sdd": "Spec Driven Development"}
 
 
+def specs_dir(cfg):
+    """Repo folder of the specs in Spec Driven Development ("" = outside git, in the project folder)."""
+    return cfg.get("specs", "docs/specs") if cfg.get("mode") == "sdd" else ""
+
+
+def pick_specs(cfg):
+    if cfg.get("mode") != "sdd":
+        return
+    say("  Specs live in the repository, committed with the code, so they follow the branches and reach the team.")
+    v = ask('Spec folder in the repository ("-" = keep the specs outside git)', cfg.get("specs", "docs/specs") or "-").strip().strip("/")
+    if v in ("-", "none", "aucun", ""):
+        cfg["specs"] = ""
+    elif v.startswith(("/", "~", ".rico", ".git")) or ".." in v.split("/"):
+        say("  ⚠ A folder inside the repository is expected: docs/specs kept.")
+        cfg["specs"] = "docs/specs"
+    else:
+        cfg["specs"] = v
+
+
 def mode_note(cfg):
-    return "\n\n" + (RICO / "src/modes/sdd.md").read_text() if cfg.get("mode") == "sdd" else ""
+    if cfg.get("mode") != "sdd":
+        return ""
+    note = "\n\n" + (RICO / "src/modes/sdd.md").read_text()
+    if specs_dir(cfg):
+        note += ("- The specs folder is versioned with the code: a validated spec is committed (and pushed with its branch) only after the user's "
+                 "\"Validate\", like any commit; a spec amended while coding is committed with the step that implements it. "
+                 "Everything else Rico writes stays in `.rico/`, outside git.\n")
+    return note
 
 
 def build(cfg, roots, out):
     """Build the sources (generic, then project) for the chosen harnesses."""
+    global SPECS
+    SPECS = specs_dir(cfg)
     if out.exists():
         shutil.rmtree(out)
     agents, skills, commands = {}, [], {}
@@ -285,14 +330,14 @@ def build(cfg, roots, out):
         generic, _, _ = sources(RICO / "src")
         agents = {k: v for k, v in agents.items() if k not in generic or k in selected}
     names = list(agents) + [s.name for s in skills] + list(commands)
-    lang = mode_note(cfg) + language_note(cfg)
+    lang = with_prefix(mode_note(cfg), names, prefix) + language_note(cfg)
     if cfg.get("mode") != "sdd":
         skills = [s for s in skills if s.name != "spec"]
         commands.pop("spec", None)
 
     for name, (meta, body) in agents.items():
         body = with_prefix(body, names, prefix) + extension_note("agents", name) + lang
-        desc, pname = meta["description"], pre(name, prefix)
+        desc, pname = with_prefix(meta["description"], names, prefix), pre(name, prefix)
         for h in cfg["harnesses"]:
             model, effort = resolved(cfg, name, h, meta)
             if h == "opencode":
@@ -316,38 +361,58 @@ def build(cfg, roots, out):
                 text = (body + readonly_note(meta)).replace('"""', "'''").strip()
                 toml.append(f'developer_instructions = """\n{text}\n"""')
                 write(out / "codex/agents" / f"{pname}.toml", "\n".join(toml) + "\n")
-            if h in ("antigravity", "codex"):
+            elif (TOOLS[h].get("agents") or {}).get("format") == "md":
+                a = TOOLS[h]["agents"]
+                fm = ["---"] + ([f"name: {pname}"] if a.get("name", True) else []) + [f"description: {q(desc)}"]
+                if model:
+                    fm.append(f"model: {model}[effort={effort}]" if effort and a.get("model") == "bracket" else f"model: {model}")
+                if effort and a.get("effort") and (model or not a.get("effort_needs_model")):
+                    fm.append(f"{a['effort']}: {effort}")
+                fm += a.get("extra", []) + (a.get("readonly", []) if meta.get("readonly") and not meta.get("writes") else [])
+                write(out / h / "agents" / f"{pname}{a.get('ext', '.md')}", "\n".join(fm + ["---", ""]) + body + readonly_note(meta))
+            if "agents" not in TOOLS[h] or TOOLS[h].get("roles"):
                 role = f"{prefix}role-{name}"
                 write(out / "agents/skills" / role / "SKILL.md",
                       f"---\nname: {role}\ndescription: {q('Role ' + name + ' — ' + desc)}\n---\n\n"
                       f"Play this role (in a subagent if the tool allows it, otherwise in the session).\n\n{body}{readonly_note(meta)}")
 
     for skill in skills:
-        dests = {"opencode": "opencode/skills", "claude": "claude/skills", "codex": "agents/skills", "antigravity": "agents/skills"}
         for h in cfg["harnesses"]:
-            dest = out / dests[h] / pre(skill.name, prefix)
+            dest = out / TOOLS[h]["skills"]["build"] / "skills" / pre(skill.name, prefix)
             if dest.exists():
                 continue
             shutil.copytree(skill, dest)
             md = dest / "SKILL.md"
             text = with_prefix(md.read_text(), names, prefix)
             text = re.sub(r"^name: .*$", f"name: {pre(skill.name, prefix)}", text, count=1, flags=re.M)
-            md.write_text(text + extension_note("skills", skill.name) + lang)
+            # a bare `: ` in the description would break the frontmatter: always quote it
+            text = re.sub(r"^description: (?![\"'>|])(.*)$", lambda m: "description: " + q(m.group(1).strip()), text, count=1, flags=re.M)
+            write(md, text + RERUN_NOTES.get(h, "") + extension_note("skills", skill.name) + lang)
 
     for name, (meta, body) in commands.items():
-        body, desc, pname = with_prefix(body, names, prefix), meta["description"], pre(name, prefix)
+        body, desc, pname = with_prefix(body, names, prefix), with_prefix(meta["description"], names, prefix), pre(name, prefix)
         for h in cfg["harnesses"]:
-            if h in ("opencode", "claude"):
-                write(out / f"{h}/commands" / f"{pname}.md", f"---\ndescription: {q(desc)}\n---\n{body}")
+            c = TOOLS[h].get("commands")
+            if c:
+                text = body.replace("$ARGUMENTS", c.get("args") or "the user request")
+                if c["format"] == "toml":
+                    write(out / h / "commands" / f"{pname}.toml", f"description = {q(desc)}\nprompt = {json.dumps(text.strip(), ensure_ascii=False)}\n")
+                elif c.get("frontmatter", True):
+                    write(out / h / "commands" / f"{pname}.md", "\n".join(["---", f"description: {q(desc)}"] + c.get("extra", []) + ["---"]) + "\n" + text)
+                else:
+                    write(out / h / "commands" / f"{pname}.md", f"{desc}\n{text}")
             elif "agent" in meta:
                 write(out / "agents/skills" / pname / "SKILL.md",
                       f"---\nname: {pname}\ndescription: {q(desc)}\n---\n{body.replace('$ARGUMENTS', 'the user request')}")
     return agents, skills, commands
 
 
+SPECS = ""  # set by build(): repo folder that replaces `.rico/specs` in what is built
+
+
 def write(path, content):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content)
+    path.write_text(content.replace(".rico/specs", SPECS) if SPECS else content)
 
 
 # ---------- installation ----------
@@ -356,24 +421,27 @@ def targets(cfg, harness, scope):
     """Pairs (built folder, target folder) for a harness."""
     out = DATA / cfg["project"] / "dist"
     repo = Path(cfg["repo"])
-    base = repo / REPO_DIRS[harness] if scope == "project" else GLOBAL_DIRS[harness]
-    if harness == "opencode":
-        return [(out / "opencode" / k, base / k) for k in ("agents", "skills", "commands")]
-    if harness == "claude":
-        return [(out / "claude" / k, base / k) for k in ("agents", "skills", "commands")]
-    if harness == "codex":
-        skills = repo / ".agents/skills" if scope == "project" else HOME / ".agents/skills"
-        return [(out / "codex/agents", base / "agents"), (out / "agents/skills", skills)]
-    skills = repo / ".agents/skills" if scope == "project" else GLOBAL_DIRS["antigravity"] / "skills"
-    return [(out / "agents/skills", skills)]
+    t, pairs = TOOLS[harness], []
+    for kind in ("agents", "commands"):
+        if kind in t:
+            pairs.append((out / harness / kind, tpath(t[kind][scope], repo)))
+    pairs.append((out / t["skills"]["build"] / "skills", tpath(t["skills"][scope], repo)))
+    return pairs
+
+
+def owned(path):
+    """True when the path really lives in Rico's data folder (links resolved on both sides)."""
+    real = path.resolve()
+    root = DATA.resolve()
+    return real == root or root in real.parents
 
 
 def foreign_link(path):
     """A link (or a parent link) that does not point to Rico: never write into it."""
     for p in [path, *path.parents]:
         if p.is_symlink():
-            dest = str(p.resolve())
-            return not (dest.startswith(str(DATA)) or dest.startswith(str(RICO)))
+            real = p.resolve()
+            return not (owned(p) or real == RICO or RICO in real.parents)
         if p == HOME or p == p.parent:
             break
     return False
@@ -398,7 +466,7 @@ def plan_install(cfg):
                     if foreign_link(dest_dir):
                         skipped.append((dest, f"{dest_dir} is a link that does not belong to Rico"))
                     elif dest.exists() or dest.is_symlink():
-                        if dest.is_symlink() and str(dest.resolve()).startswith(str(DATA)):
+                        if dest.is_symlink() and owned(dest):
                             continue
                         skipped.append((dest, "already exists"))
                     else:
@@ -414,14 +482,26 @@ def is_generic(item, cfg):
     return stem in names or (stem.startswith(prefix) and stem[len(prefix):] in names)
 
 
-def apply_install(cfg, actions):
+def drop_dead(cfg):
+    """Remove Rico links whose target is gone (renamed or removed agent, skill or command)."""
+    stale = [p for p in cfg.get("installed", []) if Path(p).is_symlink() and not Path(p).exists()]
+    for p in stale:
+        Path(p).unlink()
+    cfg["installed"] = [p for p in cfg.get("installed", []) if p not in stale]
+    return stale
+
+
+def apply_install(cfg, actions, prune=False):
     installed = set(cfg.get("installed", []))
     for item, dest in actions:
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.symlink_to(item)
         installed.add(str(dest))
     cfg["installed"] = sorted(installed)
-    exclude_in_git(Path(cfg["repo"]), [".rico"] + [REPO_DIRS[h] for h in cfg["harnesses"]] + [".agents"])
+    repo = Path(cfg["repo"])
+    dests = {dest_dir for h in cfg["harnesses"] for _, dest_dir in targets(cfg, h, "project")}
+    names = [".rico"] + sorted(str(Path(p).relative_to(repo)) for p in installed if Path(p).parent in dests)
+    exclude_in_git(repo, names, prune)
 
 
 def git_dir(repo):
@@ -432,17 +512,33 @@ def git_dir(repo):
     return p if p.is_absolute() else (repo / p).resolve()
 
 
-def exclude_in_git(repo, names):
+def exclude_in_git(repo, names, prune=False):
     g = git_dir(repo)
     if not g:
         return
     exclude = g / "info/exclude"
     exclude.parent.mkdir(parents=True, exist_ok=True)
     lines = exclude.read_text().splitlines() if exclude.exists() else []
-    add = [f"/{n}/" if not n.startswith(".rico") else f"/{n}" for n in dict.fromkeys(names)]
+    add = [f"/{n}" for n in dict.fromkeys(names)]
+    if prune and "# Rico" in lines:  # forget the links that are gone, or they would hide a file of the user later
+        i = j = lines.index("# Rico") + 1
+        while j < len(lines) and lines[j].startswith("/."):
+            j += 1
+        kept = [l for l in lines[i:j] if l in add]
+        if kept != lines[i:j]:
+            lines[i:j] = kept
+            exclude.write_text("\n".join(lines) + "\n")
     add = [a for a in add if a not in lines and a.strip("/") not in lines and a.rstrip("/") not in lines]
-    if add:
-        exclude.write_text("\n".join(lines + ["# Rico"] + add) + "\n")
+    if not add:
+        return
+    if "# Rico" in lines:  # keep one block: `rico uninstall` removes it as a whole
+        j = lines.index("# Rico") + 1
+        while j < len(lines) and lines[j].startswith("/."):
+            j += 1
+        lines[j:j] = add
+    else:
+        lines += ["# Rico"] + add
+    exclude.write_text("\n".join(lines) + "\n")
 
 
 def link_rico(project, folder):
@@ -457,11 +553,10 @@ def link_rico(project, folder):
 
 def detect_harnesses():
     found = []
-    for h, bins in BINARIES.items():
-        if any(shutil.which(b) for b in bins) or GLOBAL_DIRS[h].exists():
+    for h, t in TOOLS.items():
+        apps = any(Path(f"/Applications/{a}.app").exists() for a in t.get("apps", []))
+        if any(shutil.which(b) for b in t.get("bins", [])) or apps or tpath(t["home"]).exists():
             found.append(h)
-    if Path("/Applications/Antigravity.app").exists() and "antigravity" not in found:
-        found.append("antigravity")
     return found
 
 
@@ -477,7 +572,7 @@ def existing_names(cfg):
                     continue
                 for item in dest_dir.iterdir():
                     stem = item.name.split(".")[0]
-                    if stem in names and not (item.is_symlink() and str(item.resolve()).startswith(str(DATA))):
+                    if stem in names and not (item.is_symlink() and owned(item)):
                         clashes.append(item)
     return clashes
 
@@ -536,6 +631,9 @@ def install_hook(cfg):
     if not g:
         return
     hook = g / "hooks/post-checkout"
+    if hook.exists() and "# Rico: link every new worktree" in hook.read_text():
+        cfg["hook"] = str(hook)  # ours, from an earlier init
+        return
     if hook.exists():
         say(f"  ⚠ {hook} already exists: hook not installed. Link a worktree with `rico link {cfg['project']} <folder>`.")
         return
@@ -572,12 +670,15 @@ def cmd_init(args):
     cfg = load_cfg(project) or {"project": project, "repo": str(repo)}
     cfg["lang"] = LANG = lang
     cfg["mode"] = mode
+    pick_specs(cfg)
     if "harnesses" in cfg:
         say(f"  Existing configuration found ({cfg_path(project)}): its choices are the defaults.")
     found = detect_harnesses()
     say(f"  Repo {repo}\n  Installed AI tools: {', '.join(LABELS[h] for h in found) or 'none'}")
     for h in HARNESSES:
-        p = repo / REPO_DIRS[h]
+        p = repo / TOOLS[h]["dir"]
+        if h not in (cfg.get("harnesses") or found):
+            continue
         if p.is_symlink() and foreign_link(p):
             say(f"  ⚠ {p} is a link to {p.resolve()} (outside Rico): Rico will not write into it.")
         elif p.exists():
@@ -586,18 +687,27 @@ def cmd_init(args):
     say("\n── 2. AI tools")
     cfg["harnesses"] = choose("Which AI tools do you use (OpenCode, Claude Code…)?", [(h, LABELS[h]) for h in HARNESSES], cfg.get("harnesses") or found or ["opencode"])
 
+    for h in cfg["harnesses"]:
+        if TOOLS[h].get("note"):
+            say(f"  ℹ {LABELS[h]}: {TOOLS[h]['note']}")
+
     say("\n── 3. Generic agents")
     generic, _, _ = sources(RICO / "src")
     cfg["generic_agents"] = choose("Which ones to install?", [(n, f"{n} — {m['description'][:90]}") for n, (m, _) in generic.items()],
-                                   cfg.get("generic_agents") or list(generic))
+                                   cfg.get("generic_agents") or list(generic), raw=True)
 
     say("\n── 4. Names")
+    for h in cfg["harnesses"]:
+        if h in BUILTIN_NAMES:
+            say(f"  ℹ {LABELS[h]} already has /{', /'.join(BUILTIN_NAMES[h])}: without a prefix, Rico's commands take these names"
+                " and the built-in ones stay reachable only through their aliases.")
     clashes = existing_names(cfg)
     if clashes:
         say("  Names already taken outside Rico:")
         for c in clashes[:15]:
             say(f"    {c}")
-    cfg["prefix"] = ask("Name prefix (empty = none; e.g. rico-)", cfg.get("prefix", "rico-" if clashes else ""))
+    prefix = ask('Name prefix ("-" = none)', cfg.get("prefix", "rico-") or "-")
+    cfg["prefix"] = "" if prefix.lower() in ("-", "none", "aucun") else prefix
 
     ask_models(cfg, {k: v for k, v in generic.items() if k in cfg["generic_agents"]}, "generic agents")
 
@@ -608,8 +718,11 @@ def cmd_init(args):
     home = DATA / project
     if not home.exists():
         shutil.copytree(RICO / "templates/project", home)
+        g_agents, g_skills, g_commands = sources(RICO / "src")
+        g_names = list(g_agents) + [s.name for s in g_skills] + list(g_commands)
         for f in home.rglob("*.md"):
-            f.write_text(f.read_text().replace("{{projet}}", project).replace("{{depot}}", str(repo)))
+            text = f.read_text().replace("{{projet}}", project).replace("{{depot}}", str(repo))
+            f.write_text(with_prefix(text, g_names, cfg["prefix"]))
     cfg["installed"] = cfg.get("installed", [])
     _, proj_skills, _ = sources(home)
     proj_agents, _, _ = sources(home)
@@ -625,7 +738,8 @@ def cmd_init(args):
 
     say("\n── 7. Install")
     created = link_rico(project, repo)
-    apply_install(cfg, actions)
+    drop_dead(cfg)
+    apply_install(cfg, actions, prune=True)
     if confirm("Link every new worktree automatically (git post-checkout hook)?"):
         install_hook(cfg)
     save_cfg(cfg)
@@ -647,12 +761,9 @@ def cmd_update(args):
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     home = DATA / project
     build(cfg, [RICO / "src", home], home / "dist")
+    stale = drop_dead(cfg)
     actions, skipped = plan_install(cfg)
-    apply_install(cfg, actions)
-    stale = [p for p in cfg["installed"] if Path(p).is_symlink() and not Path(p).exists()]
-    for p in stale:
-        Path(p).unlink()
-    cfg["installed"] = [p for p in cfg["installed"] if p not in stale]
+    apply_install(cfg, actions, prune=True)
     save_cfg(cfg)
     say(f"{project}: rebuilt, {len(actions)} new links, {len(stale)} dead links removed.")
     for dest, why in skipped:
@@ -801,55 +912,83 @@ def _json(path):
         return json.loads(re.sub(r"^\s*//.*$", "", text, flags=re.M)) if "//" in text else None
 
 
-def _servers(d):
+def _servers(d):  # also accepts httpUrl (Gemini CLI, Qwen Code)
     """Flatten {name: spec} where spec has url or command (one nested level allowed)."""
     out = {}
     for k, v in (d or {}).items():
-        if isinstance(v, dict) and any(x in v for x in ("url", "serverUrl", "command")):
+        if isinstance(v, dict) and any(x in v for x in ("url", "serverUrl", "httpUrl", "command")):
             out[k] = v
         elif isinstance(v, dict):
-            out.update({kk: vv for kk, vv in v.items() if isinstance(vv, dict) and any(x in vv for x in ("url", "serverUrl", "command"))})
+            out.update({kk: vv for kk, vv in v.items() if isinstance(vv, dict) and any(x in vv for x in ("url", "serverUrl", "httpUrl", "command"))})
     return out
 
 
 def mcp_files(h, repo):
-    return {
-        "opencode": [HOME / ".config/opencode/opencode.json", HOME / ".config/opencode/opencode.jsonc", repo / "opencode.json"],
-        "claude": [HOME / ".claude.json", repo / ".mcp.json"],
-        "codex": [HOME / ".codex/config.toml"],
-        "antigravity": [HOME / ".gemini/antigravity/mcp_config.json"],
-    }[h]
+    return [tpath(f, repo) for f in TOOLS[h].get("mcp", {}).get("files", [])]
+
+
+def mcp_target(h):
+    """Where an MCP is added: the tool's user config (the first one that exists, else the first listed)."""
+    files = [tpath(f) for f in TOOLS[h]["mcp"]["files"] if f.startswith("~/")] or mcp_files(h, Path("."))
+    return next((f for f in files if f.exists()), files[0])
 
 
 def existing_mcps(repo):
     """[(tool, name, normalized spec, file)] for every MCP already configured in any AI tool."""
     found = []
     for h in HARNESSES:
+        m = TOOLS[h].get("mcp") or {}
         for f in mcp_files(h, repo):
-            if h == "codex":
+            if m.get("toml"):
                 try:
                     import tomllib
-                    servers = tomllib.loads(f.read_text()).get("mcp_servers", {})
+                    servers = tomllib.loads(f.read_text()).get(m["key"], {})
                 except Exception:
                     continue
+                if isinstance(servers, list):  # [[mcp_servers]] with a name (Mistral Vibe)
+                    servers = {x.get("name", "?"): x for x in servers if isinstance(x, dict)}
+            elif m.get("yaml"):
+                servers = _yaml_children(f, m["key"])
             else:
                 d = _json(f)
                 if not d:
                     continue
-                if h == "opencode":
-                    servers = _servers(d.get("mcp"))
-                else:
-                    servers = _servers(d.get("mcpServers"))
-                    if h == "claude":
-                        servers.update(_servers((d.get("projects", {}).get(str(repo)) or {}).get("mcpServers")))
+                servers = _servers(d.get(m["key"]))
+                if h == "claude":
+                    servers.update(_servers((d.get("projects", {}).get(str(repo)) or {}).get("mcpServers")))
             for name, spec in servers.items():
                 found.append((h, name, normalize(spec), f))
     return found
 
 
+def _yaml_children(path, key):
+    """{name: {field: value}} for the two levels under a top-level key of a simple YAML file (Goose extensions)."""
+    out, inside, name = {}, False, None
+    try:
+        lines = path.read_text().splitlines()
+    except OSError:
+        return out
+    for line in lines:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        if indent == 0:
+            inside = line.rstrip() == f"{key}:"
+        elif inside and indent == 2 and line.rstrip().endswith(":"):
+            name = line.strip()[:-1]
+            out[name] = {}
+        elif inside and indent == 4 and name and ":" in line:
+            k, v = line.strip().split(":", 1)
+            out[name][k] = v.strip().strip("\"'")
+    return {n: v for n, v in out.items() if v.get("uri") or v.get("cmd")}
+
+
 def normalize(spec):
-    if spec.get("url") or spec.get("serverUrl"):
-        return {"url": spec.get("url") or spec.get("serverUrl")}
+    url = spec.get("url") or spec.get("serverUrl") or spec.get("httpUrl") or spec.get("uri")
+    if url:
+        return {"url": url}
+    if spec.get("cmd"):
+        return {"command": [spec["cmd"]], "env": {}}
     cmd = spec.get("command")
     cmd = cmd if isinstance(cmd, list) else [cmd] + list(spec.get("args", []))
     return {"command": cmd, "env": spec.get("environment") or spec.get("env") or {}}
@@ -867,8 +1006,32 @@ def add_mcp(h, name, spec):
         args = ["claude", "mcp", "add", "--scope", "user"]
         args += ["--transport", "http", name, url] if url else [*sum([["-e", f"{k}={v}"] for k, v in env.items()], []), name, "--", *cmd]
         return "ok" if subprocess.run(args).returncode == 0 else "failed"
-    f = mcp_files(h, Path("."))[0]
-    if h == "codex":
+    m = TOOLS[h]["mcp"]
+    f = mcp_target(h)
+    if m.get("add") is False:
+        return f"Rico does not write {f.name}: add it by hand"
+    if m.get("toml") == "array":
+        backup(f)
+        block = f'\n[[mcp_servers]]\nname = "{name}"\n' + (f'transport = "streamable-http"\nurl = "{url}"\n' if url else
+                f'transport = "stdio"\ncommand = "{cmd[0]}"\nargs = {json.dumps(cmd[1:])}\n')
+        f.parent.mkdir(parents=True, exist_ok=True)
+        with f.open("a") as fh:
+            fh.write(block)
+        return "ok"
+    if m.get("yaml"):
+        body = ([f"    type: streamable_http", f"    name: {name}", "    enabled: true", f'    uri: "{url}"'] if url else
+                ["    type: stdio", f"    name: {name}", "    enabled: true", f"    cmd: {cmd[0]}", f"    args: {json.dumps(cmd[1:])}"])
+        lines = f.read_text().splitlines() if f.exists() else []
+        backup(f)
+        if "extensions:" in lines:
+            i = lines.index("extensions:") + 1
+            lines[i:i] = [f"  {name}:"] + body
+        else:
+            lines += ["extensions:", f"  {name}:"] + body
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("\n".join(lines) + "\n")
+        return "ok"
+    if m.get("toml"):
         backup(f)
         block = f'\n[mcp_servers.{name}]\n' + (f'url = "{url}"\n' if url else
                 f'command = "{cmd[0]}"\nargs = {json.dumps(cmd[1:])}\n' + (f"env = {{ {', '.join(f'{k} = {json.dumps(v)}' for k, v in env.items())} }}\n" if env else ""))
@@ -879,13 +1042,19 @@ def add_mcp(h, name, spec):
     d = _json(f) if f.exists() else {}
     if d is None:
         return f"{f} could not be read: add it by hand"
+    if f.exists():
+        try:
+            json.loads(f.read_text())
+        except ValueError:  # comments: rewriting the file would lose them
+            return f"{f} has comments Rico would lose: add it by hand"
     backup(f)
-    if h == "opencode":
-        entry = {"type": "remote", "url": url} if url else {"type": "local", "command": cmd, "environment": env}
-        d.setdefault("mcp", {})[name] = entry
+    if url:
+        entry = {k: (url if v == "$URL" else v) for k, v in m["remote"].items()}
+    elif m.get("local") == "list":
+        entry = {"type": "local", "command": cmd, "environment": env}
     else:
-        entry = {"serverUrl": url} if (url and h == "antigravity") else {"type": "http", "url": url} if url else {"command": cmd[0], "args": cmd[1:], "env": env}
-        d.setdefault("mcpServers", {})[name] = entry
+        entry = {"command": cmd[0], "args": cmd[1:], "env": env}
+    d.setdefault(m["key"], {})[name] = entry
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
     return "ok"
@@ -906,9 +1075,9 @@ def offer_mcp(cfg, name, spec, have):
     """Add an MCP to the chosen AI tools that do not have it yet, each on approval. Returns True if at least one has it."""
     have = list(have)
     for h in cfg["harnesses"]:
-        if h in have:
+        if h in have or "mcp" not in TOOLS[h]:
             continue
-        where = "claude mcp add" if h == "claude" and shutil.which("claude") else str(mcp_files(h, Path("."))[0])
+        where = "claude mcp add" if h == "claude" and shutil.which("claude") else str(mcp_target(h))
         if confirm(f"  Add the MCP {name} to {LABELS[h]} ({where}, backup first)?", False):
             res = add_mcp(h, name, spec)
             say(f"    {res}")
@@ -1045,8 +1214,9 @@ def cmd_mode(args):
     project = rest[0] if rest else current_project()
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     cfg["mode"] = want or pick_mode(cfg.get("mode", "agentic"))
+    pick_specs(cfg)
     save_cfg(cfg)
-    say(f"{project}: {MODES[cfg['mode']]}")
+    say(f"{project}: {MODES[cfg['mode']]}" + (f" — specs: {specs_dir(cfg) or '.rico/specs (outside git)'}" if cfg["mode"] == "sdd" else ""))
     cmd_update([project])
 
 

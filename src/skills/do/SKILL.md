@@ -24,10 +24,30 @@ Validating the preview of a step authorizes coding that step, and commits are ma
 
 ## 0. Start
 
-- Read `.rico/tickets/<KEY>/PLAN.md`. No plan, or plan not validated (no `baseline_revision`): say so and propose `/plan <KEY>`.
+- Read `.rico/tickets/<KEY>/PLAN.md`. No plan, or plan not validated (no `baseline_revision`): say which, then single question "No validated plan for this ticket. Do it now?": "Validate" (run the `plan` skill here, from its step 1, with all its stops — a plan that exists but is not validated resumes at its validation; once the plan is validated, come back here and go on), "Stop". Never code without a validated plan, and never write the plan yourself: the `analyst` does.
 - Start at the step given as argument, otherwise at the first step not `done`.
 - Code where the project sheet says; each agent's prompt gives the absolute path of the checkout.
 - Check the branch and `git status --short`. Wrong branch or dirty tree: say so and wait for the user's decision.
+- Pass the readiness gate below before coding anything.
+
+### Readiness gate
+
+Run it here, by reading the files (no agent), before the first step coded in this session; skip it only if `PLAN.md` carries `readiness:` and neither the plan nor the spec changed since that date. It covers the steps not `done`.
+
+| Check | Blocking when |
+|---|---|
+| Questions | a question of `PLAN.md`, `ANALYSIS.md` or `REFINEMENT.md` is still `open` and a step to code depends on it, even planned under an assumption |
+| Coverage | a line of `TRACE.md` has `none` as plan step, or a business rule or criterion of `ANALYSIS.md` has no line (no `TRACE.md`: check the rules against the plan steps directly) |
+| Steps | a step to code lacks its files, its tests or a verifiable completion criterion |
+| Blind spots | a blind spot of the plan is neither sent to a step nor accepted |
+| Order | a step, or the story, comes `after:` one that is not `done` |
+| Spec (Spec Driven Development only) | the spec is not `validated`; a `R-n` of the change is `pending` a question or has no checkable criterion; the analyst's check says `to correct`; the spec changed after the plan was validated |
+
+All clear: write `readiness: ok (<date>)` at the top of `PLAN.md`, say it in one line and go on.
+
+Otherwise, **stop**: code nothing, but propose. Show the table with, per blocking check, the item concerned (`C-n`, `R-n`, step or question number) and one concrete proposal that would settle it: the recommended answer to an open question (with its source, never an invented business rule), the step to add or complete (files, tests, completion criterion), the wording of a missing criterion, where a blind spot goes. Nothing is written yet.
+
+Question "The ticket is not ready to code. Apply these proposals?": "Validate" (apply them at the source: rerun the same `analyst` on the plan with the proposals, `/rico-spec` for the spec, record the answers to the questions; then run the gate again), "Correct" (the user changes a proposal or answers a question themselves, then the same), "Stop", plus "Code anyway" (write `readiness: accepted with gaps (<date>)` and the list of gaps at the top of `PLAN.md`; they are repeated in the wrap-up and in the PR description). In autonomous mode the gate is never skipped, and neither "Validate" nor "Code anyway" is chosen on the user's behalf.
 
 **Code agents**: for each zone of the plan, take the dev agent given in the zones table of the sheet, if installed (project agent, created by `/rico-init`). Otherwise, use the generic `dev` agent, giving it the zone. Show this mapping with the plan ("FRONT → dev-front, BACK → dev (no dedicated agent)") and propose `/rico-init` to create the missing agents, without blocking.
 
@@ -41,8 +61,9 @@ After "Validate": status `in progress` in `PLAN.md`, then run the zone's code ag
 
 Check here, without taking the agent at its word (including the step's `D-n` decisions, through their "Checkable by" when quick):
 
-- `git diff` limited to the planned files; any extra file is flagged.
+- `git diff` limited to the planned files; any extra file is flagged (a spec amended by "Change along the way" is expected, and goes in this step's commit when the specs folder is inside the repository).
 - Analysis and tests of the zone rerun (commands of the sheet).
+- `TRACE.md`: the lines of this step have their Code and Test columns filled (fill them yourself if the user coded the step); an item left with `none` as test is said in the stop below.
 - UI step: screenshot of the render if a server is already running.
 
 **Stop**: diff summary (`path:line`), checks done and not done. "Do you want to see the code before / after?": on "See the diff", each file in a `diff` block with its context and one sentence per hunk.
@@ -69,6 +90,22 @@ After the plan validation (always asked): chain the remaining steps without prev
 - Same checks at each step, one local commit per step, `done (<short sha>)` in `PLAN.md`.
 - Stop and come back to the user at the first red test after a fix, at the first file outside the plan, at an open question that affects the step, or at any question from an agent.
 - Never push. Return the list of commits, what was not checked and the doubtful points.
+
+### Change along the way
+
+A step reveals a behavior that no item of `TRACE.md` describes (the code agent stops on it, the check finds it in the diff, or the user asks for it while coding): it is a change, not a detail of the step. Code nothing for it, in any mode; in autonomous mode it is a blocker and the run stops here.
+
+Propose, without writing anything: the item, new or changed (`C-n`, or `R-n` in Spec Driven Development), its wording as a behavior, its checkable criteria, its source ("user decision, <date>" when it comes from this session), and its effect: plan step to add or change, steps already `done` that it touches, tests.
+
+Question "This behavior is not covered. Add it?": "Validate", "Correct" (the wording, the criteria or the effect), "Stop", plus "Out of scope" (write it in the out of scope of `ANALYSIS.md`, or of the spec, with the date; the step goes on without it).
+
+After "Validate", only this item is touched, by the agents that own the files:
+
+1. The rule. Spec Driven Development: rerun the same `po` in "spec" mode as an amendment of this one requirement, then the same `analyst` in "spec check" on it alone; show the amended requirement and the findings, question "Is the amendment OK?" ("Validate", "Correct", "Stop"); the spec stays `validated`, with the amendment dated in its "Changes". Otherwise: the same `analyst` adds or changes the `C-n` in `ANALYSIS.md`, with its source.
+2. The plan: the same `analyst` updates `PLAN.md` (step added or changed; a `done` step is never rewritten, a fix on it is a new step) and the line of `TRACE.md`. Show the changed steps, question "Is the plan change OK?".
+3. Run the readiness gate again on the changed items only, then resume where the build stopped.
+
+A change that touches more than one requirement or rule, another feature, or a `D-n` decision is not a change along the way: say so and propose `/rico-spec`, `/rico-plan` or `/rico-architecture` instead.
 
 ## 2. Return
 

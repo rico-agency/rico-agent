@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 110 2076 390" role="img" aria-labelledby="t">
+  <title id="t">Rico roles: po, analyst, architect, dev, dev-assistant, reviewer, qa, publisher, retro</title>
+  <style>
+    .bob { animation: bob 2.6s ease-in-out infinite; }
+    .hop { animation: hop 1.3s ease-in-out infinite; }
+    .shadow { animation: shadow 1.3s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+    .bug { animation: bug 1.8s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translateY(-5px); } }
+    @keyframes hop { 50% { transform: translateY(-16px); } }
+    @keyframes shadow { 50% { transform: scaleX(.7); opacity: .5; } }
+    @keyframes bug { 50% { transform: translate(6px, -8px); } }
+    @media (prefers-reduced-motion: reduce) { .bob, .hop, .shadow, .bug { animation: none; } }
+  </style>
+  <defs>
+    <path id="fL" d="M-53 -100 C-78 -85 -82 -50 -72 -30 C-58 -40 -48 -60 -44 -85 Z" fill="#2f3650" stroke="#14161c" stroke-width="5" stroke-linejoin="round"/>
+    <path id="fR" d="M53 -100 C78 -85 82 -50 72 -30 C58 -40 48 -60 44 -85 Z" fill="#1f2437" stroke="#14161c" stroke-width="5" stroke-linejoin="round"/>
+    <g id="feet"><ellipse cx="-23" cy="-2" rx="23" ry="9" fill="#fbbf24" stroke="#14161c" stroke-width="5" stroke-linejoin="round"/><ellipse cx="23" cy="-2" rx="23" ry="9" fill="#f59e0b" stroke="#14161c" stroke-width="5" stroke-linejoin="round"/><path d="M-30 -4 V4 M-18 -4 V5 M16 -4 V5 M28 -4 V4" stroke="#14161c" stroke-width="3" stroke-linecap="round"/></g>
+    <g id="body">
+      <path d="M0 -200 C36 -200 56 -172 53 -138 C68 -112 71 -72 62 -42 C52 -12 28 -2 0 -2 C-28 -2 -52 -12 -62 -42 C-71 -72 -68 -112 -53 -138 C-56 -172 -36 -200 0 -200 Z" fill="#2f3650" stroke="#14161c" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M28 -194 C50 -184 57 -160 53 -138 C68 -112 71 -72 62 -42 C56 -22 42 -9 24 -4 C46 -32 50 -82 40 -122 C35 -150 40 -176 28 -194 Z" fill="#1f2437"/>
+      <path d="M-40 -168 C-36 -182 -24 -190 -10 -192" fill="none" stroke="#56608a" stroke-width="7" stroke-linecap="round"/>
+      <path d="M0 -112 C30 -112 44 -82 41 -50 C38 -20 22 -8 0 -8 C-22 -8 -38 -20 -41 -50 C-44 -82 -30 -112 0 -112 Z" fill="#fff7e6" stroke="#14161c" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M39 -50 C36 -22 21 -10 2 -10 C18 -16 28 -32 31 -55 C33 -76 28 -94 20 -106 C35 -96 41 -74 39 -50 Z" fill="#ead9b8"/>
+      <path d="M0 -160 C10 -176 40 -173 42 -147 C44 -124 22 -112 0 -115 C-22 -112 -44 -124 -42 -147 C-40 -173 -10 -176 0 -160 Z" fill="#fff7e6" stroke="#14161c" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M-19 -134 C-9 -141 9 -141 19 -134 C14 -118 5 -110 0 -110 C-5 -110 -14 -118 -19 -134 Z" fill="#fbbf24" stroke="#14161c" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+    <g id="eyeL"><ellipse cx="-20" cy="-147" rx="11" ry="12" fill="#fff" stroke="#14161c" stroke-width="3"/><circle cx="-18" cy="-145" r="7.5" fill="#14161c"/><circle cx="-15.5" cy="-148.5" r="2.8" fill="#fff"/><circle cx="-21" cy="-142" r="1.3" fill="#fff"/></g>
+    <g id="eyeR"><ellipse cx="20" cy="-147" rx="11" ry="12" fill="#fff" stroke="#14161c" stroke-width="3"/><circle cx="18" cy="-145" r="7.5" fill="#14161c"/><circle cx="20.5" cy="-148.5" r="2.8" fill="#fff"/><circle cx="15" cy="-142" r="1.3" fill="#fff"/></g>
+    <g id="grin"><path d="M-9 -127 C-3 -121 7 -121 13 -129" fill="none" stroke="#b45309" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="-33" cy="-132" rx="6" ry="4" fill="#fda4af" fill-opacity=".8"/><ellipse cx="33" cy="-132" rx="6" ry="4" fill="#fda4af" fill-opacity=".8"/></g>
+    <g id="sly"><use xlink:href="#eyeL" href="#eyeL"/><use xlink:href="#eyeR" href="#eyeR"/><path d="M-33 -166 C-26 -170 -16 -168 -9 -163 M33 -166 C26 -170 16 -168 9 -163" fill="none" stroke="#14161c" stroke-width="4" stroke-linecap="round"/><use xlink:href="#grin" href="#grin"/></g>
+    <g id="wink"><use xlink:href="#eyeL" href="#eyeL"/><path d="M-33 -165 C-26 -169 -16 -168 -9 -164" fill="none" stroke="#14161c" stroke-width="4" stroke-linecap="round"/><path d="M9 -143 C14 -152 26 -152 31 -143" fill="none" stroke="#14161c" stroke-width="5" stroke-linecap="round"/><path d="M8 -160 C16 -167 26 -167 34 -161" fill="none" stroke="#14161c" stroke-width="4" stroke-linecap="round"/><use xlink:href="#grin" href="#grin"/></g>
+    <g id="brow"><use xlink:href="#eyeL" href="#eyeL"/><use xlink:href="#eyeR" href="#eyeR"/><path d="M-34 -160 L-8 -155" stroke="#14161c" stroke-width="5" stroke-linecap="round"/><path d="M6 -164 C13 -176 29 -176 36 -166" fill="none" stroke="#14161c" stroke-width="5" stroke-linecap="round"/><use xlink:href="#grin" href="#grin"/></g>
+    <path id="next" d="M-8 -12 L6 0 L-8 12" fill="none" stroke="#12263a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+
+  <rect x="6" y="116" width="2064" height="378" rx="40" fill="#bfe6f5" stroke="#14161c" stroke-width="12"/>
+  <path d="M12 400 H2064 V454 Q2064 488 2030 488 H46 Q12 488 12 454 Z" fill="#fff"/>
+
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#12263a" text-anchor="middle">
+    <text x="150" y="458">po</text>
+    <text x="372" y="458">analyst</text>
+    <text x="594" y="458">architect</text>
+    <text x="816" y="458">dev</text>
+    <text x="1038" y="458">dev-assistant</text>
+    <text x="1260" y="458">reviewer</text>
+    <text x="1482" y="458">qa</text>
+    <text x="1704" y="458">publisher</text>
+    <text x="1926" y="458">retro</text>
+  </g>
+  <use xlink:href="#next" href="#next" x="261" y="442"/>
+  <use xlink:href="#next" href="#next" x="483" y="442"/>
+  <use xlink:href="#next" href="#next" x="705" y="442"/>
+  <use xlink:href="#next" href="#next" x="927" y="442"/>
+  <use xlink:href="#next" href="#next" x="1149" y="442"/>
+  <use xlink:href="#next" href="#next" x="1371" y="442"/>
+  <use xlink:href="#next" href="#next" x="1593" y="442"/>
+  <use xlink:href="#next" href="#next" x="1815" y="442"/>
+
+  <!-- po -->
+  <g transform="translate(150 410)">
+    <g class="bob" style="animation-delay:-0.00s"><g transform="translate(0 0)">
+      <use xlink:href="#feet" href="#feet"/>
+      <g transform="rotate(-6 0 -6)"><g transform="rotate(12 -50 -98)"><use xlink:href="#fL" href="#fL"/></g><g transform="rotate(-128 50 -98)"><use xlink:href="#fR" href="#fR"/><g transform="translate(70 -34) rotate(-18)"><rect x="-4" y="-6" width="8" height="34" rx="2" fill="#facc15" stroke="#12263a" stroke-width="3"/><path d="M-4 28 L0 38 L4 28 Z" fill="#fde68a" stroke="#12263a" stroke-width="3" stroke-linejoin="round"/></g></g><use xlink:href="#body" href="#body"/><use xlink:href="#brow" href="#brow"/><g transform="rotate(-8 0 -70)"><rect x="-25" y="-100" width="50" height="62" rx="5" fill="#d9a066" stroke="#12263a" stroke-width="3"/><rect x="-19" y="-92" width="38" height="48" fill="#fff"/><rect x="-10" y="-106" width="20" height="10" rx="3" fill="#64748b"/><g stroke="#94a3b8" stroke-width="3" stroke-linecap="round"><path d="M-12 -80 H12"/><path d="M-12 -69 H12"/><path d="M-12 -58 H4"/></g></g></g>
+    </g></g>
+  </g>
+
+  <!-- analyst -->
+  <g transform="translate(372 410)">
+    <g class="bob" style="animation-delay:-0.37s"><g transform="translate(0 0)">
+      <use xlink:href="#feet" href="#feet"/>
+      <g transform="rotate(6 0 -6)"><g transform="rotate(18 -50 -98)"><use xlink:href="#fL" href="#fL"/></g><g transform="rotate(-146 50 -98)"><use xlink:href="#fR" href="#fR"/><g transform="translate(70 -34) rotate(-18)"><path d="M0 -6 V16" stroke="#12263a" stroke-width="9" stroke-linecap="round"/><circle cx="0" cy="36" r="22" fill="#e0f2fe" fill-opacity=".85" stroke="#12263a" stroke-width="6"/><path d="M-11 30 C-9 24 -3 20 4 21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></g><use xlink:href="#body" href="#body"/><use xlink:href="#sly" href="#sly"/></g>
+    </g></g>
+  </g>
+
+  <!-- architect -->
+  <g transform="translate(594 410)">
+    <g class="bob" style="animation-delay:-0.74s"><g transform="translate(0 0)">
+      <use xlink:href="#feet" href="#feet"/>
+      <g transform="rotate(-5 0 -6)"><g transform="rotate(128 -50 -98)"><use xlink:href="#fL" href="#fL"/></g><g transform="rotate(0 50 -98)"><use xlink:href="#fR" href="#fR"/></g><use xlink:href="#body" href="#body"/><use xlink:href="#wink" href="#wink"/><g transform="rotate(-9 0 -180)"><path d="M-46 -178 C-46 -216 46 -216 46 -178 Z" fill="#facc15" stroke="#12263a" stroke-width="3"/><rect x="-55" y="-182" width="110" height="10" rx="5" fill="#eab308" stroke="#12263a" stroke-width="3"/></g><g transform="rotate(14 66 -70)"><rect x="58" y="-114" width="18" height="84" rx="9" fill="#3b82f6" stroke="#12263a" stroke-width="3"/><path d="M58 -96 H76 M58 -52 H76" stroke="#fff" stroke-width="3"/></g></g>
+    </g></g>
+  </g>
+
+  <!-- dev -->
+  <g transform="translate(816 410)">
+    <g class="bob" style="animation-delay:-1.11s"><g transform="translate(0 0)">
+      <use xlink:href="#feet" href="#feet"/>
+      <g transform="rotate(4 0 -6)"><g transform="rotate(-22 -50 -98)"><use xlink:href="#fL" href="#fL"/></g><g transform="rotate(22 50 -98)"><use xlink:href="#fR" href="#fR"/></g><use xlink:href="#body" href="#body"/><use xlink:href="#sly" href="#sly"/><path d="M-52 -150 C-52 -218 52 -218 52 -150" fill="none" stroke="#334155" stroke-width="8"/><rect x="-62" y="-164" width="17" height="32" rx="7" fill="#ef4444" stroke="#12263a" stroke-width="3"/><rect x="45" y="-164" width="17" height="32" rx="7" fill="#ef4444" stroke="#12263a" stroke-width="3"/><rect x="-37" y="-92" width="74" height="52" rx="5" fill="#334155" stroke="#12263a" stroke-width="3"/><g stroke="#86efac" stroke-width="4" stroke-linecap="round"><path d="M-26 -78 H-6"/><path d="M-18 -66 H14"/><path d="M-26 -54 H2"/></g><path d="M-42 -40 H42 L50 -18 H-50 Z" fill="#94a3b8" stroke="#12263a" stroke-width="3" stroke-linejoin="round"/></g>
+      <g fill="#12263a"><path d="M-84 -196 v-22 l14 -4 v22" fill="none" stroke="#12263a" stroke-width="4" stroke-linejoin="round"/><circle cx="-88" cy="-196" r="6"/><circle cx="-74" cy="-200" r="6"/><circle cx="84" cy="-212" r="6"/><path d="M88 -212 v-22" stroke="#12263a" stroke-width="4" stroke-linecap="round"/></g>
+    </g></g>
+  </g>
+
+  <!-- dev-assistant -->
+  <g transform="translate(1038 410)">
+    <g class="bob" style="animation-delay:-1.48s"><g transform="translate(0 0)">
+      <use xlink:href="#feet" href="#feet"/>
+      <g transform="rotate(-8 0 -6)"><g transform="rotate(30 -50 -98)"><use xlink:href="#fL" href="#fL"/></g><g transform="rotate(-78 50 -98)"><use xlink:href="#fR" href="#fR"/><g transform="translate(70 -34) rotate(-18)"><circle cx="0" cy="24" r="19" fill="none" stroke="#ef4444" stroke-width="11"/><g stroke="#fff" stroke-width="11"><path d="M0 -1 V11"/><path d="M0 37 V49"/><path d="M-25 24 H-13"/><path d="M13 24 H25"/></g></g></g><use xlink:href="#body" href="#body"/><use xlink:href="#wink" href="#wink"/><g transform="rotate(8 0 -190)"><rect x="-28" y="-202" width="56" height="16" fill="#1e293b" stroke="#475569" stroke-width="3"/><path d="M0 -226 L56 -206 L0 -186 L-56 -206 Z" fill="#12263a" stroke="#475569" stroke-width="3" stroke-linejoin="round"/><path d="M32 -206 L46 -180" stroke="#facc15" stroke-width="4" stroke-linecap="round"/><circle cx="47" cy="-176" r="6" fill="#facc15"/></g></g>
+    </g></g>
+  </g>
+
+  <!-- reviewer -->
+  <g transform="translate(1260 410)">
+    <g class="bob" style="animation-delay:-1.85s"><g transform="translate(0 0)">
+      <use xlink:href="#feet" href="#feet"/>
+      <g transform="rotate(7 0 -6)"><g transform="rotate(14 -50 -98)"><use xlink:href="#fL" href="#fL"/></g><g transform="rotate(-136 50 -98)"><use xlink:href="#fR" href="#fR"/><g transform="translate(70 -34) rotate(-18)"><rect x="-5" y="-10" width="10" height="46" rx="2" fill="#ef4444" stroke="#12263a" stroke-width="3"/><path d="M-5 36 L0 49 L5 36 Z" fill="#fde68a" stroke="#12263a" stroke-width="3" stroke-linejoin="round"/></g></g><use xlink:href="#body" href="#body"/><use xlink:href="#eyeL" href="#eyeL"/><use xlink:href="#eyeR" href="#eyeR"/><path d="M-36 -166 L-9 -162" stroke="#14161c" stroke-width="5" stroke-linecap="round"/><path d="M7 -171 C15 -179 27 -179 35 -171" fill="none" stroke="#14161c" stroke-width="4" stroke-linecap="round"/><use xlink:href="#grin" href="#grin"/><g fill="none" stroke="#b91c1c" stroke-width="4"><circle cx="-20" cy="-147" r="15"/><circle cx="20" cy="-147" r="15"/><path d="M-6 -146 H6"/></g></g>
+    </g></g>
+  </g>
+
+  <!-- qa -->
+  <g transform="translate(1482 410)">
+    <ellipse class="shadow" cx="0" cy="2" rx="46" ry="7" fill="#14161c" fill-opacity=".22"/>
+    <g class="hop" style="animation-delay:-2.22s"><g transform="translate(0 -26)">
+      <use xlink:href="#feet" href="#feet"/>
+      <g transform="rotate(0 0 -6)"><g transform="rotate(138 -50 -98)"><use xlink:href="#fL" href="#fL"/></g><g transform="rotate(-138 50 -98)"><use xlink:href="#fR" href="#fR"/></g><use xlink:href="#body" href="#body"/><use xlink:href="#wink" href="#wink"/><path d="M0 -96 L28 -85 L28 -60 C28 -40 13 -27 0 -20 C-13 -27 -28 -40 -28 -60 L-28 -85 Z" fill="#22c55e" stroke="#12263a" stroke-width="3" stroke-linejoin="round"/><path d="M-13 -60 L-3 -49 L14 -71" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g class="bug"><path d="M70 -176 C84 -168 92 -156 92 -142" fill="none" stroke="#12263a" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/><path d="M88 -138 L82 -144 M98 -138 L104 -144" stroke="#12263a" stroke-width="3" stroke-linecap="round"/><circle cx="93" cy="-126" r="13" fill="#ef4444" stroke="#12263a" stroke-width="3"/><path d="M93 -139 V-113" stroke="#12263a" stroke-width="3"/><circle cx="87" cy="-128" r="2.6" fill="#12263a"/><circle cx="99" cy="-122" r="2.6" fill="#12263a"/></g><g stroke="#12263a" stroke-width="4" stroke-linecap="round"><path d="M-74 -196 L-84 -208"/><path d="M-58 -212 L-62 -226"/><path d="M74 -196 L84 -208"/><path d="M58 -212 L62 -226"/></g>
+    </g></g>
+  </g>
+
+  <!-- publisher -->
+  <g transform="translate(1704 410)">
+    <g class="bob" style="animation-delay:-2.59s"><g transform="translate(0 0)">
+      <use xlink:href="#feet" href="#feet"/>
+      <g transform="rotate(-10 0 -6)"><g transform="rotate(24 -50 -98)"><use xlink:href="#fL" href="#fL"/></g><g transform="rotate(-142 50 -98)"><use xlink:href="#fR" href="#fR"/><g transform="translate(70 -34) rotate(-18)"><rect x="-6" y="-6" width="12" height="16" rx="3" fill="#334155" stroke="#12263a" stroke-width="3"/><path d="M-8 8 L-27 46 L27 46 L8 8 Z" fill="#f97316" stroke="#12263a" stroke-width="3" stroke-linejoin="round"/><path d="M-14 56 C-6 63 6 63 14 56 M-22 66 C-8 78 8 78 22 66" fill="none" stroke="#12263a" stroke-width="5" stroke-linecap="round"/></g></g><use xlink:href="#body" href="#body"/><use xlink:href="#brow" href="#brow"/></g>
+    </g></g>
+  </g>
+
+  <!-- retro -->
+  <g transform="translate(1926 410)">
+    <g class="bob" style="animation-delay:-2.96s"><g transform="translate(0 0)">
+      <use xlink:href="#feet" href="#feet"/>
+      <g transform="rotate(4 0 -6)"><g transform="rotate(16 -50 -98)"><use xlink:href="#fL" href="#fL"/></g><g transform="rotate(-152 50 -98)"><use xlink:href="#fR" href="#fR"/><g transform="translate(70 -34) rotate(-18)"><circle cx="0" cy="26" r="20" fill="#fff" stroke="#12263a" stroke-width="5"/><path d="M0 26 V13 M0 26 L-10 31" stroke="#12263a" stroke-width="4" stroke-linecap="round"/><path d="M-24 44 A30 30 0 0 1 -26 12" fill="none" stroke="#12263a" stroke-width="4" stroke-linecap="round"/><path d="M-34 14 L-22 4 L-20 20 Z" fill="#12263a"/></g></g><use xlink:href="#body" href="#body"/><use xlink:href="#brow" href="#brow"/></g>
+    </g></g>
+  </g>
+</svg>

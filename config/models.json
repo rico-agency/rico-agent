@@ -11,20 +11,176 @@
       "github-copilot/claude-haiku-5.5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "efforts": ["low", "medium", "high", "max"]
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "max"
+    ]
   },
   "claude": {
-    "tiers": { "strong": "opus", "standard": "sonnet", "fast": "haiku" },
-    "models": ["opus", "sonnet", "haiku"],
-    "efforts": ["low", "medium", "high", "max"]
+    "tiers": {
+      "strong": "opus",
+      "standard": "sonnet",
+      "fast": "haiku"
+    },
+    "models": [
+      "opus",
+      "sonnet",
+      "haiku"
+    ],
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "max"
+    ]
   },
   "codex": {
-    "tiers": { "strong": "gpt-6.3-astra", "standard": "gpt-6.2-sol", "fast": "gpt-6-luna" },
-    "models": ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6-luna"],
-    "efforts": ["low", "medium", "high", "xhigh", "max", "ultra"]
+    "tiers": {
+      "strong": "gpt-6.3-astra",
+      "standard": "gpt-6.2-sol",
+      "fast": "gpt-6-luna"
+    },
+    "models": [
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
+      "gpt-6-luna"
+    ],
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max",
+      "ultra"
+    ]
   },
   "antigravity": {
     "tiers": null,
     "note": "Antigravity n'a pas de modèle par agent : chaque rôle devient un skill et utilise le modèle de la session."
+  },
+  "cursor": {
+    "tiers": {
+      "strong": "claude-opus-5",
+      "standard": "inherit",
+      "fast": "composer-2.5"
+    },
+    "models": [
+      "claude-opus-5",
+      "inherit",
+      "composer-2.5"
+    ],
+    "efforts": [
+      "high"
+    ]
+  },
+  "gemini": {
+    "tiers": {
+      "strong": "gemini-3-pro-preview",
+      "standard": "inherit",
+      "fast": "gemini-3-flash-preview"
+    },
+    "models": [
+      "gemini-3-pro-preview",
+      "inherit",
+      "gemini-3-flash-preview",
+      "gemini-2.5-pro",
+      "gemini-2.5-flash"
+    ],
+    "efforts": []
+  },
+  "devin": {
+    "tiers": {
+      "strong": "opus",
+      "standard": "sonnet",
+      "fast": "swe-1-6-fast"
+    },
+    "models": [
+      "opus",
+      "sonnet",
+      "swe-1-6-fast",
+      "swe",
+      "codex",
+      "gemini",
+      "gpt"
+    ],
+    "efforts": []
+  },
+  "junie": {
+    "tiers": {
+      "strong": "opus",
+      "standard": "sonnet",
+      "fast": "small"
+    },
+    "models": [
+      "opus",
+      "sonnet",
+      "small"
+    ],
+    "efforts": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "qwen": {
+    "tiers": {
+      "strong": "inherit",
+      "standard": "inherit",
+      "fast": "fast"
+    },
+    "models": [
+      "inherit",
+      "fast"
+    ],
+    "efforts": []
+  },
+  "droid": {
+    "tiers": {
+      "strong": "claude-opus-5-5",
+      "standard": "claude-sonnet-5-5",
+      "fast": "claude-haiku-5-5"
+    },
+    "models": [
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-fable-5.2",
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
+      "gpt-6-luna",
+      "gemini-4-neon",
+      "inherit"
+    ],
+    "efforts": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "auggie": {
+    "tiers": {
+      "strong": "opus",
+      "standard": "sonnet",
+      "fast": "sonnet"
+    },
+    "models": [
+      "opus",
+      "sonnet"
+    ],
+    "efforts": []
+  },
+  "copilot": {
+    "tiers": null,
+    "note": "its docs list no model id (they differ per surface and plan): agents use the model of the session; name one with `rico set`."
+  },
+  "kilo": {
+    "tiers": null,
+    "note": "model ids depend on the providers you configured (provider/model-id): agents use the model of the session; name one with `rico set`."
+  },
+  "kiro": {
+    "tiers": null,
+    "note": "an unavailable model makes the agent fail, and ids depend on plan and region (list them with /model): agents use the model of the session; name one with `rico set`."
   }
 }

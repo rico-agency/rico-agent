@@ -2,16 +2,19 @@
 
 This project works spec first. The spec is the source of truth and lives as long as the feature; tickets, plans and code follow it.
 
-- Specs: `.rico/specs/<feature>/SPEC.md` (numbered requirements `R-n`, each with checkable acceptance criteria; out of scope; open questions), plus `PLAN.md` and `TASKS.md` of the current change. Index: `.rico/specs/INDEX.md` (feature → spec, status, tickets).
+- Specs: `.rico/specs/<feature>/SPEC.md` (numbered requirements `R-n`, each with checkable acceptance criteria; out of scope; open questions; the analyst's check). The plan of a change stays with its ticket, in `.rico/tickets/<KEY>/PLAN.md`: its steps are the tasks, there is no separate task list. Index: `.rico/specs/INDEX.md` (feature → spec, status, tickets).
+- A feature built or documented before Rico gets its spec with `/spec import` (documents and code surveyed, contradictions asked, nothing coded).
 - A ticket starts with `/spec`: the spec of the feature is created or updated first, validated by the user, then planned. Never code a behavior that no `R-n` describes.
 - A behavior change goes through the spec first (new or changed `R-n`, with its reason), never only through the code.
+- `.rico/tickets/<KEY>/TRACE.md` follows each `R-n` of the change from its plan step to its code, test, review and acceptance result.
+- Before coding, the readiness gate of `/do` blocks on a spec not validated, a `R-n` still pending or without a checkable criterion, a check left `to correct`, or a spec changed after the plan.
 - `R-n` ids are never reused; a removed requirement stays, marked `removed (<date>, <reason>)`.
 
 By role:
 
 - **po**: writes the spec from the need (one `R-n` per behavior, criteria the user can check, out of scope explicit).
-- **analyst**: checks the spec (ambiguities, contradictions with other specs and with `D-n` decisions, missing edge cases), then plans from it: each plan step and each task cites the `R-n` it implements; an `R-n` without a step is flagged.
-- **dev**: implements tasks; a task needing a behavior not in the spec stops and asks for a spec change.
+- **analyst**: checks the spec (ambiguities, contradictions with other specs and with `D-n` decisions, missing edge cases), then plans from it: each plan step cites the `R-n` it implements; an `R-n` without a step is flagged.
+- **dev**: implements the plan steps; a step needing a behavior not in the spec stops and asks for a spec change (`/do`, "Change along the way": one `R-n` amended, checked and validated, then the plan and the traceability table).
 - **reviewer**: adds a "spec conformance" lens: each `R-n` touched is implemented and tested, nothing is implemented beyond the spec, code and spec do not disagree.
 - **qa**: journeys and test cases come from the acceptance criteria of the `R-n`; the report cites them.
 - **publisher**: the PR description lists the `R-n` covered (and the spec link).

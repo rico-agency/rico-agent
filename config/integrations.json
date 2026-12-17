@@ -111,12 +111,12 @@
       "access": [
         {
           "cli": "linear",
-          "install": "see the Linear CLI docs",
+          "install": "no official CLI: a community one, e.g. github.com/schpet/linear-cli",
           "check": [
             "linear",
             "--version"
           ],
-          "login": "linear auth"
+          "login": "linear auth login"
         },
         {
           "api": "https://api.linear.app/graphql",

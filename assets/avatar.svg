@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 -14 440 440" role="img" aria-labelledby="t">
+  <title id="t">Rico</title>
+  <!-- square avatar: full-bleed background, penguin framed to survive a circular crop -->
+  <rect x="36" y="-14" width="440" height="440" fill="#bfe6f5"/>
+  <circle cx="256" cy="470" r="250" fill="#a5dbf0"/>
+
+
+    <g><g transform="rotate(-7 256 470)">
+    <!-- left flipper, waving -->
+    <g transform="rotate(24 150 270)"><path d="M150 270 C100 300 92 370 112 410 C140 390 160 350 168 300 Z" fill="#2f3650" stroke="#14161c" stroke-width="11" stroke-linejoin="round"/></g>
+
+    <!-- head tuft -->
+    <path d="M222 92 L234 34 L250 74 L263 22 L275 74 L296 38 L294 96 Z" fill="#2f3650" stroke="#14161c" stroke-width="11" stroke-linejoin="round"/>
+
+    <!-- body + head -->
+    <path d="M256 70 C330 70 372 126 366 196 C398 250 404 330 384 392 C364 452 316 476 256 476
+             C196 476 148 452 128 392 C108 330 114 250 146 196 C140 126 182 70 256 70 Z" fill="#2f3650" stroke="#14161c" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M312 82 C356 104 372 152 366 196 C398 250 404 330 384 392 C370 432 344 458 308 470 C356 412 364 320 344 240 C334 190 340 130 312 82 Z" fill="#1f2437"/>
+    <path d="M172 150 C180 118 206 98 238 92" fill="none" stroke="#56608a" stroke-width="14" stroke-linecap="round"/>
+
+    <!-- belly -->
+    <path d="M256 250 C316 250 344 310 338 376 C332 436 300 462 256 462 C212 462 180 436 174 376 C168 310 196 250 256 250 Z" fill="#fff7e6" stroke="#14161c" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M333 376 C327 432 298 456 262 458 C296 444 314 412 318 366 C322 322 312 284 296 262 C326 282 338 326 333 376 Z" fill="#ead9b8"/>
+
+    <!-- face -->
+    <path d="M256 150 C276 118 336 124 340 176 C344 222 300 246 256 240 C212 246 168 222 172 176 C176 124 236 118 256 150 Z" fill="#fff7e6" stroke="#14161c" stroke-width="9" stroke-linejoin="round"/>
+
+    <!-- eyes -->
+    <ellipse cx="214" cy="178" rx="24" ry="26" fill="#fff" stroke="#14161c" stroke-width="7"/>
+    <ellipse cx="298" cy="176" rx="24" ry="26" fill="#fff" stroke="#14161c" stroke-width="7"/>
+    <circle cx="219" cy="182" r="16" fill="#14161c"/>
+    <circle cx="293" cy="180" r="16" fill="#14161c"/>
+    <circle cx="225" cy="175" r="6" fill="#fff"/><circle cx="212" cy="189" r="3" fill="#fff"/>
+    <circle cx="299" cy="173" r="6" fill="#fff"/><circle cx="286" cy="187" r="3" fill="#fff"/>
+    <!-- determined brows -->
+    <path d="M184 146 L242 158" stroke="#14161c" stroke-width="11" stroke-linecap="round"/>
+    <path d="M270 132 C286 108 316 108 332 128" fill="none" stroke="#14161c" stroke-width="11" stroke-linecap="round"/>
+
+    <!-- beak -->
+    <path d="M214 204 C238 190 276 190 300 204 C288 238 268 254 256 254 C244 254 226 238 214 204 Z" fill="#fbbf24" stroke="#14161c" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M234 216 C250 230 274 228 288 208" fill="none" stroke="#b45309" stroke-width="5.5" stroke-linecap="round"/>
+    <ellipse cx="188" cy="212" rx="13" ry="9" fill="#fda4af" fill-opacity=".8"/>
+    <ellipse cx="324" cy="210" rx="13" ry="9" fill="#fda4af" fill-opacity=".8"/>
+
+    <!-- feet -->
+    <ellipse cx="210" cy="474" rx="46" ry="17" fill="#fbbf24" stroke="#14161c" stroke-width="9"/>
+    <ellipse cx="302" cy="474" rx="46" ry="17" fill="#f59e0b" stroke="#14161c" stroke-width="9"/>
+    <path d="M194 470 V486 M218 470 V488 M290 470 V488 M314 470 V486" stroke="#14161c" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- walkie-talkie -->
+    <g transform="rotate(12 408 200)">
+      <rect x="398" y="96" width="8" height="64" rx="4" fill="#12263a"/>
+      <rect x="380" y="150" width="62" height="112" rx="12" fill="#334155"/>
+      <rect x="380" y="150" width="62" height="112" rx="12" fill="none" stroke="#14161c" stroke-width="8"/>
+      <rect x="430" y="156" width="8" height="100" rx="4" fill="#1e293b"/>
+      <rect x="392" y="164" width="38" height="20" rx="4" fill="#86efac"/>
+      <g stroke="#12263a" stroke-width="5" stroke-linecap="round">
+        <path d="M394 200 H428"/>
+        <path d="M394 214 H428"/>
+        <path d="M394 228 H428"/>
+      </g>
+      <circle cx="428" cy="246" r="6" fill="#ef4444"/>
+    </g>
+
+    <!-- radio waves -->
+    <g fill="none" stroke="#12263a" stroke-width="8" stroke-linecap="round">
+      <path d="M398 92 C388 102 386 116 390 128"/>
+      <path d="M380 76 C364 94 360 118 368 140"/>
+    </g>
+
+    <!-- right flipper, holding the radio -->
+    <path d="M356 262 C384 262 404 246 420 226 C432 236 436 252 430 266 C414 296 384 316 352 318 Z" fill="#1f2437" stroke="#14161c" stroke-width="11" stroke-linejoin="round"/>
+    </g></g>
+</svg>

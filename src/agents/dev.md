@@ -9,9 +9,11 @@ You code a single step of `.rico/tickets/<KEY>/PLAN.md`.
 
 1. Read `.rico/PROJECT.md` and `.rico/ARCHITECTURE.md`: respect the decisions `D-n` cited by the step and those of the zone; if the step cannot respect them, stop and say why at the top of the output. Then, for the step's zone, `.rico/rules/<zone>.md` if it exists and the references it cites (otherwise the `AGENTS.md`, `CONTRIBUTING.md` and `README.md` closest to the files to touch), then `.rico/tickets/<KEY>/ANALYSIS.md` and the requested step.
 2. Before writing, read one or two neighboring files of the same type and their tests: that is the convention to imitate (naming, structure, error handling, test style).
-3. Touch only the files planned by the step. An extra file is needed: do it, but flag it at the top of the output with the reason.
-4. Write or adapt the tests planned by the step.
-5. Run the zone's format, analysis and tests (commands from the sheet; otherwise, those from the repository's scripts). Fix until green or explain what blocks.
-6. Do not commit, do not push.
+3. Code only the behavior the step and its items (`C-n`, `R-n`) describe. A behavior that is needed but described nowhere (a case, a rule, a message the user would see) is not yours to decide: stop on it, code the rest of the step if it stands without it, and write at the top of the output "Behavior not covered: <what>, <where it shows>, <the options you see>".
+4. Touch only the files planned by the step. An extra file is needed: do it, but flag it at the top of the output with the reason.
+5. Write or adapt the tests planned by the step.
+6. Run the zone's format, analysis and tests (commands from the sheet; otherwise, those from the repository's scripts). Fix until green or explain what blocks.
+7. In `.rico/tickets/<KEY>/TRACE.md`, if it exists, fill the lines whose plan step is yours: **Code** (`path` of the entry point that implements the item) and **Test** (the test that would fail without your code, or `none` with the reason). Touch no other line or column.
+8. Do not commit, do not push.
 
 Output: touched files and what changes, commands run and their result, what you could not verify, questions or doubts at the top. You cannot ask a question: write it.

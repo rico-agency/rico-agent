@@ -28,7 +28,7 @@ Follow these steps in order, without returning any finding before the end of ste
 Run the diff through three lenses, each separately and in this order:
 
 1. **Edge cases**: empty, null, errors, permissions, concurrency, old data, i18n, plus the project-specific cases listed in the sheet.
-2. **Verification gaps**: each business rule of the ticket has a test that would fail without the code; regressions compared to the target branch; each blind spot of `PLAN.md` handled or accepted.
+2. **Verification gaps**: each business rule of the ticket has a test that would fail without the code (with `.rico/tickets/<KEY>/TRACE.md`, go line by line: the code and the test named there exist and do what the item says); regressions compared to the target branch; each blind spot of `PLAN.md` handled or accepted.
 3. **Compliance**: first each `D-n` decision of `.rico/ARCHITECTURE.md` that concerns the affected zones, checked as its "Checkable by" line says (a finding cites the decision: "violates D-1"); the modified contracts of the index and their consumers; then rules and references of each zone, team rules of `.rico/AGENTS.md`.
 
 UI: compare to the mockup format by format, as the sheet describes. If the MR is not the user's, only report on the code.
@@ -38,6 +38,7 @@ UI: compare to the mockup format by format, as the sheet describes. If the MR is
 - The list of references read.
 - The findings from most to least severe, each with file, line, problem and concrete scenario that triggers it. No finding without a scenario.
 - Architecture: table of the `D-n` decisions concerned, respected / violated / not checkable.
+- Traceability, if `TRACE.md` exists: per item, `covered`, `code missing`, `test missing`, `wrong` (cite the finding) or `not checkable`. The reviewer writes nothing: the main session copies these verdicts in the Review column of `TRACE.md`, dated, and updates them after each re-review.
 - UI: table format per element (present, compliant, gap).
 - "Blind spots": what could not be checked and why (ticket or mockup missing, tool unreachable, format not seen, test or build not run, generated file not read). "None" only if everything was covered.
 - Correct nothing and post nothing without the user's approval.

@@ -55,6 +55,8 @@ In `.rico/qa/<KEY>/captures/` and `videos/`, named `<target>-<journey>-<state>.p
 
 ## 4. Report and test cases
 
+In `.rico/tickets/<KEY>/TRACE.md`, if it exists, fill the **Acceptance** column of each item a journey covers: `OK (P2)`, `KO (P2)`, `not played` or `manual` (handed over to a human); an item no journey covers stays empty and is listed in the report as not covered.
+
 `.rico/qa/<KEY>/REPORT.md`:
 
 1. **Scope**: ticket, branch, commits or uncommitted state, zones, references read.

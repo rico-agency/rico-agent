@@ -19,6 +19,7 @@ Read `.rico/tickets/<KEY>/` and git, then show the state and the stage to resume
 | State | Next stage |
 |---|---|
 | Spec Driven Development mode, no validated spec for the ticket | spec (`spec` skill) |
+| plan validated, readiness gate not passed | readiness gate (start of the `do` skill) |
 | no `PLAN.md` | plan |
 | `PLAN.md` without `baseline_revision` | plan (validation) |
 | steps not `done` | do |
@@ -37,7 +38,7 @@ Run the `do` skill with the mode (`step`, `auto`, `me`, or asked).
 
 ## 3. Automatic review, walkthrough, acceptance testing, PR then finishing touches
 
-All steps done: automatically run the `reviewer` agent on `git diff <baseline_revision>..HEAD`, with `ANALYSIS.md` and `PLAN.md`, asking it to also check that each blind spot of the plan is handled or accepted. Note the `HEAD` of this review. Each finding the user wants to fix goes back through the `do` skill.
+All steps done: automatically run the `reviewer` agent on `git diff <baseline_revision>..HEAD`, with `ANALYSIS.md`, `PLAN.md` and `TRACE.md` (copy its verdict per item in the Review column, as the `review` skill says), asking it to also check that each blind spot of the plan is handled or accepted. Note the `HEAD` of this review. Each finding the user wants to fix goes back through the `do` skill.
 
 **Re-review**: as soon as findings have been fixed, rerun the **same** `reviewer` (same session) on `git diff <HEAD of the previous review>..HEAD`, with the list of handled findings, to check that each is properly fixed and that the fixes broke nothing nor added any new problem. Show for each finding: fixed, partially, not fixed; then the new findings. Repeat as long as there are findings the user wants to fix; after two re-reviews, ask before running a third. A review with no finding to fix, or findings the user accepts, closes the loop.
 

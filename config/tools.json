@@ -1,0 +1,707 @@
+{
+  "opencode": {
+    "label": "OpenCode",
+    "bins": [
+      "opencode"
+    ],
+    "dir": ".opencode",
+    "home": "~/.config/opencode",
+    "agents": {
+      "project": ".opencode/agents",
+      "global": "~/.config/opencode/agents",
+      "format": "opencode"
+    },
+    "commands": {
+      "project": ".opencode/commands",
+      "global": "~/.config/opencode/commands",
+      "format": "md",
+      "args": "$ARGUMENTS"
+    },
+    "skills": {
+      "project": ".opencode/skills",
+      "global": "~/.config/opencode/skills",
+      "build": "opencode"
+    },
+    "mcp": {
+      "files": [
+        "~/.config/opencode/opencode.json",
+        "~/.config/opencode/opencode.jsonc",
+        "opencode.json"
+      ],
+      "key": "mcp",
+      "remote": {
+        "type": "remote",
+        "url": "$URL"
+      },
+      "local": "list"
+    }
+  },
+  "claude": {
+    "label": "Claude Code",
+    "bins": [
+      "claude"
+    ],
+    "dir": ".claude",
+    "home": "~/.claude",
+    "agents": {
+      "project": ".claude/agents",
+      "global": "~/.claude/agents",
+      "format": "claude"
+    },
+    "commands": {
+      "project": ".claude/commands",
+      "global": "~/.claude/commands",
+      "format": "md",
+      "args": "$ARGUMENTS"
+    },
+    "skills": {
+      "project": ".claude/skills",
+      "global": "~/.claude/skills",
+      "build": "claude"
+    },
+    "mcp": {
+      "files": [
+        "~/.claude.json",
+        ".mcp.json"
+      ],
+      "key": "mcpServers",
+      "remote": {
+        "type": "http",
+        "url": "$URL"
+      }
+    }
+  },
+  "codex": {
+    "label": "Codex",
+    "bins": [
+      "codex"
+    ],
+    "dir": ".codex",
+    "home": "~/.codex",
+    "roles": true,
+    "agents": {
+      "project": ".codex/agents",
+      "global": "~/.codex/agents",
+      "format": "codex"
+    },
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.codex/config.toml"
+      ],
+      "key": "mcp_servers",
+      "toml": true
+    }
+  },
+  "antigravity": {
+    "label": "Antigravity",
+    "bins": [
+      "antigravity",
+      "agy"
+    ],
+    "apps": [
+      "Antigravity"
+    ],
+    "dir": ".agents",
+    "home": "~/.gemini/antigravity",
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.gemini/antigravity/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.gemini/antigravity/mcp_config.json"
+      ],
+      "key": "mcpServers",
+      "remote": {
+        "serverUrl": "$URL"
+      }
+    }
+  },
+  "cursor": {
+    "label": "Cursor (Grok Build)",
+    "bins": [
+      "cursor-agent",
+      "cursor"
+    ],
+    "apps": [
+      "Cursor",
+      "Grok Build"
+    ],
+    "docs": "https://docs.grok.com/build/agents-window/subagents",
+    "dir": ".cursor",
+    "home": "~/.cursor",
+    "agents": {
+      "project": ".cursor/agents",
+      "global": "~/.cursor/agents",
+      "format": "md",
+      "model": "bracket",
+      "readonly": [
+        "readonly: true"
+      ]
+    },
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        ".cursor/mcp.json",
+        "~/.cursor/mcp.json"
+      ],
+      "key": "mcpServers",
+      "remote": {
+        "url": "$URL"
+      }
+    }
+  },
+  "grok": {
+    "label": "Grok Build (terminal)",
+    "bins": [
+      "grok"
+    ],
+    "docs": "https://docs.grok.com/build/overview",
+    "dir": ".grok",
+    "home": "~/.grok",
+    "skills": {
+      "project": ".grok/skills",
+      "global": "~/.grok/skills",
+      "build": "agents"
+    }
+  },
+  "gemini": {
+    "label": "Gemini CLI",
+    "bins": [
+      "gemini"
+    ],
+    "docs": "https://geminicli.com/docs/core/subagents/",
+    "dir": ".gemini",
+    "home": "~/.gemini",
+    "agents": {
+      "project": ".gemini/agents",
+      "global": "~/.gemini/agents",
+      "format": "md",
+      "readonly": [
+        "tools: [read_file, read_many_files, list_directory, glob, grep_search, run_shell_command, activate_skill, web_fetch, google_web_search, \"mcp_*\"]"
+      ]
+    },
+    "commands": {
+      "project": ".gemini/commands",
+      "global": "~/.gemini/commands",
+      "format": "toml",
+      "args": "{{args}}"
+    },
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.gemini/settings.json",
+        ".gemini/settings.json"
+      ],
+      "key": "mcpServers",
+      "remote": {
+        "httpUrl": "$URL"
+      }
+    }
+  },
+  "copilot": {
+    "label": "GitHub Copilot",
+    "bins": [
+      "copilot"
+    ],
+    "docs": "https://docs.github.com/en/copilot/reference/custom-agents-configuration",
+    "dir": ".github",
+    "home": "~/.copilot",
+    "agents": {
+      "project": ".github/agents",
+      "global": "~/.copilot/agents",
+      "format": "md",
+      "ext": ".agent.md"
+    },
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.copilot/mcp-config.json",
+        ".mcp.json",
+        ".github/mcp.json"
+      ],
+      "key": "mcpServers",
+      "remote": {
+        "type": "http",
+        "url": "$URL"
+      }
+    }
+  },
+  "devin": {
+    "label": "Devin / Windsurf",
+    "bins": [
+      "devin",
+      "windsurf"
+    ],
+    "apps": [
+      "Devin Desktop",
+      "Windsurf"
+    ],
+    "docs": "https://docs.devin.ai/cli/subagents.md",
+    "dir": ".devin",
+    "home": "~/.config/devin",
+    "agents": {
+      "project": ".devin/agents",
+      "global": "~/.config/devin/agents",
+      "format": "md"
+    },
+    "commands": {
+      "project": ".devin/workflows",
+      "global": "~/.codeium/windsurf/global_workflows",
+      "format": "md",
+      "args": null,
+      "frontmatter": false
+    },
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.config/devin/mcp_config.json",
+        ".devin/mcp_config.json"
+      ],
+      "key": "mcpServers",
+      "remote": {
+        "url": "$URL",
+        "transport": "http"
+      }
+    }
+  },
+  "kilo": {
+    "label": "Kilo Code",
+    "bins": [
+      "kilo"
+    ],
+    "docs": "https://kilo.ai/docs/customize/custom-subagents",
+    "note": "Kilo only loads linked agents and commands whose source is allowed under permission.markdown_source in ~/.config/kilo/kilo.jsonc.",
+    "dir": ".kilo",
+    "home": "~/.config/kilo",
+    "agents": {
+      "project": ".kilo/agents",
+      "global": "~/.config/kilo/agents",
+      "format": "md",
+      "name": false,
+      "extra": [
+        "mode: subagent"
+      ],
+      "readonly": [
+        "permission:",
+        "  edit: deny"
+      ]
+    },
+    "commands": {
+      "project": ".kilo/commands",
+      "global": "~/.config/kilo/commands",
+      "format": "md",
+      "args": "$ARGUMENTS"
+    },
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.config/kilo/kilo.jsonc",
+        "~/.config/kilo/kilo.json",
+        "kilo.jsonc",
+        ".kilo/kilo.jsonc"
+      ],
+      "key": "mcp",
+      "remote": {
+        "type": "remote",
+        "url": "$URL"
+      },
+      "local": "list"
+    }
+  },
+  "junie": {
+    "label": "JetBrains Junie",
+    "bins": [
+      "junie"
+    ],
+    "docs": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
+    "dir": ".junie",
+    "home": "~/.junie",
+    "agents": {
+      "project": ".junie/agents",
+      "global": "~/.junie/agents",
+      "format": "md",
+      "effort": "effort",
+      "readonly": [
+        "disallowedTools: [\"Edit\", \"Write\"]"
+      ]
+    },
+    "commands": {
+      "project": ".junie/commands",
+      "global": "~/.junie/commands",
+      "format": "md",
+      "args": "$prompt",
+      "extra": [
+        "allowPromptArgument: true"
+      ]
+    },
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.junie/mcp/mcp.json",
+        ".junie/mcp/mcp.json"
+      ],
+      "key": "mcpServers",
+      "remote": {
+        "url": "$URL"
+      }
+    }
+  },
+  "kiro": {
+    "label": "Kiro",
+    "bins": [
+      "kiro-cli",
+      "kiro"
+    ],
+    "apps": [
+      "Kiro"
+    ],
+    "docs": "https://kiro.dev/docs/custom-agents/configuration-reference/",
+    "dir": ".kiro",
+    "home": "~/.kiro",
+    "agents": {
+      "project": ".kiro/agents",
+      "global": "~/.kiro/agents",
+      "format": "md"
+    },
+    "commands": {
+      "project": ".kiro/prompts",
+      "global": "~/.kiro/prompts",
+      "format": "md",
+      "args": "$ARGUMENTS"
+    },
+    "skills": {
+      "project": ".kiro/skills",
+      "global": "~/.kiro/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.kiro/settings/mcp.json",
+        ".kiro/settings/mcp.json"
+      ],
+      "key": "mcpServers",
+      "remote": {
+        "url": "$URL"
+      }
+    }
+  },
+  "qwen": {
+    "label": "Qwen Code",
+    "bins": [
+      "qwen"
+    ],
+    "docs": "https://qwenlm.github.io/qwen-code-docs/en/users/features/sub-agents/",
+    "dir": ".qwen",
+    "home": "~/.qwen",
+    "agents": {
+      "project": ".qwen/agents",
+      "global": "~/.qwen/agents",
+      "format": "md",
+      "readonly": [
+        "disallowedTools:",
+        "  - write_file",
+        "  - edit"
+      ]
+    },
+    "commands": {
+      "project": ".qwen/commands",
+      "global": "~/.qwen/commands",
+      "format": "md",
+      "args": "{{args}}"
+    },
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.qwen/settings.json",
+        ".qwen/settings.json"
+      ],
+      "key": "mcpServers",
+      "remote": {
+        "httpUrl": "$URL"
+      }
+    }
+  },
+  "droid": {
+    "label": "Factory Droid",
+    "bins": [
+      "droid"
+    ],
+    "docs": "https://docs.factory.com/cli/configuration/custom-droids",
+    "dir": ".factory",
+    "home": "~/.factory",
+    "agents": {
+      "project": ".factory/droids",
+      "global": "~/.factory/droids",
+      "format": "md",
+      "effort": "reasoningEffort",
+      "effort_needs_model": true,
+      "readonly": [
+        "tools: read-only"
+      ]
+    },
+    "commands": {
+      "project": ".factory/commands",
+      "global": "~/.factory/commands",
+      "format": "md",
+      "args": "$ARGUMENTS"
+    },
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.factory/mcp.json",
+        ".factory/mcp.json"
+      ],
+      "key": "mcpServers",
+      "remote": {
+        "type": "http",
+        "url": "$URL"
+      }
+    }
+  },
+  "auggie": {
+    "label": "Augment (Auggie)",
+    "bins": [
+      "auggie"
+    ],
+    "docs": "https://docs.augmentcode.com/cli/subagents.md",
+    "dir": ".augment",
+    "home": "~/.augment",
+    "agents": {
+      "project": ".augment/agents",
+      "global": "~/.augment/agents",
+      "format": "md",
+      "readonly": [
+        "disabled_tools: edit, write"
+      ]
+    },
+    "commands": {
+      "project": ".augment/commands",
+      "global": "~/.augment/commands",
+      "format": "md",
+      "args": "$ARGUMENTS"
+    },
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.augment/settings.json",
+        ".augment/settings.json"
+      ],
+      "key": "mcpServers",
+      "remote": {
+        "type": "http",
+        "url": "$URL"
+      }
+    }
+  },
+  "cline": {
+    "label": "Cline",
+    "bins": [
+      "cline"
+    ],
+    "apps": [
+      "Cline Desktop"
+    ],
+    "docs": "https://docs.cline.bot/customization/skills",
+    "dir": ".cline",
+    "home": "~/.cline",
+    "skills": {
+      "project": ".cline/skills",
+      "global": "~/.cline/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.cline/data/settings/cline_mcp_settings.json"
+      ],
+      "key": "mcpServers",
+      "remote": {
+        "type": "streamableHttp",
+        "url": "$URL"
+      }
+    }
+  },
+  "amp": {
+    "label": "Amp",
+    "bins": [
+      "amp"
+    ],
+    "docs": "https://ampcode.com/docs/customize/skills",
+    "dir": ".agents",
+    "home": "~/.config/amp",
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.config/amp/settings.json",
+        ".amp/settings.json"
+      ],
+      "key": "amp.mcpServers",
+      "remote": {
+        "url": "$URL"
+      }
+    }
+  },
+  "pi": {
+    "label": "Pi",
+    "bins": [
+      "pi"
+    ],
+    "docs": "https://github.com/earendil-works/pi-mono",
+    "dir": ".pi",
+    "home": "~/.pi",
+    "commands": {
+      "project": ".pi/prompts",
+      "global": "~/.pi/agent/prompts",
+      "format": "md",
+      "args": "$ARGUMENTS"
+    },
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    }
+  },
+  "goose": {
+    "label": "Goose",
+    "bins": [
+      "goose"
+    ],
+    "docs": "https://goose-docs.ai/docs/guides/context-engineering/using-skills",
+    "dir": ".agents",
+    "home": "~/.config/goose",
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.config/goose/config.yaml"
+      ],
+      "key": "extensions",
+      "yaml": true
+    }
+  },
+  "zed": {
+    "label": "Zed",
+    "bins": [
+      "zed"
+    ],
+    "apps": [
+      "Zed"
+    ],
+    "docs": "https://zed.dev/docs/ai/skills",
+    "dir": ".agents",
+    "home": "~/.config/zed",
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.config/zed/settings.json",
+        ".zed/settings.json"
+      ],
+      "key": "context_servers",
+      "remote": {
+        "url": "$URL"
+      }
+    }
+  },
+  "crush": {
+    "label": "Crush",
+    "bins": [
+      "crush"
+    ],
+    "docs": "https://crush.charm.land/integrations/skills",
+    "dir": ".agents",
+    "home": "~/.config/crush",
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.config/crush/crush.json",
+        "crush.json",
+        ".crush.json"
+      ],
+      "key": "mcp",
+      "remote": {
+        "type": "http",
+        "url": "$URL"
+      },
+      "add": false
+    }
+  },
+  "vibe": {
+    "label": "Mistral Vibe",
+    "bins": [
+      "vibe"
+    ],
+    "docs": "https://docs.mistral.ai/vibe/code/cli/skills",
+    "dir": ".agents",
+    "home": "~/.vibe",
+    "skills": {
+      "project": ".agents/skills",
+      "global": "~/.agents/skills",
+      "build": "agents"
+    },
+    "mcp": {
+      "files": [
+        "~/.vibe/config.toml",
+        ".vibe/config.toml"
+      ],
+      "key": "mcp_servers",
+      "toml": "array"
+    }
+  }
+}
