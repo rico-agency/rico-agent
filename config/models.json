@@ -490,8 +490,283 @@
     "efforts": []
   },
   "kilo": {
-    "tiers": null,
-    "note": "model ids depend on the providers you configured (provider/model-id): agents use the model of the session; name one with `rico set`."
+    "ask": true,
+    "note": "Kilo Code has no models of its own: they come from the Kilo Gateway or from the providers you set up.",
+    "source": "model ids from https://models.dev (2026-12-17); the provider/model-id format is in the Kilo docs",
+    "tiers": {
+      "strong": "",
+      "standard": "",
+      "fast": ""
+    },
+    "families": {
+      "kilo-claude": {
+        "label": "Kilo Gateway: Claude",
+        "models": [
+          "kilo/anthropic/claude-fable-5.2",
+          "kilo/anthropic/claude-opus-5.5",
+          "kilo/anthropic/claude-sonnet-5.5",
+          "kilo/anthropic/claude-haiku-5.5"
+        ],
+        "examples": {
+          "strong": "kilo/anthropic/claude-opus-5.5",
+          "standard": "kilo/anthropic/claude-sonnet-5.5",
+          "fast": "kilo/anthropic/claude-haiku-5.5"
+        }
+      },
+      "kilo-gpt": {
+        "label": "Kilo Gateway: GPT",
+        "models": [
+          "kilo/openai/gpt-6.3-astra",
+          "kilo/openai/gpt-6.2-sol",
+          "kilo/openai/gpt-6-luna"
+        ],
+        "examples": {
+          "strong": "kilo/openai/gpt-6.3-astra",
+          "standard": "kilo/openai/gpt-6.2-sol",
+          "fast": "kilo/openai/gpt-6-luna"
+        }
+      },
+      "kilo-gemini": {
+        "label": "Kilo Gateway: Gemini",
+        "models": [
+          "kilo/google/gemini-4-carbon",
+          "kilo/google/gemini-4-neon",
+          "kilo/google/gemini-4-hydrogen"
+        ],
+        "examples": {
+          "strong": "kilo/google/gemini-4-neon",
+          "standard": "kilo/google/gemini-4-hydrogen",
+          "fast": "kilo/google/gemini-4-hydrogen"
+        }
+      },
+      "kilo-others": {
+        "label": "Kilo Gateway: DeepSeek, Mistral, Grok",
+        "models": [
+          "kilo/deepseek/deepseek-v4-pro-0813",
+          "kilo/deepseek/deepseek-v4.1-flash",
+          "kilo/mistralai/mistral-large-4-0",
+          "kilo/x-ai/grok-4.7"
+        ],
+        "examples": {
+          "strong": "kilo/deepseek/deepseek-v4-pro-0813",
+          "standard": "kilo/deepseek/deepseek-v4.1-flash",
+          "fast": "kilo/deepseek/deepseek-v4.1-flash"
+        }
+      },
+      "claude": {
+        "label": "Claude (Anthropic) (your own key)",
+        "models": [
+          "anthropic/claude-fable-5-2",
+          "anthropic/claude-opus-5-5",
+          "anthropic/claude-sonnet-5-5",
+          "anthropic/claude-haiku-5-5"
+        ],
+        "examples": {
+          "strong": "anthropic/claude-opus-5-5",
+          "standard": "anthropic/claude-sonnet-5-5",
+          "fast": "anthropic/claude-haiku-5-5"
+        }
+      },
+      "gpt": {
+        "label": "GPT (OpenAI, the models of Codex) (your own key)",
+        "models": [
+          "openai/gpt-6.3-astra",
+          "openai/gpt-6.2-astra",
+          "openai/gpt-6.2-sol",
+          "openai/gpt-6.1-terra",
+          "openai/gpt-6.1-sol",
+          "openai/gpt-6-luna"
+        ],
+        "examples": {
+          "strong": "openai/gpt-6.3-astra",
+          "standard": "openai/gpt-6.2-sol",
+          "fast": "openai/gpt-6-luna"
+        }
+      },
+      "gemini": {
+        "label": "Gemini (Google) (your own key)",
+        "models": [
+          "google/gemini-4-carbon",
+          "google/gemini-4-neon",
+          "google/gemini-4-hydrogen",
+          "google/gemini-3.8-flash"
+        ],
+        "examples": {
+          "strong": "google/gemini-4-neon",
+          "standard": "google/gemini-4-hydrogen",
+          "fast": "google/gemini-3.8-flash"
+        }
+      },
+      "copilot": {
+        "label": "GitHub Copilot (Claude, GPT, Gemini, Grok…)",
+        "models": [
+          "github-copilot/claude-fable-5.2",
+          "github-copilot/claude-opus-5.5",
+          "github-copilot/claude-sonnet-5.5",
+          "github-copilot/claude-haiku-5.5",
+          "github-copilot/claude-fable-5.1",
+          "github-copilot/claude-sonnet-5",
+          "github-copilot/claude-opus-4.8",
+          "github-copilot/claude-sonnet-4.6",
+          "github-copilot/claude-haiku-4.5",
+          "github-copilot/gpt-6.3-astra",
+          "github-copilot/gpt-6.2-astra",
+          "github-copilot/gpt-6.2-sol",
+          "github-copilot/gpt-6.1-terra",
+          "github-copilot/gpt-6.1-sol",
+          "github-copilot/gpt-6-astra",
+          "github-copilot/gpt-6-sol",
+          "github-copilot/gpt-6-luna",
+          "github-copilot/gpt-5.6-sol",
+          "github-copilot/gpt-5.6-luna",
+          "github-copilot/gpt-5.4-nano",
+          "github-copilot/gpt-5.3-codex",
+          "github-copilot/gemini-4-neon",
+          "github-copilot/gemini-4-carbon",
+          "github-copilot/gemini-4-hydrogen",
+          "github-copilot/grok-4.7",
+          "github-copilot/grok-4.5",
+          "github-copilot/kimi-k3.1-pro",
+          "github-copilot/kimi-k3",
+          "github-copilot/mai-code-2",
+          "github-copilot/mai-code-2-flash",
+          "github-copilot/mai-code-1.1-flash"
+        ],
+        "examples": {
+          "strong": "github-copilot/claude-opus-5.5",
+          "standard": "github-copilot/claude-sonnet-5.5",
+          "fast": "github-copilot/claude-haiku-5.5"
+        }
+      },
+      "deepseek": {
+        "label": "DeepSeek (your own key)",
+        "models": [
+          "deepseek/deepseek-v4-pro",
+          "deepseek/deepseek-v4-flash"
+        ],
+        "examples": {
+          "strong": "deepseek/deepseek-v4-pro",
+          "standard": "deepseek/deepseek-v4-flash",
+          "fast": "deepseek/deepseek-v4-flash"
+        }
+      },
+      "mistral": {
+        "label": "Mistral (your own key)",
+        "models": [
+          "mistral/mistral-large-latest",
+          "mistral/mistral-medium-latest",
+          "mistral/codestral-latest",
+          "mistral/mistral-small-latest"
+        ],
+        "examples": {
+          "strong": "mistral/mistral-large-latest",
+          "standard": "mistral/codestral-latest",
+          "fast": "mistral/mistral-small-latest"
+        }
+      },
+      "grok": {
+        "label": "Grok (xAI) (your own key)",
+        "models": [
+          "xai/grok-4.7",
+          "xai/grok-4.6",
+          "xai/grok-4.5"
+        ],
+        "examples": {
+          "strong": "xai/grok-4.7",
+          "standard": "xai/grok-4.7",
+          "fast": "xai/grok-4.5"
+        }
+      },
+      "openrouter": {
+        "label": "OpenRouter (your own key)",
+        "models": [
+          "openrouter/anthropic/claude-fable-5.2",
+          "openrouter/anthropic/claude-opus-5.5",
+          "openrouter/anthropic/claude-sonnet-5.5",
+          "openrouter/anthropic/claude-haiku-5.5"
+        ],
+        "examples": {
+          "strong": "openrouter/anthropic/claude-opus-5.5",
+          "standard": "openrouter/anthropic/claude-sonnet-5.5",
+          "fast": "openrouter/anthropic/claude-haiku-5.5"
+        }
+      }
+    },
+    "models": [
+      "kilo/anthropic/claude-fable-5.2",
+      "kilo/anthropic/claude-opus-5.5",
+      "kilo/anthropic/claude-sonnet-5.5",
+      "kilo/anthropic/claude-haiku-5.5",
+      "kilo/openai/gpt-6.3-astra",
+      "kilo/openai/gpt-6.2-sol",
+      "kilo/openai/gpt-6-luna",
+      "kilo/google/gemini-4-carbon",
+      "kilo/google/gemini-4-neon",
+      "kilo/google/gemini-4-hydrogen",
+      "kilo/deepseek/deepseek-v4-pro-0813",
+      "kilo/deepseek/deepseek-v4.1-flash",
+      "kilo/mistralai/mistral-large-4-0",
+      "kilo/x-ai/grok-4.7",
+      "anthropic/claude-fable-5-2",
+      "anthropic/claude-opus-5-5",
+      "anthropic/claude-sonnet-5-5",
+      "anthropic/claude-haiku-5-5",
+      "openai/gpt-6.3-astra",
+      "openai/gpt-6.2-astra",
+      "openai/gpt-6.2-sol",
+      "openai/gpt-6.1-terra",
+      "openai/gpt-6.1-sol",
+      "openai/gpt-6-luna",
+      "google/gemini-4-carbon",
+      "google/gemini-4-neon",
+      "google/gemini-4-hydrogen",
+      "google/gemini-3.8-flash",
+      "github-copilot/claude-fable-5.2",
+      "github-copilot/claude-opus-5.5",
+      "github-copilot/claude-sonnet-5.5",
+      "github-copilot/claude-haiku-5.5",
+      "github-copilot/claude-fable-5.1",
+      "github-copilot/claude-sonnet-5",
+      "github-copilot/claude-opus-4.8",
+      "github-copilot/claude-sonnet-4.6",
+      "github-copilot/claude-haiku-4.5",
+      "github-copilot/gpt-6.3-astra",
+      "github-copilot/gpt-6.2-astra",
+      "github-copilot/gpt-6.2-sol",
+      "github-copilot/gpt-6.1-terra",
+      "github-copilot/gpt-6.1-sol",
+      "github-copilot/gpt-6-astra",
+      "github-copilot/gpt-6-sol",
+      "github-copilot/gpt-6-luna",
+      "github-copilot/gpt-5.6-sol",
+      "github-copilot/gpt-5.6-luna",
+      "github-copilot/gpt-5.4-nano",
+      "github-copilot/gpt-5.3-codex",
+      "github-copilot/gemini-4-neon",
+      "github-copilot/gemini-4-carbon",
+      "github-copilot/gemini-4-hydrogen",
+      "github-copilot/grok-4.7",
+      "github-copilot/grok-4.5",
+      "github-copilot/kimi-k3.1-pro",
+      "github-copilot/kimi-k3",
+      "github-copilot/mai-code-2",
+      "github-copilot/mai-code-2-flash",
+      "github-copilot/mai-code-1.1-flash",
+      "deepseek/deepseek-v4-pro",
+      "deepseek/deepseek-v4-flash",
+      "mistral/mistral-large-latest",
+      "mistral/mistral-medium-latest",
+      "mistral/codestral-latest",
+      "mistral/mistral-small-latest",
+      "xai/grok-4.7",
+      "xai/grok-4.6",
+      "xai/grok-4.5",
+      "openrouter/anthropic/claude-fable-5.2",
+      "openrouter/anthropic/claude-opus-5.5",
+      "openrouter/anthropic/claude-sonnet-5.5",
+      "openrouter/anthropic/claude-haiku-5.5"
+    ],
+    "efforts": []
   },
   "kiro": {
     "tiers": null,

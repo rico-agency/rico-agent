@@ -18,6 +18,8 @@ FR = [
     ("all kept", "tous gardés"), ("(session)", "(session)"),
     ("OpenCode has no models of its own: they come from the providers you set up.", "OpenCode n'a pas de modèles à lui : ils viennent des fournisseurs que tu as configurés."),
     ("Which models behind ", "Quels modèles derrière "),
+    ("Kilo Code has no models of its own: they come from the Kilo Gateway or from the providers you set up.", "Kilo Code n'a pas de modèles à lui : ils viennent de la Kilo Gateway ou des fournisseurs que tu as configurés."),
+    (" (your own key)", " (ta propre clé)"),
     ("GitHub Copilot gives access to models of several makers: choose which ones your agents use.", "GitHub Copilot donne accès aux modèles de plusieurs éditeurs : choisis ceux que tes agents utilisent."),
     (", or \"-\" = the model of your session", ", ou « - » = le modèle de ta session"), ("? One of: ", " ? Un parmi : "),     ("levels, or \"-\" = the model of your session", "levels, ou « - » = le modèle de ta session"),
     ("The names come from the public catalog models.dev. If one is refused, `/models` in ", "Les noms viennent du catalogue public models.dev. Si l'un est refusé, `/models` dans "),

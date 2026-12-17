@@ -64,6 +64,8 @@ Rico has a model list for Claude Code, Codex, Cursor, Gemini CLI, Devin, Junie, 
 
 **GitHub Copilot** gives access to models of several makers, so `rico install` asks which ones your agents use: Claude, GPT, Gemini, or Grok, Kimi and MAI Code. Pick one, then keep or change the model proposed for each level of work. Or keep the model of your session. Switch at any time with `rico models choose`.
 
+**Kilo Code** works like OpenCode, with one more choice: the models of the Kilo Gateway, or those of a provider you hold a key for.
+
 **OpenCode** is a case apart too: its models come from the providers you set up, so `rico install` asks which ones are behind it.
 
 | Answer | What the agents use |

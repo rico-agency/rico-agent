@@ -69,6 +69,16 @@ class Models(Sandbox):
         self.assertEqual(self.model("analyst", "copilot", ".agent.md"), "model: gpt-6.3-astra")
         self.assertEqual(sorted(m for f in MODELS["copilot"]["families"].values() for m in f["models"]), sorted(MODELS["copilot"]["models"]))
 
+    def test_kilo_asks_its_models_too(self):
+        number = str(list(json.loads((ROOT / "config/tools.json").read_text())).index("kilo") + 1)
+        out = self.init(answers=AGENTIC + "kilo-claude\n", tools=number)
+        self.assertIn("Which models behind Kilo Code?", out)
+        self.assertEqual(self.model("analyst", "kilo"), "model: kilo/anthropic/claude-opus-5.5")
+        self.rico("models", "choose", stdin="claude\n")                        # switch to one's own Anthropic key
+        self.assertEqual(self.model("analyst", "kilo"), "model: anthropic/claude-opus-5-5")
+        self.rico("models", "choose", stdin="-\n")
+        self.assertIsNone(self.model("analyst", "kilo"))
+
     def test_every_family_has_a_model_per_level(self):
         families = MODELS["opencode"]["families"]
         for key in ("claude", "gpt", "gemini", "copilot", "deepseek", "mistral", "grok", "openrouter"):
