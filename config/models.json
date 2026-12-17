@@ -1,0 +1,30 @@
+{
+  "opencode": {
+    "tiers": {
+      "strong": "github-copilot/claude-opus-5.5",
+      "standard": "github-copilot/claude-sonnet-5.5",
+      "fast": "github-copilot/claude-haiku-5.5"
+    },
+    "models": [
+      "github-copilot/claude-opus-5.5",
+      "github-copilot/claude-sonnet-5.5",
+      "github-copilot/claude-haiku-5.5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "efforts": ["low", "medium", "high", "max"]
+  },
+  "claude": {
+    "tiers": { "strong": "opus", "standard": "sonnet", "fast": "haiku" },
+    "models": ["opus", "sonnet", "haiku"],
+    "efforts": ["low", "medium", "high", "max"]
+  },
+  "codex": {
+    "tiers": { "strong": "gpt-6.3-astra", "standard": "gpt-6.2-sol", "fast": "gpt-6-luna" },
+    "models": ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6-luna"],
+    "efforts": ["low", "medium", "high", "xhigh", "max", "ultra"]
+  },
+  "antigravity": {
+    "tiers": null,
+    "note": "Antigravity n'a pas de modèle par agent : chaque rôle devient un skill et utilise le modèle de la session."
+  }
+}
