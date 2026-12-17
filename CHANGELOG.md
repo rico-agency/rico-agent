@@ -2,10 +2,10 @@
 
 ## 0.1.0 — 2026-12-17
 
-First version. Written and tested as a tool (31 automated tests); the agents themselves have not yet been run on a real ticket.
+First version. Written and tested as a tool (75 automated tests); the agents themselves have not yet been run on a real ticket.
 
 - **AI tools**: 22, from a declarative catalog (`config/tools.json`). Claude Code, OpenCode and Codex are the reference; the others are written from their documentation and not yet run.
-- **Install**: per-file links excluded from git one by one, never a file replaced, names prefixed `rico-` by default, worktree hook, `rico update`, `rico uninstall`.
+- **Install**: per-file links excluded from git one by one, never a file replaced, every name prefixed `rico-`, worktree hook, `rico update`, `rico uninstall`.
 - **Two ways of working**: Agentic workflow (the ticket is the source) and Spec Driven Development (a versioned spec is the source, the agents write all the code).
 - **Agents**: pm, po, designer, architect, analyst, dev, dev-assistant, reviewer, qa, publisher, retro; project agents and extensions on top.
 - **Before the ticket**: `/discover` (brief), `/design` (journeys, mockup, visual review), `/epics`.
