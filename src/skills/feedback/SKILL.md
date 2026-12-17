@@ -54,7 +54,7 @@ Do not reply "Done": a fixed thread has no message. If no comment is kept, skip 
 
 ### A7. Wrap-up
 
-Fixed threads (with the commit), commented threads, skipped threads, what was not checked. Propose a `reviewer` re-review of the fixes if they are significant, and `/retro` if some feedback comes up often.
+Fixed threads (with the commit), commented threads, skipped threads, what was not checked. Propose a `reviewer` re-review of the fixes if they are significant, and `/retro` if some feedback comes up often. If a feedback reveals a habit to keep ("always check X"), propose one line for the extension of the agent concerned (`.rico/extensions/agents/<name>.md`); question "Validate" (append it), "Correct", "Stop".
 
 ## B. Review someone else's PR
 

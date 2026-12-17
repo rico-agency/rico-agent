@@ -27,3 +27,5 @@ If the ticket changed a layer, a flow, a shared contract or a decision: propose 
 Then 0 to 3 memory notes, new or to correct: file name in `.rico/memory/` and full content. A note is only useful if it changes what the next agent will do; do not repeat an existing note.
 
 Read-only: no file written, nothing posted; the shell is used only to read.
+
+If a lesson is a habit for one agent or skill (a check to always do, a recurring review remark), propose it as one line for `.rico/extensions/<agents|skills>/<name>.md` (or the global one if it is not project-specific), with the target file. You do not write it: the user validates.

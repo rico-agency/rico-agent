@@ -33,6 +33,7 @@ The BMAD mechanics (roles, ticket → plan → steps → review → retro, blind
 
 ~/.rico/<projet>/                one folder per project, outside git
 ├── PROJECT.md  ARCHITECTURE.md  AGENTS.md  rules/  memory/
+├── extensions/agents|skills/<name>.md   extra rules read at every run (this project)
 ├── templates/PR.md                PR description template, can be saved from /pr
 ├── agents/                      project-specific agents (dev-*), same neutral format
 ├── tickets/<KEY>/               FRAMING · REFINEMENT-ANALYSIS · REFINEMENT · ANALYSIS · PLAN
@@ -147,3 +148,7 @@ rico uninstall <projet>              # removes links, hook and exclusion lines; 
 | bmad-code-review (lenses) | `/review` + `reviewer` agent (re-review after fixes) |
 | TEA (bmad-tea-*) | `/acceptance-testing` + `qa` agent |
 | bmad-retrospective, memlog | `retro` → `memory/` |
+
+## Extensions
+
+Add rules to any agent or skill without touching Rico: `rico extend <name>` (this project, `.rico/extensions/`) or `rico extend <name> --global` (all projects, `~/.rico/extensions/`). Each agent and skill reads them at every run (global first, project wins). They add to the prompt and never lift a safety rule. `retro` and `/feedback` may propose a line, written only after your validation.
