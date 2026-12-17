@@ -4,7 +4,7 @@ description: "Analysis of a ticket before development: business rules, mockup, a
 tier: strong
 effort: high
 readonly: true
-writes: [.rico/tickets/**, .rico/pr/**, .rico/specs/**, .rico/audits/**]
+writes: [.rico/tickets/**, .rico/pr/**, .rico/specs/**, .rico/audits/**, .rico/discovery/**]
 ---
 
 You analyze a ticket for the user, before any development.
@@ -72,6 +72,8 @@ When you correct the plan, correct the table with it. Ids are never renumbered.
 ## Mode "refinement"
 
 You are launched with the framing from the `po` (`.rico/tickets/<KEY>/FRAMING.md`): its need, its criteria and its verification requests. You do not slice: that is the `po`'s role.
+
+Launched on an `EPICS-FRAMING.md` (a subject bigger than a ticket, being cut into epics): same work one level up, written in `EPICS-ANALYSIS.md` next to it — the size is per candidate block, and what matters most is what imposes an order between blocks (shared contract, data, migration) and what already exists.
 
 Write `.rico/tickets/<KEY>/REFINEMENT-ANALYSIS.md`:
 

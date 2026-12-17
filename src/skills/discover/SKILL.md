@@ -49,9 +49,10 @@ After "Validate", the brief is `decided`. It stays in `.rico/discovery/`, outsid
 
 ## 5. Next
 
-Say what the brief hands over, then propose the next step, without running it unasked:
+Say what the brief hands over, then recommend one next step among those below and ask a single question "What next?": "Validate" (run the recommended skill here, with the brief as its starting point and all its own stops), "Correct" (another of these steps), "Stop" (the brief is kept; any of these commands can be run later on the same `<topic>`). Never run a next step without this answer.
 
 - **Spec Driven Development** (see the "Workflow mode" section below, if present): `/spec` with the brief as the need — the feature(s) it touches, one requirement per outcome of the scope. The glossary terms and the non-functional requirements the brief proposes go through `/spec product`.
+- **A scope too big for a few tickets**, in either way of working: `/epics <topic>` first — the `pm` cuts the brief into epics, sized and ordered with the `analyst`, then the `po` gives their first slicing into stories; each epic is then refined or specified on its own.
 - **Otherwise**: one ticket draft per outcome of the scope (title, need in three sentences, criteria, out of scope), written in `.rico/discovery/<topic>/TICKETS.md`. The user creates the tickets themselves; then `/refinement <KEY>` if a ticket is big or vague, or `/build <KEY>`.
 
 If the scope touches what the user sees, propose `/design <topic>` before that step: journeys, screens and states, written next to the brief.

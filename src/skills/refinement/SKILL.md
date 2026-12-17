@@ -1,6 +1,6 @@
 ---
 name: refinement
-description: Preparation of a refinement of one or more tickets — the po frames, the analyst checks the code and its blind spots, the po slices into functional and/or technical, in parallel or in sequence; after the meeting, records the answers. Use when the user runs /refinement or asks to prepare a refinement, an estimate, a slicing or the questions of a ticket.
+description: Preparation of a refinement of one or more tickets — the po frames, the analyst checks the code and its blind spots, the po slices into functional and/or technical, in parallel or in sequence; after the meeting, records the answers. Comes after `/epics` when the subject was bigger than a ticket. Use when the user runs /refinement or asks to prepare a refinement, an estimate, a slicing or the questions of a ticket.
 argument-hint: "<KEY> [<KEY> …] [mockup link]"
 ---
 
@@ -12,9 +12,11 @@ First read `.rico/PROJECT.md`. Everything happens in the main session: an agent 
 
 Several tickets: run steps 1 to 3 for each, the tickets in parallel with each other.
 
+A subject bigger than a ticket (a brief, an initiative, or a ticket that clearly holds several deliverable blocks) is not refined here: say so in one line and propose `/epics` first; each epic then comes back here to be sliced into stories.
+
 ## 1. Framing — `po`, phase 1
 
-Run `po` in "framing" phase with the ticket and the mockup link if given. Keep its session ID: phase 2 resumes it.
+Run `po` in "framing" phase with the ticket and the mockup link if given, and, for an epic that came out of `/epics`, its section of `EPICS.md` and its first slicing in `STORIES.md` (a starting point the framing may change). Keep its session ID: phase 2 resumes it.
 
 - "Mockup link missing from the ticket" and UI affected: ask the user for the link, then rerun the same `po`.
 - Check `FRAMING.md`: numbered criteria, concrete requests to the analyst.

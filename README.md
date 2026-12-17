@@ -152,6 +152,9 @@ If point 1 or 2 fails while `rico status` shows the links, the tool does not fol
   journeys : designer → user journeys, screens, states, content, formats ⏸
   mockup   : designer reads the mockup with your design tool (Figma or any other) → inventory, values for the code, gaps ⏸
   review   : designer looks at what was built against the mockup and the design system → findings ⏸ → /do
+/epics <topic>               optional, before the refinement, for a subject bigger than a ticket (a brief, an initiative)
+  pm (epic framing) → analyst (order, size, risks) → pm (epics) → EPICS.md ⏸ → po (first slicing into stories) → STORIES.md ⏸
+  you create the epics, then each one is refined below
 /refinement (or /slice)
   1. po (framing)        → FRAMING.md: need, criteria, requests to the analyst
   2. analyst             → REFINEMENT-ANALYSIS.md: code, risks, blind spots, complexity
