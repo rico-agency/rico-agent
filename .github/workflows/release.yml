@@ -1,8 +1,10 @@
 name: release
 
-# Publishes to npm when a tag v<version> is pushed. The tag must match the version of package.json,
-# and the tests must pass first. No secret: npm trusts this workflow (trusted publisher, set in the
-# settings of the package on npmjs.com: organization rico-agency, repository rico-agent, file release.yml).
+# Stages the release on npm when a tag v<version> is pushed. The tag must match the version of package.json,
+# and the tests must pass first. The version goes public only when its owner approves it on npm, with a
+# security key (`npm stage list`, `npm stage approve <id>`, or the Staged Packages page of the account).
+# No secret: npm trusts this workflow (trusted publisher, set in the settings of the package on npmjs.com:
+# organization rico-agency, repository rico-agent, file release.yml, "Allow npm publish" left unchecked).
 on:
   push:
     tags: ["v*"]
@@ -33,5 +35,5 @@ jobs:
           fi
       - name: Run the tests
         run: python3 scripts/validate.py
-      - name: Publish
-        run: npm publish --access public
+      - name: Stage the release for approval
+        run: npm stage publish --access public
