@@ -152,3 +152,7 @@ rico uninstall <projet>              # removes links, hook and exclusion lines; 
 ## Extensions
 
 Add rules to any agent or skill without touching Rico: `rico extend <name>` (this project, `.rico/extensions/`) or `rico extend <name> --global` (all projects, `~/.rico/extensions/`). Each agent and skill reads them at every run (global first, project wins). They add to the prompt and never lift a safety rule. `retro` and `/feedback` may propose a line, written only after your validation.
+
+## Integrations
+
+`rico connect` (also run by `rico init`) sets the code host (GitHub with `gh`, GitLab with `glab`), the ticket tool (Jira, Linear, Notion, GitHub or GitLab issues) and the design platform (Figma remote or desktop). It checks each CLI and its login, and the MCP in each chosen harness, then prints what is missing (Claude Code: offers to run `claude mcp add`). Rico never edits your harness configs itself. The choice is written to `.rico/INTEGRATIONS.md`, read by every agent. New tools: add them to `config/integrations.json`.

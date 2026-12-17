@@ -10,7 +10,8 @@ Read by every Rico agent and skill. Everything specific to the project is here; 
 
 ## Tickets and mockups
 
-- Key: `XXX-1234`. Tool: Jira / GitHub Issues / Linear (specify the MCP or CLI).
+- Tools (code host, tickets, design) and how to reach them: `INTEGRATIONS.md`, set with `rico connect`.
+- Key: `XXX-1234`.
 - Mockup: Figma through the Figma MCP / other. Values to copy into `ANALYSIS.md` for the dev agents.
 
 ## Zones

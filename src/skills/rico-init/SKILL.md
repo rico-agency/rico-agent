@@ -24,7 +24,7 @@ Read-only, possibly with exploration subagents that return a short summary:
 
 ## 2. Check the MCPs
 
-For each harness in `rico.json`, read its MCP config (global and project) and say, for the detected ticket tool and mockup, whether the MCP is present. For a missing MCP, give the command or the config to add, without adding it.
+Read `.rico/INTEGRATIONS.md` (written by `rico connect`). If it is missing or differs from what the scan detected (remote, ticket keys, mockup links), tell the user to run `rico connect` in a terminal. Then check that each tool answers with one GET-only read (e.g. `gh repo view`, one ticket, one Figma node) and report what does not.
 
 ## 2 bis. Architecture
 
