@@ -77,23 +77,23 @@ cd ~/Projects/my-project
 rico init                            # interactive flow below
 ```
 
-1. **Detection**: repository, project name, installed harnesses, existing `.opencode`/`.claude`… folders (a link not owned by Rico is never modified).
-2. **Harness**: one or more (OpenCode, Claude Code, Codex, Antigravity).
+1. **Detection**: repository, project name, installed AI tools, existing `.opencode`/`.claude`… folders (a link not owned by Rico is never modified).
+2. **AI tool**: one or more (OpenCode, Claude Code, Codex, Antigravity).
 3. **Generic agents** to install: all or a selection.
 4. **Language** of outputs and name **prefix** (`rico-` suggested if a name is already taken).
-5. **Model and effort** per agent and per harness: table of recommendations, Enter = keep all (flagged), otherwise "model effort"; warning if the model is unknown.
+5. **Model and effort** per agent and per AI tool: table of recommendations, Enter = keep all (flagged), otherwise "model effort"; warning if the model is unknown.
 6. **Scope**: `project` (links in the repository) or `global` (all projects).
 7. **Summary** then confirmation: nothing is written before.
 8. **Installation**: per-file links, git exclusion, optional `post-checkout` hook for worktrees.
-9. **Scan** (if accepted): open the harness and run `/rico-init`, which fills `PROJECT.md`, `rules/`, `memory/`, checks the MCPs, suggests code agents with examples, asks for their model and effort (`rico set`) then runs `rico update`.
+9. **Scan** (if accepted): open the AI tool and run `/rico-init`, which fills `PROJECT.md`, `rules/`, `memory/`, checks the MCPs, suggests code agents with examples, asks for their model and effort (`rico set`) then runs `rico update`.
 
 Other commands:
 
 ```sh
 rico init --yes                      # rerun without questions using saved choices (rico.json)
 rico update [projet]                 # recompile and reinstall after a change
-rico set <projet> <agent> <harness> <model|-> [effort|-]
-rico models [harness]                # models, efforts and recommendations
+rico set <projet> <agent> <AI tool> <model|-> [effort|-]
+rico models [AI tool]                # models, efforts and recommendations
 rico link <projet> <worktree>        # if the hook is not installed
 rico status                          # projects, links, dead links, tickets in progress
 rico backup [file.tgz]               # back up ~/.rico (without dist/)
@@ -155,4 +155,4 @@ Add rules to any agent or skill without touching Rico: `rico extend <name>` (thi
 
 ## Integrations
 
-`rico connect` (also run by `rico init`) sets the code host (GitHub with `gh`, GitLab with `glab`), the ticket tool (Jira, Linear, Notion, GitHub or GitLab issues) and the design platform (Figma remote or desktop). It checks each CLI and its login, and the MCP in each chosen harness, then prints what is missing (Claude Code: offers to run `claude mcp add`). Rico never edits your harness configs itself. The choice is written to `.rico/INTEGRATIONS.md`, read by every agent. New tools: add them to `config/integrations.json`.
+`rico connect` (also run by `rico init`) sets the code host (GitHub with `gh`, GitLab with `glab`), the ticket tool (Jira, Linear, Notion, GitHub or GitLab issues) and the design platform (Figma remote or desktop). It checks each CLI and its login, and the MCP in each chosen AI tool, then prints what is missing (Claude Code: offers to run `claude mcp add`). Rico never edits your AI tool configs itself. The choice is written to `.rico/INTEGRATIONS.md`, read by every agent. New tools: add them to `config/integrations.json`.

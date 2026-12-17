@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Rico 🐧 — agents, skills and commands written once, installed for OpenCode, Claude Code, Codex and Antigravity.
 
-  rico init [repo] [--yes]         interactive setup: language, harnesses, agents, models, scope, install
+  rico init [repo] [--yes]         interactive setup: language, AI tools, agents, models, scope, install
   rico update [project]            rebuild and reinstall with the saved choices
-  rico set <project> <agent> <harness> <model|-> [effort|-]
+  rico set <project> <agent> <tool> <model|-> [effort|-]
                                    set an agent's model and effort (used by the rico-init skill)
-  rico models [harness]            known models, efforts and tiers per harness
+  rico models [tool]               known models, efforts and tiers per AI tool
   rico link <project> <folder>     link a worktree to the project
-  rico status                      projects, harnesses, agents, tickets in progress
+  rico status                      projects, AI tools, agents, tickets in progress
   rico connect [project]           code host (GitHub/GitLab), tickets (Jira, Linear, Notion…), design (Figma): check and set up
   rico extend <agent|skill> [--global] [project]
                                    create or open the extension read by an agent or skill at every run
@@ -45,15 +45,15 @@ YES = False
 LANG = "en"
 FR = [
     ("🐧 Rico, the tool!", "🐧 Rico, l'outil !"), ("── 0. Language", "── 0. Langue"), ("── 1. Detection", "── 1. Détection"),
-    ("── 2. Harnesses", "── 2. Harness"), ("── 3. Generic agents", "── 3. Agents génériques"), ("── 4. Names", "── 4. Noms"),
+    ("── 2. AI tools", "── 2. Outils IA"), ("── 3. Generic agents", "── 3. Agents génériques"), ("── 4. Names", "── 4. Noms"),
     ("── 5. Scope", "── 5. Portée"), ("── 6. Summary", "── 6. Récapitulatif"), ("── 7. Install", "── 7. Installation"),
     ("── 8 to 11. Scan and project agents", "── 8 à 11. Scan et agents du projet"), ("── 12. Done", "── 12. Fin"),
     ("── Integrations", "── Intégrations"), ("══ Summary", "══ Récapitulatif"), ("── Model and effort: ", "── Modèle et effort : "),
     ("Project name", "Nom du projet"), ("Existing configuration found", "Configuration existante trouvée"),
-    ("its choices are the defaults.", "ses choix servent de défauts."), ("Installed harnesses: ", "Harness installés : "),
+    ("its choices are the defaults.", "ses choix servent de défauts."), ("Installed AI tools: ", "Outils IA installés : "),
     ("Repo ", "Dépôt "), ("is a link to", "est un lien vers"), ("(outside Rico): Rico will not write into it.", "(hors Rico) : Rico n'écrira pas dedans."),
     ("exists: Rico will add links without replacing anything.", "existe : Rico y ajoutera des liens sans rien remplacer."),
-    ("Which harnesses do you use?", "Quels harness utilises-tu ?"), ("Which ones to install?", "Lesquels installer ?"),
+    ("Which AI tools do you use (OpenCode, Claude Code…)?", "Quels outils IA utilises-tu (OpenCode, Claude Code…) ?"), ("Which ones to install?", "Lesquels installer ?"),
     ("Names already taken outside Rico:", "Noms déjà pris hors Rico :"), ("Name prefix (empty = none; e.g. rico-)", "Préfixe des noms (vide = aucun ; ex. rico-)"),
     ("generic agents linked in this repo only · global: available in all your projects", "agents génériques liés dans ce dépôt seulement · global : disponibles dans tous tes projets"),
     ("Scope (project/global)", "Portée (project/global)"), ("Install?", "J'installe ?"), ("Nothing installed. Choices saved in", "Rien d'installé. Choix enregistrés dans"),
@@ -64,7 +64,7 @@ FR = [
     ("It scans the project, establishes .rico/ARCHITECTURE.md, fills .rico/PROJECT.md and .rico/rules/, checks MCPs,", "Il scanne le projet, établit .rico/ARCHITECTURE.md, remplit .rico/PROJECT.md et .rico/rules/, vérifie les MCP,"),
     ("proposes code agents with their model and effort, then runs `rico update` to install them.", "propose des agents de code avec leur modèle et leur effort, puis lance `rico update` pour les installer."),
     ("Project folder: ", "Dossier projet : "), ("Backup: ", "Sauvegarde : "), ("Remove: ", "Retrait : "),
-    ("Project ", "Projet "), (" — repo ", " — dépôt "), (" — folder ", " — dossier "), ("Harnesses: ", "Harness : "),
+    ("Project ", "Projet "), (" — repo ", " — dépôt "), (" — folder ", " — dossier "), ("AI tools: ", "Outils IA : "),
     ("scope of generic agents: ", "portée des agents génériques : "), (" — prefix: ", " — préfixe : "), (" — language: ", " — langue : "), ("none", "aucun"),
     ("To install: ", "À installer : "), (" links", " liens"), (" more", " autres"), ("skipped: ", "ignoré : "), ("already exists", "existe déjà"),
     ("known models: ", "modèles connus : "), ("; efforts: ", " ; efforts : "), ("recommended: ", "recommandé : "),
@@ -77,8 +77,8 @@ FR = [
     ("Design platform?", "Plateforme de design ?"), ("None / other", "Aucun / autre"), ("(desktop app)", "(appli de bureau)"),
     ("not logged in", "non connecté"), ("missing", "manquant"), ("→ run: ", "→ lance : "), (": add ", " : ajouter "), ("Add the ", "Ajouter le MCP "),
     (" MCP to Claude Code", " à Claude Code"),
-    ("Rico never edits your harness configs itself. Then authenticate once in the harness (OAuth) and rerun `rico connect`.",
-     "Rico ne modifie jamais lui-même la config de tes harness. Authentifie-toi ensuite une fois dans le harness (OAuth) et relance `rico connect`."),
+    ("Rico never edits your AI tools' settings itself. Then sign in once from the AI tool (OAuth) and rerun `rico connect`.",
+     "Rico ne modifie jamais lui-même les réglages de tes outils IA. Connecte-toi ensuite une fois depuis l'outil IA (OAuth) et relance `rico connect`."),
     ("Saved: ", "Enregistré : "), ("rebuilt, ", "recompilé, "), (" new links, ", " nouveaux liens, "), (" dead links removed.", " liens morts retirés."),
     ("No project. Run `rico init` in a repo.", "Aucun projet. Lance `rico init` dans un dépôt."), ("dead links: ", "liens morts : "),
     ("own agents", "agents propres"), ("generic agents", "agents génériques"), ("scope ", "portée "), ("To remove: ", "À retirer : "),
@@ -488,7 +488,7 @@ def ask_models(cfg, agents, label):
 def recap(cfg, actions, skipped):
     say("\n══ Summary")
     say(f"Project {cfg['project']} — repo {cfg['repo']} — folder {DATA / cfg['project']}")
-    say(f"Harnesses: {', '.join(LABELS[h] for h in cfg['harnesses'])} — scope of generic agents: {cfg['scope']}"
+    say(f"AI tools: {', '.join(LABELS[h] for h in cfg['harnesses'])} — scope of generic agents: {cfg['scope']}"
         f" — prefix: {cfg.get('prefix') or 'none'} — language: {cfg.get('lang', 'en')}")
     for name, per in sorted(cfg.get("agents", {}).items()):
         say(f"  {name:18} " + " · ".join(f"{LABELS[h]} {v['model']}{'/' + v['effort'] if v.get('effort') else ''}"
@@ -540,7 +540,7 @@ def cmd_init(args):
     if "harnesses" in cfg:
         say(f"  Existing configuration found ({cfg_path(project)}): its choices are the defaults.")
     found = detect_harnesses()
-    say(f"  Repo {repo}\n  Installed harnesses: {', '.join(LABELS[h] for h in found) or 'none'}")
+    say(f"  Repo {repo}\n  Installed AI tools: {', '.join(LABELS[h] for h in found) or 'none'}")
     for h in HARNESSES:
         p = repo / REPO_DIRS[h]
         if p.is_symlink() and foreign_link(p):
@@ -548,8 +548,8 @@ def cmd_init(args):
         elif p.exists():
             say(f"  ℹ {p} exists: Rico will add links without replacing anything.")
 
-    say("\n── 2. Harnesses")
-    cfg["harnesses"] = choose("Which harnesses do you use?", [(h, LABELS[h]) for h in HARNESSES], cfg.get("harnesses") or found or ["opencode"])
+    say("\n── 2. AI tools")
+    cfg["harnesses"] = choose("Which AI tools do you use (OpenCode, Claude Code…)?", [(h, LABELS[h]) for h in HARNESSES], cfg.get("harnesses") or found or ["opencode"])
 
     say("\n── 3. Generic agents")
     generic, _, _ = sources(RICO / "src")
@@ -633,7 +633,7 @@ def current_project():
 
 def cmd_set(args):
     if len(args) < 4:
-        sys.exit("rico set <project> <agent> <harness> <model|-> [effort|-]")
+        sys.exit("rico set <project> <agent> <tool> <model|-> [effort|-]")
     project, agent, harness, model = args[:4]
     effort = args[4] if len(args) > 4 else "-"
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
@@ -861,7 +861,7 @@ def connect(cfg):
         else:
             say(f"  → {LABELS[h]}: add {snippet}")
     if todo:
-        say("  Rico never edits your harness configs itself. Then authenticate once in the harness (OAuth) and rerun `rico connect`.")
+        say("  Rico never edits your AI tools' settings itself. Then sign in once from the AI tool (OAuth) and rerun `rico connect`.")
     write_integrations(cfg)
     save_cfg(cfg)
     say(f"  Saved: {DATA / cfg['project'] / 'INTEGRATIONS.md'}")
