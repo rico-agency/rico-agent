@@ -58,6 +58,18 @@ class Modes(Sandbox):
         self.rico("mode", "agentic")
         self.assertTrue(assistant.exists())
 
+    def test_sdd_small_changes_skip_the_spec(self):
+        self.init(tools="2")
+        quick = self.repo / ".claude/skills/rico-quick/SKILL.md"
+        self.assertNotIn("Small changes skip the spec", quick.read_text())      # agentic: the rule is not there
+        self.rico("mode", "sdd", stdin="\n")
+        for skill in ("rico-quick", "rico-plan", "rico-do", "rico-build"):
+            text = (self.repo / f".claude/skills/{skill}/SKILL.md").read_text()
+            self.assertIn("Small changes skip the spec", text, skill)
+            self.assertIn("/rico-quick", text, skill)                           # the command keeps its installed name
+        reviewer = (self.repo / ".claude/agents/rico-reviewer.md").read_text()
+        self.assertIn("behavior change without a spec change", reviewer)
+
     def test_french_adds_the_language_note(self):
         self.rico("install", str(self.repo), stdin="fr\n1\n\n2\n")
         self.assertIn("in French", self.built("claude/agents/rico-dev.md")[0].read_text())

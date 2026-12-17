@@ -41,7 +41,7 @@ Run it here, by reading the files (no agent), before the first step coded in thi
 | Steps | a step to code lacks its files, its tests or a verifiable completion criterion |
 | Blind spots | a blind spot of the plan is neither sent to a step nor accepted |
 | Order | a step, or the story, comes `after:` one that is not `done` |
-| Spec (Spec Driven Development only) | the spec is not `validated`; a `R-n` of the change is `pending` a question or has no checkable criterion; the analyst's check says `to correct`; the spec changed after the plan was validated |
+| Spec (Spec Driven Development only; not for a small change that edits no spec) | the spec is not `validated`; a `R-n` of the change is `pending` a question or has no checkable criterion; the analyst's check says `to correct`; the spec changed after the plan was validated |
 
 All clear: write `readiness: ok (<date>)` at the top of `PLAN.md`, say it in one line and go on.
 

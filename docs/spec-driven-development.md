@@ -37,6 +37,17 @@ The spec says what the feature must do, as numbered requirements (`R-1`, `R-2`â€
 3. `/rico-do <ticket>`: the agents write all the code. You do not code and you are not asked at each step, unless you ask for it with `step`.
 4. The review is done against the spec, the acceptance tests come from its criteria, and the pull request lists the requirements delivered.
 
+### Small changes do not need the spec
+
+Not everything goes through a spec. Ask one question: after this change, does the spec still say the truth without being edited?
+
+| The change | What to run |
+|---|---|
+| A bug (the code does not do what the spec says), a refactor, a wording, a dependency, tests | `/rico-quick <ticket>`, or `/rico-plan` if it is not small. The spec is not touched. |
+| What the feature must do changes, or nobody can tell | `/rico-spec <feature>` first. |
+
+The review still protects you: a small change that turns out to change a behavior is blocked, and sent back to the spec.
+
 ### Where the specs live
 
 In your repository, in a folder you choose at `rico install` (`docs/specs` by default). They are committed and pushed with the code, after your validation, so they follow your branches and reach your team.
