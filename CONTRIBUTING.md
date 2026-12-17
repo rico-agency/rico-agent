@@ -11,6 +11,7 @@ git clone https://github.com/rico-agency/rico-agent.git
 cd rico-agent
 python3 scripts/validate.py        # every check, then the tests (about 25 s)
 python3 scripts/validate.py --fast # the checks only
+python3 tests/run.py mcp           # one test file (here tests/test_mcp.py)
 ```
 
 Never try a change on your real projects. Use a throwaway home:
@@ -34,6 +35,7 @@ HOME=$T/h RICO_HOME=$T/h/.rico ./rico init $T/h/repo --yes
 | The files of a new project folder | `templates/project/` |
 | A file the agents share (who writes it, what it holds) | `contracts/files.json`, then `python3 scripts/validate.py --write` |
 | A check every change must pass | `scripts/validate.py` |
+| A test | `tests/test_<subject>.py`; shared helpers in `tests/support.py` |
 | What Rico says and asks in the terminal, and its French | `rico_cli/ui.py` |
 | Building the files of each AI tool | `rico_cli/build.py` |
 | Links, entry files, git exclusion | `rico_cli/install.py` |

@@ -227,7 +227,7 @@ def main(argv):
             print(f"    {e}")
         failed += bool(errors)
     if "--fast" not in argv:
-        r = subprocess.run([sys.executable, "-B", str(ROOT / "tests/test_rico.py")], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, "-B", str(ROOT / "tests/run.py")], capture_output=True, text=True)
         summary = (r.stderr.strip().splitlines() or ["no output"])
         print(f"{'✗' if r.returncode else '✓'} tests: {summary[-3] if len(summary) > 2 else summary[-1]}")
         if r.returncode:

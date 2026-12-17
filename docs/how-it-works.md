@@ -28,7 +28,7 @@ What Rico writes, where, and why your repository stays clean. For contributors a
 ├── templates/project/           skeleton of ~/.rico/<projet>/
 ├── contracts/                   every file the agents share: who writes it, what it holds
 ├── scripts/validate.py          every check in one command
-├── tests/test_rico.py           tests of the CLI: `python3 tests/test_rico.py` (throwaway HOME, standard library only)
+├── tests/                       one file per subject, run by `python3 tests/run.py` (throwaway HOME, standard library only)
 └── bin/rico.js · package.json   npm launcher
 
 ~/.rico/<projet>/                one folder per project, outside git
