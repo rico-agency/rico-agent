@@ -5,14 +5,14 @@ import shutil
 
 from .core import DATA, PREFIX, RERUN_NOTES, RICO, TOOLS
 from .ui import ask, say
-from .sources import q, sources
+from .sources import parse, q, sources
 from .config import resolved
 
 
 def readonly_note(meta):
     if not meta.get("readonly"):
         return ""
-    writes = meta.get("writes") or []
+    writes = [w for w in meta.get("writes") or [] if MODE == "sdd" or not w.startswith((".rico/specs", ".rico/DESIGN.md"))]
     extra = f" Only files you may write: {', '.join(writes)}." if writes else ""
     return f"\n\nRead-only: do not modify any file, commit or publish anything.{extra}\n"
 
@@ -62,40 +62,57 @@ def extension_note(kind, name):
 MODES = {"agentic": "Agentic workflow", "sdd": "Spec Driven Development"}
 
 
+TEAM = "_rico"
+SHARED = ("ARCHITECTURE.md", "DESIGN.md", "rules")  # what leaves `.rico/` for the team folder in Spec Driven Development, with the specs
+
+
+def team_dir(cfg):
+    """Repo folder shared with the team in Spec Driven Development (specs, architecture, rules): versioned with the code."""
+    if cfg.get("mode") != "sdd":
+        return ""
+    old = (cfg.get("specs") or "").removesuffix("/specs")  # a project saved when only the specs folder was chosen
+    return cfg.get("team") or old or TEAM
+
+
 def specs_dir(cfg):
-    """Repo folder of the specs in Spec Driven Development ("" = outside git, in the project folder)."""
-    return cfg.get("specs", "docs/specs") if cfg.get("mode") == "sdd" else ""
+    """Repo folder of the specs in Spec Driven Development: always inside the repository, versioned with the code."""
+    return team_dir(cfg) + "/specs" if cfg.get("mode") == "sdd" else ""
 
 
-def pick_specs(cfg):
+def architecture_file(cfg):
+    """Where the architecture lives: in the team folder in Spec Driven Development, otherwise in `.rico/`, outside git."""
+    return (team_dir(cfg) if cfg.get("mode") == "sdd" else ".rico") + "/ARCHITECTURE.md"
+
+
+def pick_team(cfg):
     if cfg.get("mode") != "sdd":
         return
-    say("  Specs live in the repository, committed with the code, so they follow the branches and reach the team.")
-    v = ask('Spec folder in the repository ("-" = keep the specs outside git)', cfg.get("specs", "docs/specs") or "-").strip().strip("/")
-    if v in ("-", "none", "aucun", ""):
-        cfg["specs"] = ""
-    elif v.startswith(("/", "~", ".rico", ".git")) or ".." in v.split("/"):
-        say("  ⚠ A folder inside the repository is expected: docs/specs kept.")
-        cfg["specs"] = "docs/specs"
-    else:
-        cfg["specs"] = v
+    say("  The specs, the architecture and the rules live in the repository, committed with the code, so they follow the branches and reach the team.")
+    v = ask("Team folder in the repository", team_dir(cfg)).strip().strip("/")
+    if not v or v == "-" or v.startswith(("/", "~", ".rico", ".git")) or ".." in v.split("/"):
+        say("  ⚠ A folder inside the repository is expected: _rico kept.")
+        v = TEAM
+    cfg["team"] = v
+    cfg.pop("specs", None)
 
 
 def mode_note(cfg):
     if cfg.get("mode") != "sdd":
         return ""
     note = "\n\n" + (RICO / "src/modes/sdd.md").read_text()
-    if specs_dir(cfg):
-        note += ("- The specs folder is versioned with the code: a validated spec is committed (and pushed with its branch) only after the user's "
-                 "\"Validate\", like any commit; a spec amended while coding is committed with the step that implements it. "
-                 "Everything else Rico writes stays in `.rico/`, outside git.\n")
+    note += (f"- The team folder `{team_dir(cfg)}/` is in the repository, versioned with the code: it holds the specs, `.rico/ARCHITECTURE.md`, the design system (`.rico/DESIGN.md`) and the rules per zone (`.rico/rules/`), "
+             "even where a prompt says that everything goes into `.rico/`. A validated spec, architecture, design system or rule is committed "
+             "(and pushed with its branch) only after the user's \"Validate\", like any commit; a spec amended while coding is committed "
+             "with the step that implements it. Everything else Rico writes stays in `.rico/`, outside git: the project sheet, `.rico/AGENTS.md`, "
+             "the agents, the memory and the working files of the tickets.\n")
     return note
 
 
 def build(cfg, roots, out):
     """Build the sources (generic, then project) for the chosen harnesses."""
-    global SPECS
-    SPECS = specs_dir(cfg)
+    global MOVED, MODE
+    MODE = cfg.get("mode") or "agentic"
+    MOVED = ({".rico/specs": specs_dir(cfg), **{f".rico/{n}": f"{team_dir(cfg)}/{n}" for n in SHARED}} if cfg.get("mode") == "sdd" else {})
     if out.exists():
         shutil.rmtree(out)
     agents, skills, commands = {}, [], {}
@@ -107,11 +124,10 @@ def build(cfg, roots, out):
     prefix = PREFIX
     names = list(agents) + [s.name for s in skills] + list(commands)
     lang = with_prefix(mode_note(cfg), names, prefix) + language_note(cfg)
-    if cfg.get("mode") != "sdd":
-        skills = [s for s in skills if s.name != "spec"]
-        commands.pop("spec", None)
-    else:
-        agents.pop("dev-assistant", None)  # in Spec Driven Development the agents write all the code
+    # what belongs to one way of working is not built for the other (`only:` in the frontmatter)
+    agents = {n: a for n, a in agents.items() if in_mode(a[0], cfg)}
+    commands = {n: c for n, c in commands.items() if in_mode(c[0], cfg)}
+    skills = [s for s in skills if in_mode(parse(s / "SKILL.md")[0], cfg)]
 
     badges = badge_note(agents, prefix)
 
@@ -131,7 +147,7 @@ def build(cfg, roots, out):
                     fm.append(f"color: {q(COLORS[color])}")
                 if meta.get("readonly"):
                     fm += ["permissions:", "  - action: edit", '    resource: "*"', "    effect: deny"]
-                    for w in meta.get("writes") or []:
+                    for w in [w for w in meta.get("writes") or [] if MODE == "sdd" or not w.startswith((".rico/specs", ".rico/DESIGN.md"))]:
                         fm += ["  - action: edit", f"    resource: {q(w)}", "    effect: allow"]
                 write(out / "opencode/agents" / f"{pname}.md", "\n".join(fm + ["---", ""]) + body)
             elif h == "claude":
@@ -197,9 +213,28 @@ def build(cfg, roots, out):
     return agents, skills, commands
 
 
-SPECS = ""  # set by build(): repo folder that replaces `.rico/specs` in what is built
+MOVED = {}  # set by build(): what leaves `.rico/` for the team folder of the repository, in what is built
+MODE = "agentic"  # set by build(): the way of working what is built is for
+
+
+def in_mode(meta, cfg):
+    """A source with `only: sdd` or `only: agentic` in its frontmatter exists in that way of working alone."""
+    return meta.get("only") in (None, "", cfg.get("mode") or "agentic")
+
+
+def for_mode(text, mode):
+    """Keep what is marked for this way of working, drop what is marked for the other: `<!-- sdd -->…<!-- /sdd -->`
+    and `<!-- agentic -->…<!-- /agentic -->`, on lines of their own around a block or inside a sentence."""
+    drop = "agentic" if mode == "sdd" else "sdd"
+    text = re.sub(rf"^<!-- {drop} -->\n.*?^<!-- /{drop} -->\n?", "", text, flags=re.S | re.M)
+    text = re.sub(rf"<!-- {drop} -->.*?<!-- /{drop} -->", "", text, flags=re.S)
+    text = re.sub(rf"^<!-- /?{mode} -->\n", "", text, flags=re.M)
+    return re.sub(rf"<!-- /?{mode} -->", "", text)
 
 
 def write(path, content):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content.replace(".rico/specs", SPECS) if SPECS else content)
+    content = for_mode(content, MODE)
+    for old, new in MOVED.items():
+        content = content.replace(old, new)
+    path.write_text(content)

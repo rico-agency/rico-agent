@@ -39,7 +39,7 @@ class Entry(Sandbox):
         self.assertIn("/rico-quick", (self.repo / "CLAUDE.local.md").read_text())
         self.rico("mode", "sdd", stdin="\n")
         self.assertIn("/rico-spec", (self.repo / "CLAUDE.local.md").read_text())
-        self.assertEqual(self.git("status", "--short"), "")
+        self.assertEqual(self.git("status", "--short"), "?? _rico/\n")  # only the team folder: the entry file stays outside git
 
 
 if __name__ == "__main__":

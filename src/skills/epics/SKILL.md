@@ -1,6 +1,6 @@
 ---
 name: epics
-description: Slicing of a subject bigger than a ticket (a brief, an initiative, a big need) into epics, before any refinement — the pm frames the outcomes, the analyst gives the order, the sizes and the risks from the code, the pm cuts into epics that can each be delivered and judged alone, then the po gives a first slicing of each epic into stories. Works the same in Agentic workflow and in Spec Driven Development. Use when the user runs /epics, asks to cut a subject into epics, or gives a subject that clearly holds several deliverable blocks.
+description: Slicing of a subject bigger than a ticket (a brief, an initiative, a big need) into epics, before any refinement — the pm frames the outcomes, the analyst gives the order, the sizes and the risks from the code, the pm cuts into epics that can each be delivered and judged alone, then the po gives a first slicing of each epic into stories. Use when the user runs /epics, asks to cut a subject into epics, or gives a subject that clearly holds several deliverable blocks.
 argument-hint: "<topic | KEY | need in a sentence>"
 ---
 
@@ -48,7 +48,11 @@ This slicing is a first cut: no criteria, no code check per story. The refinemen
 
 The user creates the epics themselves (and the stories if they want them now) from the drafts of `EPICS.md` and `STORIES.md`. Then, one epic at a time and in their order:
 
-- **Spec Driven Development** (see the "Workflow mode" section below, if present): `/spec` on the feature(s) the epic touches; `/refinement` after it only if the epic still needs to be cut into stories.
-- **Otherwise**: `/refinement <epic key>` (or its section of `EPICS.md` while it has no key): the `po` starts from its first slicing, the `analyst` checks the code, the stories get their criteria; then `/build` story by story.
+<!-- sdd -->
+- `/spec` on the feature(s) the epic touches; `/refinement` after it only if the epic still needs to be cut into stories.
+<!-- /sdd -->
+<!-- agentic -->
+- `/refinement <epic key>` (or its section of `EPICS.md` while it has no key): the `po` starts from its first slicing, the `analyst` checks the code, the stories get their criteria; then `/build` story by story.
+<!-- /agentic -->
 
 End with what is still open: questions with their contact, outcomes left out or postponed and their condition.

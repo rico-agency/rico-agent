@@ -98,7 +98,7 @@ Each agent has one job. The commands call them for you, and a badge in the termi
 You choose at `rico install`, and change with `rico mode`.
 
 - **Agentic workflow.** The ticket is the source. Plans and analyses are working files, thrown away after delivery. You can let the agents code or code yourself with a guide.
-- **Spec Driven Development.** A written spec is the source of truth. It lives in your repository (`docs/specs` by default) and every line of code traces back to one of its requirements. The agents write all the code. You start with `/rico-spec <feature>`.
+- **Spec Driven Development.** A written spec is the source of truth. It lives in your repository (`_rico/specs` by default), next to the architecture and the rules of each part of the code and every line of code traces back to one of its requirements. The agents write all the code. You start with `/rico-spec <feature>`.
 
 More: [docs/spec-driven-development.md](docs/spec-driven-development.md).
 
@@ -108,7 +108,7 @@ More: [docs/spec-driven-development.md](docs/spec-driven-development.md).
 - **Your files are never replaced.** If a file or a setting already exists, Rico leaves it alone and tells you.
 - **Nothing public without you.** Commits, pushes, pull requests and comments all wait for your "Validate".
 - **No secrets.** Rico never installs a tool for you, never logs in, and never stores a token.
-- **One exception, by choice.** In Spec Driven Development the specs are committed in your repository, after your validation.
+- **One exception, by choice.** In Spec Driven Development the specs, the architecture and the rules per part of the code are committed in your repository, after your validation. Your agents and their models stay yours.
 
 To remove everything: `rico uninstall`. Your project notes in `~/.rico/` are kept.
 

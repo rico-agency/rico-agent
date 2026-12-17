@@ -1,6 +1,6 @@
 # Project sheet — {{projet}}
 
-Read by every Rico agent and skill. Everything specific to the project is here; the rest is in `AGENTS.md`, `rules/` and `memory/` of this folder (`.rico/` in the repository).
+Read by every Rico agent and skill. Everything specific to the project is here; the rest is in `AGENTS.md` and `memory/` of this folder (`.rico/` in the repository), in the architecture (`ARCHITECTURE.md`) and in the rules per zone (`rules/`). The architecture and the rules are in this folder too; in Spec Driven Development they are in the team folder of the repository, committed with the specs.
 
 ## Repository and working folder
 

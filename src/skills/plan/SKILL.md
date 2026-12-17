@@ -18,7 +18,9 @@ Working folder: `.rico/tickets/<KEY>/` (`REFINEMENT.md`, `ANALYSIS.md`, `PLAN.md
 
 ## 1. Starting point
 
-- Spec Driven Development mode (see the "Workflow mode" section below, if present): the starting point is the validated `.rico/specs/<feature>/SPEC.md`, not the refinement. No validated spec for the ticket: say so and propose `/spec <KEY>` first. Each plan step cites the `R-n` it implements, and every `R-n` of the change has a step.
+<!-- sdd -->
+- The starting point is the validated `.rico/specs/<feature>/SPEC.md`, not the refinement. No validated spec for the ticket: say so and propose `/spec <KEY>` first. Each plan step cites the `R-n` it implements, and every `R-n` of the change has a step.
+<!-- /sdd -->
 - If `REFINEMENT.md` exists: list the questions still `open` or `deferred`, with the chosen assumption and the affected step. If the ticket was sliced into several stories, ask which one to build and respect its order (`after: …`): a sequential story whose previous one is not done is flagged before continuing.
 - If `REFINEMENT.md` does not exist (and no `PLAN.md`): say so, then single question "No refinement for this ticket": "Do the refinement first" (run the `refinement` skill, steps 1 to 4, then come back here with the chosen story), "Analyze directly" (step 2 below), "Stop". Recommend the refinement if the ticket looks big, vague or multi-zone.
 - If `PLAN.md` exists: show it and propose to resume at the first step not done, without rerunning the framing.
@@ -30,7 +32,7 @@ If the ticket falls into a "stronger model" case of the sheet, propose it in one
 Run `analyst` in "build" mode with the ticket, the chosen story if there is a slicing, and the mockup link if given. Without refinement, it does the full analysis: ticket, mockup, code, business rules, questions and "Blind spots" section (not covered, edge cases, side effects, memory pitfalls, not checked), then the plan. With refinement, it starts from `REFINEMENT.md` and `REFINEMENT-ANALYSIS.md` and only redoes what is missing for the plan.
 
 - If it returns a question or "Link … missing from the ticket": ask the user , then rerun the same agent with its `sessionID`.
-- Check `ANALYSIS.md` and `PLAN.md`: each business rule covered by a step, order of the zones of the sheet and of the architecture respected, `D-n` decisions cited by each step concerned, no decision contradicted without a question, tests planned, blind spots sent to a step or accepted; in `TRACE.md`, one line per business rule and criterion (per `R-n` in Spec Driven Development) and none with `none` as plan step unless it is shown as a question.
+- Check `ANALYSIS.md` and `PLAN.md`: each business rule covered by a step, order of the zones of the sheet and of the architecture respected, `D-n` decisions cited by each step concerned, no decision contradicted without a question, tests planned, blind spots sent to a step or accepted; in `TRACE.md`, one line per business rule and criterion<!-- sdd --> (per `R-n` when the change has a spec)<!-- /sdd --> and none with `none` as plan step unless it is shown as a question.
 
 **Stop**: show the scope, the open questions, the plan table and its blind spots. Question "Is the plan OK?": "Validate", "Correct" (the agent corrects `PLAN.md`), "Stop".
 

@@ -34,6 +34,7 @@ HOME=$T/h RICO_HOME=$T/h/.rico ./rico install $T/h/repo --yes
 | Code hosts, ticket and design tools | `config/integrations.json` |
 | The files of a new project folder | `templates/project/` |
 | A file the agents share (who writes it, what it holds) | `contracts/files.json`, then `python3 scripts/validate.py --write` |
+| Something that belongs to one way of working | `only: sdd` or `only: agentic` in the frontmatter of an agent, a skill or a command; inside a prompt, `<!-- sdd -->…<!-- /sdd -->` or `<!-- agentic -->…<!-- /agentic -->`, on lines of their own around a block or inside a sentence. Nothing marked for one is built for the other (`tests/test_modes.py`) |
 | A check every change must pass | `scripts/validate.py` |
 | A test | `tests/test_<subject>.py`; shared helpers in `tests/support.py`. What is drawn in the terminal is tested through a pty (`tests/test_picker.py`) |
 | What Rico says and asks in the terminal, and its French | `rico_cli/ui.py` |

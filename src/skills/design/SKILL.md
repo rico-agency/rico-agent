@@ -1,7 +1,7 @@
 ---
 name: design
-description: UX/UI with the designer agent — writes the user journeys, screens and states before a spec or a ticket, reads the mockup with the project's design tool (Figma or any other configured) and lists what is missing, or reviews what was built against the mockup and the design system. Works the same in Agentic workflow and in Spec Driven Development. Use when the user runs /design, asks for journeys or screens, a mockup check, or a UX/UI review.
-argument-hint: "<topic | TICKET-KEY> [journeys|mockup|review] [mockup link or file]"
+description: UX/UI with the designer agent — writes the user journeys, screens and states before a spec or a ticket, reads the mockup with the project's design tool (Figma or any other configured) and lists what is missing, or reviews what was built against the mockup and the design system. Use when the user runs /design, asks for journeys or screens, a mockup check, or a UX/UI review.
+argument-hint: "<topic | TICKET-KEY> [journeys|mockup|review] [mockup link or file]<!-- sdd --> | system<!-- /sdd -->"
 ---
 
 # Design
@@ -34,9 +34,21 @@ Run `designer` in "review" mode with the ticket, the renders available (the acce
 
 **Stop**: show the findings from most to least visible. Question "Which findings to fix?" (multiple choice, the most visible recommended), "Stop". Nothing is fixed here: each chosen finding goes back through `/do` as a step, or is noted for the PR description if the user accepts it as it is.
 
+<!-- sdd -->
+## System
+
+Argument `system`. One file, `.rico/DESIGN.md`, above the features: the design system of the product, read by every spec and every UX review, never repeating them.
+
+Read-only, in the main session, look for what already describes the design: the folder or file given as argument, otherwise the usual places (`_bmad-output/`, `docs/`, files named DESIGN, EXPERIENCE, BRAND, design system, style guide), the design tool of `INTEGRATIONS.md`, and the theme and shared components of each zone of the sheet. Show what was found and ask which sources count.
+
+Run `designer` in "system" mode with these sources and the current `DESIGN.md` if it exists. Ask its questions, then rerun the same `designer` with the answers.
+
+**Stop**: show the sources, the components and the rules `U-n` with their status, the `to confirm` ones first. Question "Is the design system OK?": "Validate" (the validated rules pass to `validated`), "Correct", "Stop". The file is versioned with the specs: commit it only on the user's approval, as the "Workflow mode" section says.
+
+<!-- /sdd -->
 ## Next
 
-- After journeys or mockup: `/spec` in Spec Driven Development (see the "Workflow mode" section below, if present), otherwise `/refinement <KEY>` or `/plan <KEY>`. `UX.md` is read by the `po` and the `analyst`: states become criteria, and the "Values for the code" section is what the code agents get.
+- After journeys or mockup: <!-- sdd -->`/spec`, or `/plan <KEY>` for a change that edits no spec<!-- /sdd --><!-- agentic -->`/refinement <KEY>` or `/plan <KEY>`<!-- /agentic -->. `UX.md` is read by the `po` and the `analyst`: states become criteria, and the "Values for the code" section is what the code agents get.
 - After a review: `/do <KEY>` for the findings to fix.
 
 End with what is still open: questions with their contact, states or formats the mockup does not show, what was not looked at.

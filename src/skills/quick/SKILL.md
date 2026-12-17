@@ -12,7 +12,9 @@ Short does not mean unchecked: the plan and the commit are still validated by th
 
 First read `.rico/PROJECT.md` (checkout, zones and their dev agent, commit format, check commands). Check the branch and `git status --short`: wrong branch or dirty tree, say so and wait for the user's decision. Without a ticket key, use a short kebab-case name as `<KEY>` for the files.
 
-In Spec Driven Development (see the "Workflow mode" section below, if present), the short path is only for a change that leaves the spec true as written; a change of behavior goes to `/spec` first, and discovering one while coding sends back to the full path.
+<!-- sdd -->
+The short path is only for a change that leaves the spec true as written; a change of behavior goes to `/spec` first, and discovering one while coding sends back to the full path.
+<!-- /sdd -->
 
 If `.rico/tickets/<KEY>/PLAN.md` already exists without `quick: true`, the ticket is on the full path: say so and propose `/build <KEY>`.
 

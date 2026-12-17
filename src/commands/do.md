@@ -1,6 +1,6 @@
 ---
 name: do
-description: "Codes a validated PLAN.md: step by step, autonomous, or by you guided (step|auto|me)."
+description: "Codes a validated PLAN.md: step by step<!-- agentic -->,<!-- /agentic --><!-- sdd --> or<!-- /sdd --> autonomous<!-- agentic -->, or by you guided<!-- /agentic --> (step|auto<!-- agentic -->|me<!-- /agentic -->)."
 skill: do
 ---
 

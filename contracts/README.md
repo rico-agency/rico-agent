@@ -22,7 +22,7 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 
 **`PROJECT.md`** — The project sheet: zones, commands, conventions, the tools to use. Every agent reads it first.
 
-**`ARCHITECTURE.md`** — The decisions that hold the code together, and why.
+**`ARCHITECTURE.md`** — The decisions that hold the code together, and why. In Spec Driven Development it lives in the team folder of the repository, committed, next to the specs.
 
 - Overview, layers and dependencies, end-to-end flow, contracts
 - Decisions `D-n`: Applies to, Prevents, Rule, Checked by. A replaced decision is marked, never deleted
@@ -33,7 +33,7 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 
 **`INTEGRATIONS.md`** — Code host, ticket tool and design tool of the project, and how to reach each one. Written by `rico connect`.
 
-**`rules/<zone>.md`** — Five to ten rules of one zone of the code, taken from its references and the real code.
+**`rules/<zone>.md`** — Five to ten rules of one zone of the code, taken from its references and the real code. In Spec Driven Development they live in the team folder of the repository, committed.
 
 **`memory/MEMORY.md`** — What was learned on past tickets, kept after the user's choice.
 
@@ -118,10 +118,12 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 
 | File | Written by | Then filled by | Read by | Kept for |
 |---|---|---|---|---|
-| `specs/<feature>/SPEC.md` | po | analyst | — | the project (in the repository, committed) |
+| `specs/<feature>/SPEC.md` | po | analyst | designer | the project (in the repository, committed) |
 | `specs/<feature>/SOURCES.md` | analyst | — | po | the project (in the repository, committed) |
+| `specs/<feature>/UX.md` | designer | — | analyst, pm, po | the project (in the repository, committed) |
 | `specs/INDEX.md` | session | — | analyst, po | the project (in the repository, committed) |
 | `specs/PRODUCT.md` | po | — | analyst, designer, pm | the project (in the repository, committed) |
+| `DESIGN.md` | designer | — | — | the project (in the repository, committed) |
 | `audits/<feature>-<date>.md` | analyst | — | — | the project |
 
 **`specs/<feature>/SPEC.md`** — The source of truth of a feature: what it must do.
@@ -132,8 +134,19 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 
 **`specs/<feature>/SOURCES.md`** — What exists before a spec is imported: documented, coded, or both, and the contradictions.
 
+**`specs/<feature>/UX.md`** — What the user sees and does in a feature, next to its spec and kept true as long as it lives.
+
+- Journeys `J-n` with the `R-n` they serve, screens, states with the requirement that asks for each, content, formats, values for the code, mockup links, open points, history
+- Only what lasts: the questions, gaps and review findings of a ticket stay in the ticket's `UX.md`
+
 **`specs/INDEX.md`** — The list of specs: `feature | spec | status | tickets`.
 
 **`specs/PRODUCT.md`** — What every feature shares: vision, users, non-functional requirements `N-n`, glossary.
+
+**`DESIGN.md`** — The design system of the product: what every screen shares. In the team folder of the repository, next to the architecture.
+
+- Sources, foundations (tokens), shared components, patterns, formats, accessibility, content
+- Rules `U-n`: Applies to, Rule, Checked by, Why. An id is never reused; a replaced rule is marked, never deleted
+- It points to the design documents of the repository instead of copying them
 
 **`audits/<feature>-<date>.md`** — Whether the code still does what a validated spec says, requirement by requirement.

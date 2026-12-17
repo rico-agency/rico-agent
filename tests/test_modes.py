@@ -1,4 +1,5 @@
 """The two ways of working: Agentic workflow and Spec Driven Development."""
+import json
 import unittest
 
 from support import SDD, Sandbox
@@ -12,22 +13,97 @@ class Modes(Sandbox):
 
     def test_sdd_puts_specs_in_the_repository(self):
         self.init(SDD, tools="2")
-        self.assertEqual(self.cfg()["specs"], "docs/specs")
+        self.assertEqual(self.cfg()["team"], "_rico")
         text = "\n".join(p.read_text() for p in self.built("claude/**/*.md"))
-        self.assertIn("docs/specs/<feature>/SPEC.md", text)
+        self.assertIn("_rico/specs/<feature>/SPEC.md", text)
         self.assertNotIn(".rico/specs", text)
         self.assertTrue(self.built("claude/skills/rico-spec/SKILL.md"))
-        self.assertEqual(self.git("status", "--short"), "")
+        index = self.repo / "_rico/specs/INDEX.md"
+        self.assertIn("| Feature | Spec | Status | Tickets |", index.read_text())   # the folder is there from the start
+        self.assertEqual(self.git("status", "--short"), "?? _rico/\n")                 # the one thing git sees, never committed by Rico
+        index.write_text("mine\n")
+        self.rico("mode", "sdd", stdin="\n")
+        self.rico("install", str(self.repo), "--yes")
+        self.assertEqual(index.read_text(), "mine\n")                                # an existing index is never touched
 
-    def test_sdd_spec_folder_can_be_chosen_or_kept_outside_git(self):
-        self.init(SDD, tools="2", specs="product/specs")
+    def test_sdd_puts_the_architecture_in_the_repository(self):
+        self.init(tools="2")
+        kept, shared = self.data / "repo/ARCHITECTURE.md", self.repo / "_rico/ARCHITECTURE.md"
+        self.assertTrue(kept.exists())                                               # Agentic workflow: outside git
+        self.assertIn("`.rico/ARCHITECTURE.md`", (self.repo / "CLAUDE.local.md").read_text())
+        kept.write_text("mine\n")
+        self.rico("mode", "sdd", stdin="\n")
+        self.assertEqual(shared.read_text(), "mine\n")                               # moved, not rewritten
+        self.assertFalse(kept.exists())                                              # one architecture, not two
+        architect = self.built("claude/agents/rico-architect.md")[0].read_text()
+        self.assertIn("_rico/ARCHITECTURE.md", architect)
+        self.assertNotIn(".rico/ARCHITECTURE.md", architect)
+        self.assertIn(".rico/ARCHITECTURE-DRAFT.md", architect)                      # the draft stays a working file
+        self.assertIn("`_rico/ARCHITECTURE.md`", (self.repo / "CLAUDE.local.md").read_text())
+        self.assertEqual(self.git("status", "--short"), "?? _rico/\n")
+        shared.write_text("theirs\n")
+        self.rico("mode", "sdd", stdin="\n")
+        self.assertEqual(shared.read_text(), "theirs\n")                             # an existing file is never touched
+        self.rico("mode", "agentic")
+        self.assertEqual(kept.read_text(), "theirs\n")                               # back outside git, the repository file left as it is
+        self.assertTrue(shared.exists())
+        self.assertIn(".rico/ARCHITECTURE.md", self.built("claude/agents/rico-architect.md")[0].read_text())
+
+    def test_sdd_shares_the_rules_but_not_the_agents(self):
+        self.init(tools="2")
+        kept, shared = self.data / "repo/rules", self.repo / "_rico/rules"
+        (kept / "back.md").write_text("mine\n")
+        self.rico("mode", "sdd", stdin="\n")
+        self.assertEqual((shared / "back.md").read_text(), "mine\n")                 # the whole folder, moved
+        self.assertFalse(kept.exists())
+        dev = self.built("claude/agents/rico-dev.md")[0].read_text()
+        self.assertIn("_rico/rules/<zone>.md", dev)
+        self.assertNotIn(".rico/rules", dev)
+        for private in ("AGENTS.md", "agents", "memory", "PROJECT.md"):              # the team rules file, the agents and the rest stay outside git
+            self.assertTrue((self.data / "repo" / private).exists(), private)
+            self.assertFalse((self.repo / "_rico" / private).exists(), private)
+        self.assertIn("`.rico/AGENTS.md`", (self.repo / "CLAUDE.local.md").read_text())
+        designer = self.built("claude/agents/rico-designer.md")[0].read_text()       # the design system: written straight into the team folder
+        self.assertIn("`_rico/DESIGN.md`", designer)
+        self.assertNotIn(".rico/DESIGN.md", designer)
+        self.assertIn("_rico/DESIGN.md", self.built("claude/skills/rico-design/SKILL.md")[0].read_text())
+        self.assertFalse((self.repo / "_rico/DESIGN.md").exists())                   # optional: Rico creates no empty one
+        self.assertIn("`_rico/specs/<feature>/UX.md`", designer)                     # the UX of a feature lives with its spec
+        self.assertIn(".rico/tickets/<KEY>/UX.md", designer)                         # the UX of a ticket stays a working file
+        self.assertIn("_rico/specs/<feature>/UX.md", self.built("claude/skills/rico-spec/SKILL.md")[0].read_text())
+        self.rico("mode", "agentic")
+        self.assertEqual((kept / "back.md").read_text(), "mine\n")
+        self.assertIn(".rico/rules/<zone>.md", self.built("claude/agents/rico-dev.md")[0].read_text())
+
+    def test_sdd_team_folder_can_be_chosen_but_is_always_in_the_repository(self):
+        self.init(SDD, tools="2", specs="product")
         self.assertIn("product/specs/INDEX.md", self.built("claude/skills/rico-spec/SKILL.md")[0].read_text())
-        self.rico("mode", "sdd", stdin="-\n")
-        text = self.built("claude/skills/rico-spec/SKILL.md")[0].read_text()
-        self.assertIn(".rico/specs/INDEX.md", text)
-        self.assertNotIn("product/specs", text)
-        self.rico("mode", "sdd", stdin="../outside\n")
-        self.assertEqual(self.cfg()["specs"], "docs/specs")
+        self.assertTrue((self.repo / "product/specs/INDEX.md").exists())
+        for refused in ("-", "../outside", ".rico/specs"):                          # never outside git
+            self.rico("mode", "sdd", stdin=refused + "\n")
+            self.assertEqual(self.cfg()["team"], "_rico", refused)
+        text = "\n".join(p.read_text() for p in self.built("claude/**/*.md"))
+        self.assertNotIn(".rico/specs", text)
+        cfg = self.cfg()
+        cfg["team"] = ""                                                            # a project saved when "outside git" existed
+        (self.data / "repo/rico.json").write_text(json.dumps(cfg))
+        self.rico("update")
+        self.assertIn("_rico/specs/INDEX.md", self.built("claude/skills/rico-spec/SKILL.md")[0].read_text())
+        cfg["specs"] = "docs/specs"                                                 # a project saved when only the specs folder was chosen
+        (self.data / "repo/rico.json").write_text(json.dumps(cfg))
+        self.rico("update")
+        self.assertIn("docs/specs/INDEX.md", self.built("claude/skills/rico-spec/SKILL.md")[0].read_text())
+
+    def test_what_belongs_to_one_mode_is_not_built_for_the_other(self):
+        marks = ("<!-- sdd", "<!-- /sdd", "<!-- agentic", "<!-- /agentic")
+        self.init()                                                                  # every AI tool
+        built = {p: p.read_text() for p in self.dist.rglob("*") if p.is_file()}
+        for word in ("Spec Driven Development", "/rico-spec", "specs/", "`R-n`", "PRODUCT.md", "DESIGN.md", "Workflow mode", *marks):
+            self.assertEqual([str(p.relative_to(self.dist)) for p, text in built.items() if word in text], [], word)
+        self.rico("mode", "sdd", stdin="\n")
+        built = {p: p.read_text() for p in self.dist.rglob("*") if p.is_file()}
+        for word in ("dev-assistant", "I code myself", "Agentic workflow", *marks):
+            self.assertEqual([str(p.relative_to(self.dist)) for p, text in built.items() if word in text], [], word)
 
     def test_switching_modes_adds_and_removes_links(self):
         self.init(tools="2")
@@ -45,7 +121,7 @@ class Modes(Sandbox):
         self.assertTrue(skill.exists())
         self.assertIn("no agent", skill.read_text())
         self.rico("mode", "sdd", stdin="\n")
-        self.assertIn("docs/specs/INDEX.md", skill.read_text())
+        self.assertIn("_rico/specs/INDEX.md", skill.read_text())
 
     def test_sdd_agents_write_all_the_code(self):
         self.init(tools="2")

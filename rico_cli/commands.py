@@ -13,7 +13,7 @@ from .core import DATA, HARNESSES, HOME, LABELS, MODELS, PREFIX, REFERENCE_TOOLS
 from .ui import ask, choose, confirm, interactive, say, tr
 from .sources import sources
 from .config import cfg_path, default_model, load_cfg, resolved, save_cfg, tiers_of
-from .build import MODES, build, pick_specs, specs_dir, with_prefix
+from .build import MODES, SHARED, TEAM, build, in_mode, pick_team, specs_dir, team_dir, with_prefix
 from .install import ENTRY_MARK, apply_install, drop_dead, foreign_link, git_dir, link_rico, owned, plan_install, rico_line, targets
 from .integrations import connect
 
@@ -215,7 +215,7 @@ def cmd_install(args):
     cfg = load_cfg(project) or {"project": project, "repo": str(repo)}
     cfg["lang"] = core.LANG = lang
     cfg["mode"] = mode
-    pick_specs(cfg)
+    pick_team(cfg)
     if "harnesses" in cfg:
         say(f"  Existing configuration found ({cfg_path(project)}): its choices are the defaults.")
     found = detect_harnesses()
@@ -242,10 +242,8 @@ def cmd_install(args):
         if TOOLS[h].get("note"):
             say(f"  ℹ {LABELS[h]}: {TOOLS[h]['note']}")
 
-    # every agent is installed; only the way of working leaves one out (dev-assistant in Spec Driven Development)
-    generic, _, _ = sources(RICO / "src")
-    if cfg.get("mode") == "sdd":
-        generic.pop("dev-assistant", None)
+    # every agent of the chosen way of working is installed (`only:` in its frontmatter leaves it out of the other)
+    generic = {n: a for n, a in sources(RICO / "src")[0].items() if in_mode(a[0], cfg)}
     for old in ("generic_agents", "known_agents"):  # choices of earlier versions
         cfg.pop(old, None)
 
@@ -287,6 +285,8 @@ def cmd_install(args):
         install_hook(cfg)
     save_cfg(cfg)
     say(f"  {'+ ' + str(repo / '.rico') if created else '.rico already present'} · {len(actions)} links · excluded from git")
+
+    ensure_team(cfg)
 
     connect(cfg)
 
@@ -343,9 +343,7 @@ def cmd_models(args):
     if args[:1] == ["choose"]:
         project = args[1] if len(args) > 1 else current_project()
         cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
-        agents = {**sources(RICO / "src")[0], **sources(DATA / project)[0]}
-        if cfg.get("mode") == "sdd":
-            agents.pop("dev-assistant", None)
+        agents = {n: a for n, a in {**sources(RICO / "src")[0], **sources(DATA / project)[0]}.items() if in_mode(a[0], cfg)}
         ask_models(cfg, agents, "agents")
         save_cfg(cfg)
         return cmd_update([project])
@@ -469,6 +467,45 @@ def pick_mode(default):
     return keys[0] if keys else default
 
 
+SPECS_INDEX = """# Specs
+
+The list of the specs of this project, kept up to date by `/rico-spec`. One line per feature.
+
+| Feature | Spec | Status | Tickets |
+|---|---|---|---|
+"""
+
+
+def ensure_team(cfg):
+    """What the team shares (architecture, rules) follows the way of working: in the repository in Spec Driven Development,
+    where the specs folder also exists from the start; otherwise in the project folder. Never touches an existing file."""
+    home, sdd = DATA / cfg["project"], cfg.get("mode") == "sdd"
+    team = Path(cfg["repo"]) / (team_dir(cfg) if sdd else cfg.get("team") or TEAM)
+    for name in SHARED:
+        kept, shared = home / name, team / name
+        if sdd and kept.exists() and not shared.exists():
+            team.mkdir(parents=True, exist_ok=True)
+            shutil.move(kept, shared)
+            say(f"  + {team_dir(cfg)}/{name}: moved to the team folder, in the repository. Git sees it as new: commit it when you want, Rico never does it without your yes.")
+        elif not sdd and shared.exists() and not kept.exists():
+            shutil.copytree(shared, kept) if shared.is_dir() else shutil.copy(shared, kept)
+            say(f"  + .rico/{name}: back in the project folder, outside git. The copy of the repository is left as it is.")
+    if sdd:
+        ensure_specs(cfg)
+
+
+def ensure_specs(cfg):
+    """The specs folder and its index. Never touches an existing file."""
+    inside = specs_dir(cfg)
+    folder = Path(cfg["repo"]) / inside
+    index = folder / "INDEX.md"
+    if index.exists():
+        return
+    folder.mkdir(parents=True, exist_ok=True)
+    index.write_text(SPECS_INDEX)
+    say(f"  + {inside}/INDEX.md: the folder of your specs, in the repository. Git sees this file as new: commit it when you want, Rico never does it without your yes.")
+
+
 def cmd_mode(args):
     """rico mode [agentic|sdd] [project]"""
     want = next((a for a in args if a in MODES), None)
@@ -476,10 +513,11 @@ def cmd_mode(args):
     project = rest[0] if rest else current_project()
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     cfg["mode"] = want or pick_mode(cfg.get("mode", "agentic"))
-    pick_specs(cfg)
+    pick_team(cfg)
     save_cfg(cfg)
-    say(f"{project}: {MODES[cfg['mode']]}" + (f" — specs: {specs_dir(cfg) or '.rico/specs (outside git)'}" if cfg["mode"] == "sdd" else ""))
+    say(f"{project}: {MODES[cfg['mode']]}" + (f" — {team_dir(cfg)}/" if cfg["mode"] == "sdd" else ""))
     cmd_update([project])
+    ensure_team(cfg)
 
 
 def cmd_connect(args):

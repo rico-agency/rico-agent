@@ -1,7 +1,7 @@
 ---
 name: build
-description: Builds a ticket end to end by chaining the stages, each also runnable alone — /plan (analysis and validated plan), /do (code step by step, autonomous or by the user), automatic review and re-review, guided walkthrough, /acceptance-testing, /pr, then wrap-up; resumes where the ticket stands. Use when the user runs /build or asks to build a ticket from start to finish with the agents.
-argument-hint: "<TICKET-KEY> [step|auto|me] [mockup link]"
+description: Builds a ticket end to end by chaining the stages, each also runnable alone — /plan (analysis and validated plan), /do (code step by step<!-- agentic -->,<!-- /agentic --><!-- sdd --> or<!-- /sdd --> autonomous<!-- agentic --> or by the user<!-- /agentic -->), automatic review and re-review, guided walkthrough, /acceptance-testing, /pr, then wrap-up; resumes where the ticket stands. Use when the user runs /build or asks to build a ticket from start to finish with the agents.
+argument-hint: "<TICKET-KEY> [step|auto<!-- agentic -->|me<!-- /agentic -->] [mockup link]"
 ---
 
 # Build
@@ -18,7 +18,9 @@ Read `.rico/tickets/<KEY>/` and git, then show the state and the stage to resume
 
 | State | Next stage |
 |---|---|
-| Spec Driven Development mode, the ticket changes what the feature must do, no validated spec for it | spec (`spec` skill) |
+<!-- sdd -->
+| The ticket changes what the feature must do, no validated spec for it | spec (`spec` skill) |
+<!-- /sdd -->
 | plan validated, readiness gate not passed | readiness gate (start of the `do` skill) |
 | no `PLAN.md` | plan |
 | `PLAN.md` without `baseline_revision` | plan (validation) |
@@ -44,7 +46,7 @@ All steps done: automatically run the `reviewer` agent on `git diff <baseline_re
 
 **Re-review**: as soon as findings have been fixed, rerun the **same** `reviewer` (same session) on `git diff <HEAD of the previous review>..HEAD`, with the list of handled findings, to check that each is properly fixed and that the fixes broke nothing nor added any new problem. Show for each finding: fixed, partially, not fixed; then the new findings. Repeat as long as there are findings the user wants to fix; after two re-reviews, ask before running a third. A review with no finding to fix, or findings the user accepts, closes the loop.
 
-**Walkthrough**: if an agent coded all or part of the ticket (step by step or autonomous mode), always then propose a guided walkthrough before the finishing touches, question "Do you walk through the code before going on?": "Validate" (walk through now, recommended and mandatorily proposed in autonomous), "Stop" (no walkthrough), plus "Later". In "I code myself" mode with no step coded by an agent, do not propose it.
+**Walkthrough**: if an agent coded all or part of the ticket (step by step or autonomous mode), always then propose a guided walkthrough before the finishing touches, question "Do you walk through the code before going on?": "Validate" (walk through now, recommended and mandatorily proposed in autonomous), "Stop" (no walkthrough), plus "Later".<!-- agentic --> In "I code myself" mode with no step coded by an agent, do not propose it.<!-- /agentic -->
 
 On "Validate", present `git diff <baseline_revision>..HEAD` one file at a time, in flow order (zones of the sheet), starting with a table of the files (plan step, agent or user, lines added and removed):
 

@@ -5,7 +5,7 @@ from pathlib import Path
 from .core import DATA, HOME, PREFIX, RICO, TOOLS, tpath
 from .ui import say
 from .sources import sources
-from .build import pre
+from .build import architecture_file, pre
 
 
 def targets(cfg, harness, scope):
@@ -92,7 +92,7 @@ def entry_text(cfg):
              else f"`/{pre('quick', p)} <ticket or fix>` for a small one, `/{pre('build', p)} <ticket>` for a full one")
     return (f"{ENTRY_MARK}\n\n# This project uses Rico\n\n"
             "Before any work here, read `.rico/PROJECT.md` (the project sheet: zones, commands, conventions), `.rico/AGENTS.md` (the team rules) "
-            "and `.rico/ARCHITECTURE.md` (the decisions to respect). `.rico/` is a link to files kept outside git: never commit it.\n\n"
+            f"and `{architecture_file(cfg)}` (the decisions to respect). `.rico/` is a link to files kept outside git: never commit it.\n\n"
             f"For a ticket, use Rico's commands rather than working freehand: {first}; `/{pre('status', p)}` says where things stand and what to run next.\n\n"
             "Nothing is committed, pushed or published without the user's explicit approval.\n"
             + ("\nAnswer the user in French.\n" if cfg.get("lang") == "fr" else ""))

@@ -14,7 +14,7 @@ rico mode agentic    # Agentic workflow
 | The source of truth | the ticket | a written spec |
 | What stays after delivery | the code and the tests | the code, the tests and the spec |
 | Who writes the code | the agents, or you with a guide | the agents, always |
-| What goes in your repository | nothing | the specs, after your validation |
+| What goes in your repository | nothing | the specs, the architecture and the rules, after your validation |
 | A good fit when | tickets are clear and short-lived | a feature lives long and must stay documented |
 
 The agents and most commands are the same in both. Spec Driven Development adds rules to each agent and one command, `/rico-spec`.
@@ -59,20 +59,27 @@ Not everything goes through a spec. Ask one question: after this change, does th
 
 The review still protects you: a small change that turns out to change a behavior is blocked, and sent back to the spec.
 
-### Where the specs live
+### Where the specs, the architecture and the rules live
 
-In your repository, in a folder you choose at `rico install` (`docs/specs` by default). They are committed and pushed with the code, after your validation, so they follow your branches and reach your team.
+In your repository, in a team folder you choose at `rico install` (`_rico` by default). They are committed and pushed with the code, after your validation, so they follow your branches and reach your team.
 
-This is the one thing Rico writes in your repository. Tickets, plans and reports stay outside git. To keep the specs outside git too, answer `-` when `rico install` asks for the folder.
+The folder is created as soon as you choose this way of working, with the architecture and the rules of your project and an empty `specs/INDEX.md`: git sees them as new, and you commit them when you want. This folder is the one thing Rico writes in your repository. Tickets, plans and reports stay outside git.
 
 ```
-docs/specs/
-├── INDEX.md              the list of specs and their status
-├── PRODUCT.md            optional: what every feature shares
-└── <feature>/
-    ├── SPEC.md           the requirements
-    └── SOURCES.md        only after an import: what existed before
+_rico/
+├── ARCHITECTURE.md           the decisions D-n the specs and the plans cite
+├── DESIGN.md                 optional: the design system, with its rules U-n
+├── rules/<zone>.md           the rules of each part of the code
+└── specs/
+    ├── INDEX.md              the list of specs and their status
+    ├── PRODUCT.md            optional: what every feature shares
+    └── <feature>/
+        ├── SPEC.md           the requirements
+        ├── UX.md             optional: journeys, screens and states of the feature
+        └── SOURCES.md        only after an import: what existed before
 ```
+
+The architecture and the rules move with the way of working: `rico mode sdd` takes them from your project folder to the repository, and `rico mode agentic` copies them back outside git, leaving the copy of the repository as it is. The UX of a feature is written at `/rico-spec`, once the spec is validated, from the journeys and the mockup reading that `/rico-design` produced for the ticket: only what lasts is kept, each screen and state tied to its requirement. The design system is written by `/rico-design system`, from your design documents, your design tool and the theme of your code: it points to your documents instead of copying them, and the specs and the UX reviews cite its rules. Your agents, their models, your team rules file (`AGENTS.md`), the project sheet and the memory are never shared: they stay in your project folder.
 
 ### More with `/rico-spec`
 

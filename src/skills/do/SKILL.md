@@ -1,19 +1,21 @@
 ---
 name: do
-description: Codes a validated PLAN.md — by the agent step by step (each step and each commit validated), by the agent autonomous (until the first blocker), or by the user guided step by step; resumes at the first step not done. Use when the user runs /do, or asks to code, implement or continue a planned ticket. Also the coding stage of /build.
-argument-hint: "<TICKET-KEY> [step|auto|me] [step number]"
+description: Codes a validated PLAN.md — by the agent step by step (each step and each commit validated), <!-- sdd -->or <!-- /sdd -->by the agent autonomous (until the first blocker)<!-- agentic -->, or by the user guided step by step<!-- /agentic -->; resumes at the first step not done. Use when the user runs /do, or asks to code, implement or continue a planned ticket. Also the coding stage of /build.
+argument-hint: "<TICKET-KEY> [step|auto<!-- agentic -->|me<!-- /agentic -->] [step number]"
 ---
 
 # Do
 
-**Who codes**: in Spec Driven Development (see the "Workflow mode" section below, if present), the agents write all the code: do not ask, run in autonomous mode (or step by step if `step` is given), and skip everything below about the user coding. Otherwise: `step`, `auto` or `me` as argument. If not specified, ask at launch, in one question:
+**Who codes**: <!-- sdd -->the agents write all the code: do not ask, run in autonomous mode (or step by step if `step` is given).<!-- /sdd --><!-- agentic -->`step`, `auto` or `me` as argument. If not specified, ask at launch, in one question:<!-- /agentic -->
 
+<!-- agentic -->
 - "The agent codes, step by step": you validate each step and each commit.
 - "The agent codes, autonomous": you validate the plan, then the code runs on its own.
 - "I code myself": you are guided step by step and your work is checked.
 
 The choice can change along the way, for one step ("I'll code that one") or for the rest ("switch to auto", "take back control", "I'll code the rest").
 
+<!-- /agentic -->
 **Stops**: each stop asks a single question with always the same base options — "Validate", "Correct" (the user says what), "Stop" — at most one option specific to the stop when useful (given below), and always a free "Other" field (the question tool often adds it itself; otherwise, write "or answer freely"). A free answer is read and followed: change mode, ask a question, request a check, etc.
 
 **Project sheet**: first read `.rico/PROJECT.md` at the repository root (`.rico/` is the "project folder", a link to files outside git). It gives the checkout where to code, the ticket key and tool, the mockup, the zones with their dev agent and their order, the commit format, the check commands, the available finishing touches and the "stronger model" cases. Without a sheet, tell the user and ask them for this information before starting.
@@ -41,13 +43,15 @@ Run it here, by reading the files (no agent), before the first step coded in thi
 | Steps | a step to code lacks its files, its tests or a verifiable completion criterion |
 | Blind spots | a blind spot of the plan is neither sent to a step nor accepted |
 | Order | a step, or the story, comes `after:` one that is not `done` |
-| Spec (Spec Driven Development only; not for a small change that edits no spec) | the spec is not `validated`; a `R-n` of the change is `pending` a question or has no checkable criterion; the analyst's check says `to correct`; the spec changed after the plan was validated |
+<!-- sdd -->
+| Spec (not for a small change that edits no spec) | the spec is not `validated`; a `R-n` of the change is `pending` a question or has no checkable criterion; the analyst's check says `to correct`; the spec changed after the plan was validated |
+<!-- /sdd -->
 
 All clear: write `readiness: ok (<date>)` at the top of `PLAN.md`, say it in one line and go on.
 
-Otherwise, **stop**: code nothing, but propose. Show the table with, per blocking check, the item concerned (`C-n`, `R-n`, step or question number) and one concrete proposal that would settle it: the recommended answer to an open question (with its source, never an invented business rule), the step to add or complete (files, tests, completion criterion), the wording of a missing criterion, where a blind spot goes. Nothing is written yet.
+Otherwise, **stop**: code nothing, but propose. Show the table with, per blocking check, the item concerned (`C-n`<!-- sdd -->, `R-n`<!-- /sdd -->, step or question number) and one concrete proposal that would settle it: the recommended answer to an open question (with its source, never an invented business rule), the step to add or complete (files, tests, completion criterion), the wording of a missing criterion, where a blind spot goes. Nothing is written yet.
 
-Question "The ticket is not ready to code. Apply these proposals?": "Validate" (apply them at the source: rerun the same `analyst` on the plan with the proposals, `/spec` for the spec, record the answers to the questions; then run the gate again), "Correct" (the user changes a proposal or answers a question themselves, then the same), "Stop", plus "Code anyway" (write `readiness: accepted with gaps (<date>)` and the list of gaps at the top of `PLAN.md`; they are repeated in the wrap-up and in the PR description). In autonomous mode the gate is never skipped, and neither "Validate" nor "Code anyway" is chosen on the user's behalf.
+Question "The ticket is not ready to code. Apply these proposals?": "Validate" (apply them at the source: rerun the same `analyst` on the plan with the proposals, <!-- sdd -->`/spec` for the spec, <!-- /sdd -->record the answers to the questions; then run the gate again), "Correct" (the user changes a proposal or answers a question themselves, then the same), "Stop", plus "Code anyway" (write `readiness: accepted with gaps (<date>)` and the list of gaps at the top of `PLAN.md`; they are repeated in the wrap-up and in the PR description). In autonomous mode the gate is never skipped, and neither "Validate" nor "Code anyway" is chosen on the user's behalf.
 
 **Code agents**: for each zone of the plan, take the dev agent given in the zones table of the sheet, if installed (project agent, created by `/rico-init`). Otherwise, use the generic `dev` agent, giving it the zone. Show this mapping with the plan ("FRONT → dev-front, BACK → dev (no dedicated agent)") and propose `/rico-init` to create the missing agents, without blocking.
 
@@ -55,25 +59,26 @@ Question "The ticket is not ready to code. Apply these proposals?": "Validate" (
 
 ### Step by step mode
 
-Step preview: files and what changes in each, reused elements (`path:line`), planned tests, done criterion. Question "Shall I run this step?": "Validate", "Correct", "Stop", plus "I'll code it myself" (run `dev-assistant`). Code nothing without "Validate".
+Step preview: files and what changes in each, reused elements (`path:line`), planned tests, done criterion. Question "Shall I run this step?": "Validate", "Correct", "Stop"<!-- agentic -->, plus "I'll code it myself" (run `dev-assistant`)<!-- /agentic -->. Code nothing without "Validate".
 
 After "Validate": status `in progress` in `PLAN.md`, then run the zone's code agent (see "Code agents"; failing that `dev`) with the zone, the step number, the paths of `ANALYSIS.md` and `PLAN.md` and the instruction to do only this step.
 
 Check here, without taking the agent at its word (including the step's `D-n` decisions, through their "Checkable by" when quick):
 
-- `git diff` limited to the planned files; any extra file is flagged (a spec amended by "Change along the way" is expected, and goes in this step's commit when the specs folder is inside the repository).
+- `git diff` limited to the planned files; any extra file is flagged (a spec amended by "Change along the way" is expected, and goes in this step's commit).
 - Analysis and tests of the zone rerun (commands of the sheet).
 - `TRACE.md`: the lines of this step have their Code and Test columns filled (fill them yourself if the user coded the step); an item left with `none` as test is said in the stop below.
 - UI step: screenshot of the render if a server is already running.
 
 **Stop**: diff summary (`path:line`), checks done and not done. "Do you want to see the code before / after?": on "See the diff", each file in a `diff` block with its context and one sentence per hunk.
 
-Then "What now?": "Validate" (go to the commit), "Correct" (rerun the same agent with its `sessionID` and the feedback), "Stop" (step left `in progress`, go to the wrap-up), plus "I'll code it myself" (`dev-assistant`, then check the user's work).
+Then "What now?": "Validate" (go to the commit), "Correct" (rerun the same agent with its `sessionID` and the feedback), "Stop" (step left `in progress`, go to the wrap-up)<!-- agentic -->, plus "I'll code it myself" (`dev-assistant`, then check the user's work)<!-- /agentic -->.
 
 Commit: full message in the sheet's format (plan title adjusted to the diff) and included files, options "Validate" (commit), "Correct" (the message or the files), "Stop" (do not commit). Then `done (<short sha>)` in `PLAN.md`.
 
 An agent failing twice on the same step: propose the sheet's stronger model.
 
+<!-- agentic -->
 ### "I code myself" mode
 
 For each step:
@@ -83,6 +88,7 @@ For each step:
 3. Check their work like an agent's: `git diff` limited to the planned files, analysis and tests of the zone rerun, step's done criterion met; note what is missing or deviates from the zone's rules, with `path:line`, without correcting.
 4. "What now?": "Validate" (commit, same rules as above), "Correct" (the user takes over, back to point 3), "Stop", plus "The agent corrects" (zone's code agent on the findings). "The agent codes the rest" is said as a free answer.
 
+<!-- /agentic -->
 ### Autonomous mode
 
 After the plan validation (always asked): chain the remaining steps without preview or question, with the zone's code agent for each (failing that `dev`).
@@ -95,17 +101,17 @@ After the plan validation (always asked): chain the remaining steps without prev
 
 A step reveals a behavior that no item of `TRACE.md` describes (the code agent stops on it, the check finds it in the diff, or the user asks for it while coding): it is a change, not a detail of the step. Code nothing for it, in any mode; in autonomous mode it is a blocker and the run stops here.
 
-Propose, without writing anything: the item, new or changed (`C-n`, or `R-n` in Spec Driven Development), its wording as a behavior, its checkable criteria, its source ("user decision, <date>" when it comes from this session), and its effect: plan step to add or change, steps already `done` that it touches, tests.
+Propose, without writing anything: the item, new or changed (`C-n`<!-- sdd -->, or `R-n` when the change has a spec<!-- /sdd -->), its wording as a behavior, its checkable criteria, its source ("user decision, <date>" when it comes from this session), and its effect: plan step to add or change, steps already `done` that it touches, tests.
 
 Question "This behavior is not covered. Add it?": "Validate", "Correct" (the wording, the criteria or the effect), "Stop", plus "Out of scope" (write it in the out of scope of `ANALYSIS.md`, or of the spec, with the date; the step goes on without it).
 
 After "Validate", only this item is touched, by the agents that own the files:
 
-1. The rule. Spec Driven Development: rerun the same `po` in "spec" mode as an amendment of this one requirement, then the same `analyst` in "spec check" on it alone; show the amended requirement and the findings, question "Is the amendment OK?" ("Validate", "Correct", "Stop"); the spec stays `validated`, with the amendment as a dated line of its "History", with the ticket. Otherwise: the same `analyst` adds or changes the `C-n` in `ANALYSIS.md`, with its source.
+1. The rule. <!-- sdd -->When the change has a spec: rerun the same `po` in "spec" mode as an amendment of this one requirement, then the same `analyst` in "spec check" on it alone; show the amended requirement and the findings, question "Is the amendment OK?" ("Validate", "Correct", "Stop"); the spec stays `validated`, with the amendment as a dated line of its "History", with the ticket. Otherwise: <!-- /sdd -->the same `analyst` adds or changes the `C-n` in `ANALYSIS.md`, with its source.
 2. The plan: the same `analyst` updates `PLAN.md` (step added or changed; a `done` step is never rewritten, a fix on it is a new step) and the line of `TRACE.md`. Show the changed steps, question "Is the plan change OK?".
 3. Run the readiness gate again on the changed items only, then resume where the build stopped.
 
-A change that touches more than one requirement or rule, another feature, or a `D-n` decision is not a change along the way: say so and propose `/spec`, `/plan` or `/architecture` instead.
+A change that touches more than one requirement or rule, another feature, or a `D-n` decision is not a change along the way: say so and propose <!-- sdd -->`/spec`, <!-- /sdd -->`/plan` or `/architecture` instead.
 
 ## 2. Return
 
