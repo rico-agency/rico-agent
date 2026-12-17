@@ -13,6 +13,9 @@
 | `rico mode [agentic\|sdd]` | Changes the [way of working](spec-driven-development.md). |
 | `rico connect` | Sets your code host, ticket tool and design tool. |
 | `rico extend <name>` | Adds your own rules to an agent or a command. |
+| `rico tool [tool]` | Switches the project to another AI tool: saves the project folder in a file, removes the links of the old tool, installs the new one. `--yes` asks nothing. |
+| `rico provider [provider]` | Changes whose models run the agents (`claude`, `gpt`, `gemini`…), for the tools that let you choose: OpenCode, Kilo Code, GitHub Copilot. |
+| `rico model <level\|agent> <model>` | Changes the model of a level (`strong`, `standard`, `fast`) or of one agent, then rebuilds. A dash as model goes back to the default. Without arguments: same as `rico models choose`. |
 | `rico models [tool]` | Shows the models Rico knows for each AI tool. |
 | `rico models choose [project]` | Asks again the model and effort of the agents, then rebuilds. Without a name: the project of the current folder. |
 | `rico set <project> <agent> <tool> <model> [effort]` | Names the model of one agent. |
@@ -21,7 +24,7 @@
 | `rico uninstall [project]` | Removes Rico from a project. Your notes are kept. |
 | `rico --version` | Shows the version. |
 
-`update`, `connect`, `mode` and `uninstall` take the project of the folder you are in when you do not name one.
+`update`, `connect`, `mode`, `tool`, `provider`, `model` and `uninstall` take the project of the folder you are in when you do not name one.
 
 ## `rico install`, question by question
 

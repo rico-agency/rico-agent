@@ -1,4 +1,4 @@
-"""The commands of the CLI: init, update, set, models, link, status, backup, uninstall, extend, mode, connect."""
+"""The commands of the CLI: init, update, tool, provider, model, set, models, link, status, backup, uninstall, extend, mode, connect."""
 import os
 import re
 import shutil
@@ -343,8 +343,7 @@ def cmd_models(args):
     if args[:1] == ["choose"]:
         project = args[1] if len(args) > 1 else current_project()
         cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
-        agents = {n: a for n, a in {**sources(RICO / "src")[0], **sources(DATA / project)[0]}.items() if in_mode(a[0], cfg)}
-        ask_models(cfg, agents, "agents")
+        ask_models(cfg, project_agents(cfg), "agents")
         save_cfg(cfg)
         return cmd_update([project])
     for h in args or HARNESSES:
@@ -357,6 +356,141 @@ def cmd_models(args):
             continue
         say(f"{LABELS[h]} : strong={info['tiers']['strong']} standard={info['tiers']['standard']} fast={info['tiers']['fast']}"
             f"\n  models: {', '.join(info['models'])}\n  efforts: {', '.join(info['efforts'])}")
+
+
+def project_agents(cfg):
+    """The agents of the project in its way of working: Rico's and its own."""
+    found = {**sources(RICO / "src")[0], **sources(DATA / cfg["project"])[0]}
+    return {n: a for n, a in found.items() if in_mode(a[0], cfg)}
+
+
+def split_project(args, known):
+    """`[value] [project]`: the value is one of `known`; what is left names the project, else the one of the current folder."""
+    value = next((a for a in args if a in known), None)
+    rest = [a for a in args if a != value]
+    project = rest[0] if rest else current_project()
+    return value, project, load_cfg(project) or sys.exit(f"Unknown project: {project}")
+
+
+def backup_project(cfg, tag):
+    """One file with the project folder as it is now (choices, agents, rules, memory, tickets), before a change that redeploys."""
+    dest = HOME / f"rico-backup-{cfg['project']}-{tag}-{time.strftime('%Y%m%d-%H%M%S')}.tgz"
+    with tarfile.open(dest, "w:gz") as tar:
+        tar.add(DATA / cfg["project"], arcname=cfg["project"], filter=lambda t: None if "/dist" in t.name else t)
+    return dest
+
+
+def cmd_tool(args):
+    """rico tool [tool] [project]: switch the project to another AI tool. Backup, links of the old tool removed, new tool installed."""
+    core.YES = "--yes" in args
+    want, project, cfg = split_project([a for a in args if a != "--yes"], HARNESSES)
+    old = list(cfg.get("harnesses", []))
+    if not want:
+        want = choose("Which AI tool do you switch to?", [(h, LABELS[h]) for h in HARNESSES], old[:1], multi=False)[0]
+    if [want] == old:
+        say(f"{project}: already on {LABELS[want]}. Nothing changed.")
+        return
+    names = lambda hs: ", ".join(LABELS[h] for h in hs) or "none"
+    say(f"{project}: {names(old)} → {LABELS[want]}")
+    say(f"  Backup: {backup_project(cfg, '-'.join(old) or 'none')}")
+    cfg["harnesses"] = [want]  # the models chosen for the old tool stay saved: switching back finds them
+    if want not in REFERENCE_TOOLS:
+        say(f"  ℹ {LABELS[want]}: written from its documentation, not yet run: check the five points of \"First run in an AI tool\" (docs/ai-tools.md).")
+    if TOOLS[want].get("note"):
+        say(f"  ℹ {LABELS[want]}: {TOOLS[want]['note']}")
+    ask_models(cfg, project_agents(cfg), "agents")
+    home = DATA / project
+    build(cfg, [RICO / "src", home], home / "dist")
+    kept = {dest for scope in ("project", "global") for _, dest in targets(cfg, want, scope)}
+    gone = [p for p in cfg.get("installed", []) if Path(p).name != ".rico" and Path(p).parent not in kept]
+    for p in map(Path, gone):  # the links of the tool that is left
+        if p.is_symlink():
+            p.unlink()
+            parent = p.parent
+            while parent != HOME and parent.exists() and not any(parent.iterdir()):
+                parent.rmdir()
+                parent = parent.parent
+    cfg["installed"] = [p for p in cfg.get("installed", []) if p not in gone]
+    drop_dead(cfg)
+    actions, skipped = plan_install(cfg)
+    apply_install(cfg, actions, prune=True)
+    save_cfg(cfg)
+    say(f"  {len(gone)} links of {names(old)} removed, {len(actions)} links for {LABELS[want]}.")
+    for dest, why in skipped:
+        say(f"  ⚠ skipped: {dest} ({why})")
+    if any(v.get("tool") not in (None, "none") for v in cfg.get("integrations", {}).values()):
+        say(f"  ➜ Your code host, tickets and design tools were set up for {names(old)}: run `rico connect` to set them up for {LABELS[want]}.")
+    say(f"  ➜ Open {LABELS[want]} in {cfg['repo']}. To come back: `rico tool {old[0] if old else want}`.")
+
+
+def cmd_provider(args):
+    """rico provider [provider] [project]: whose models run the agents (Anthropic, OpenAI, Google…), for the tools that let you choose."""
+    askers = lambda cfg: [h for h in cfg.get("harnesses", []) if MODELS[h].get("ask")]
+    known = {k for h in HARNESSES for k in MODELS[h].get("families", {})}
+    if args and args[0] not in known and not cfg_path(args[0]).exists():  # a name Rico does not know: said below, per tool
+        known = known | {args[0]}
+    want, project, cfg = split_project(args, known)
+    fixed = [h for h in cfg.get("harnesses", []) if h not in askers(cfg)]
+    for h in fixed:
+        say(f"{LABELS[h]}: its models are its own, there is no provider to choose. `rico model` changes a model; `rico tool` changes the tool.")
+    if not askers(cfg):
+        return
+    agents = project_agents(cfg)
+    for h in askers(cfg):
+        families = MODELS[h]["families"]
+        if not want:
+            say(f"\n  {LABELS[h]}")
+            ask_tiers(cfg, h, agents)
+        elif want not in families:
+            say(f"{LABELS[h]}: no provider named {want}. One of: {', '.join(families)}.")
+            continue
+        else:
+            cfg.setdefault("family", {})[h] = [want]
+            cfg.setdefault("tiers", {})[h] = dict(families[want]["examples"])
+        own = [n for n in cfg.get("agents", {}) if cfg["agents"][n].get(h, {}).pop("model", None)]  # named for the provider that is left
+        tiers = cfg["tiers"][h]
+        say(f"{project} / {LABELS[h]}: {families[cfg['family'][h][0]]['label'] if cfg['family'][h] else 'the model of your session'}"
+            f" — strong={tiers.get('strong') or '(session)'} standard={tiers.get('standard') or '(session)'} fast={tiers.get('fast') or '(session)'}")
+        if own:
+            say(f"  {len(own)} agents had a model of their own: they follow their level again ({', '.join(own)}).")
+    save_cfg(cfg)
+    cmd_update([project])
+
+
+def cmd_model(args):
+    """rico model [<strong|standard|fast|agent> <model|->] [project]: the model of a level or of one agent, on the tool in use."""
+    if len(args) < 2:
+        return cmd_models(["choose", *args])
+    what, model = args[:2]
+    project = args[2] if len(args) > 2 else current_project()
+    cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
+    what = what[len(PREFIX):] if what.startswith(PREFIX) else what
+    agents = project_agents(cfg)
+    if what not in dict(LEVELS) and what not in agents:
+        sys.exit(f"{what}: neither a level ({', '.join(dict(LEVELS))}) nor an agent ({', '.join(agents)}).")
+    for h in cfg.get("harnesses", []):
+        if not MODELS[h].get("tiers"):
+            say(f"{LABELS[h]} : {MODELS[h]['note']}")
+            continue
+        if model != "-" and model not in MODELS[h]["models"]:
+            say(f"  ⚠ {model} is not in the known list for {LABELS[h]}: check that your provider has it.")
+        if what in agents:
+            entry = cfg.setdefault("agents", {}).setdefault(what, {}).setdefault(h, {})
+            entry.pop("model", None) if model == "-" else entry.update(model=model)
+        else:
+            tiers = dict(tiers_of(h, cfg))
+            for name, (meta, _) in agents.items():  # an agent on the model of its level follows the level
+                entry = cfg.get("agents", {}).get(name, {}).get(h, {})
+                if meta.get("tier", "standard") == what and entry.get("model") == tiers.get(what):
+                    entry.pop("model")
+            tiers[what] = MODELS[h]["tiers"].get(what, "") if model == "-" else model
+            cfg.setdefault("tiers", {})[h] = tiers
+            if tiers == MODELS[h]["tiers"]:  # back to the catalog: nothing of its own to keep
+                cfg["tiers"].pop(h)
+        shown = "the default" if model == "-" else model
+        say(f"{project} / {LABELS[h]}: {what} → {shown}")
+    save_cfg(cfg)
+    cmd_update([project])
 
 
 def cmd_link(args):

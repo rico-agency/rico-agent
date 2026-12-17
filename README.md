@@ -120,6 +120,9 @@ rico update          # after updating Rico, or after changing an agent
 rico status          # your projects and their tickets in progress
 rico connect         # your code host, ticket tool and design tool
 rico mode            # change the way of working
+rico tool            # switch to another AI tool
+rico provider        # change whose models run the agents
+rico model           # change a model
 rico uninstall       # remove Rico from a project
 ```
 

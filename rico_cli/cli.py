@@ -2,6 +2,10 @@
 
   rico install [repo] [--yes]         interactive setup: language, AI tools, agents, models, scope, install
   rico update [project]            rebuild and reinstall with the saved choices
+  rico tool [tool] [project] [--yes]  switch to another AI tool: backup, old links removed, new tool installed
+  rico provider [provider] [project]  whose models run the agents (claude, gpt, gemini…), for the tools that let you choose
+  rico model <strong|standard|fast|agent> <model|-> [project]
+                                   change the model of a level or of one agent; without arguments, asks for all
   rico set <project> <agent> <tool> <model|-> [effort|-]
                                    set an agent's model and effort (used by the rico-init skill)
   rico models [tool]               known models, efforts and tiers per AI tool
@@ -22,7 +26,8 @@ import sys
 
 from .core import VERSION
 from .ui import say
-from .commands import cmd_backup, cmd_connect, cmd_extend, cmd_install, cmd_link, cmd_mode, cmd_models, cmd_set, cmd_status, cmd_uninstall, cmd_update
+from .commands import (cmd_backup, cmd_connect, cmd_extend, cmd_install, cmd_link, cmd_mode, cmd_model, cmd_models, cmd_provider, cmd_set, cmd_status,
+                       cmd_tool, cmd_uninstall, cmd_update)
 
 
 def main(argv):
@@ -33,7 +38,8 @@ def main(argv):
         print(f"rico {VERSION}")
         return
     commands = {"install": cmd_install, "update": cmd_update, "set": cmd_set, "models": cmd_models, "link": cmd_link,
-                "status": cmd_status, "backup": cmd_backup, "uninstall": cmd_uninstall, "extend": cmd_extend, "connect": cmd_connect, "mode": cmd_mode}
+                "status": cmd_status, "backup": cmd_backup, "uninstall": cmd_uninstall, "extend": cmd_extend, "connect": cmd_connect, "mode": cmd_mode,
+                "tool": cmd_tool, "provider": cmd_provider, "model": cmd_model}
     if argv[0] == "init":  # the name the command had; /rico-init is now only the scan, in the AI tool
         sys.exit("`rico init` is now `rico install`. The scan of the project is /rico-init, in your AI tool.")
     if argv[0] not in commands:

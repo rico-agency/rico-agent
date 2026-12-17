@@ -57,8 +57,21 @@ Each agent has a level: strong, standard or fast. Rico turns that level into a m
 ```sh
 rico models                                   # the models Rico knows, per tool
 rico models choose                            # choose again the model and effort of the agents
-rico set <project> <agent> <tool> <model>     # name a model for one agent
+rico model strong fable                       # change the model of a level: strong, standard or fast
+rico model dev opus                           # or of one agent; a dash goes back to the default
+rico set <project> <agent> <tool> <model>     # name a model for one agent, on a tool you name
 ```
+
+## Switch tool or provider
+
+```sh
+rico tool opencode       # switch the project to another AI tool
+rico provider gpt        # change whose models run the agents: claude, gpt, gemini…
+```
+
+`rico tool` first saves the project folder in `~/rico-backup-<project>-<old tool>-<date>.tgz`, then removes the links of the old tool from the repository, asks the models of the new one and installs it. Your agents, rules, memory and tickets do not move: they are in `.rico/`, shared by every tool. The models you chose for the old tool stay saved, so switching back finds them. Your own files in the old tool's folder are never touched. Run `rico connect` afterwards if your code host, tickets or design tool go through MCP servers: they are set per tool.
+
+`rico provider` is for the tools whose models come from your own providers (OpenCode, Kilo Code, GitHub Copilot): it sets the three levels to the models of that provider, and every agent follows. A tool with its own models, such as Claude Code or Codex, has no provider to choose: change the tool instead.
 
 Rico has a model list for Claude Code, Codex, Cursor, Gemini CLI, Devin, Junie, Qwen Code, Factory Droid and Augment. In the other tools, agents use the model of your session unless you name one with `rico set`.
 

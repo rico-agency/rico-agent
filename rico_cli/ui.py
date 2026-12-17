@@ -93,6 +93,16 @@ FR = [
     ("No project. Run `rico install` in a repo.", "Aucun projet. Lance `rico install` dans un dépôt."), ("dead links: ", "liens morts : "),
     ("own agents", "agents propres"), ("generic agents", "agents génériques"), ("scope ", "portée "), ("To remove: ", "À retirer : "),
     ("Remove? (the project's ~/.rico folder is kept)", "Je retire ? (le dossier ~/.rico du projet est gardé)"), ("Removed. Data kept in", "Retiré. Données gardées dans"),
+    ("Which AI tool do you switch to?", "Vers quel outil IA bascules-tu ?"), (": already on ", " : déjà sur "), (". Nothing changed.", ". Rien n'a changé."),
+    ("  Backup: ", "  Sauvegarde : "), (" removed, ", " retirés, "), (" links of ", " liens de "), (" links for ", " liens pour "),
+    ("  ➜ Your code host, tickets and design tools were set up for ", "  ➜ Ton hébergeur de code, tes tickets et ton outil de design étaient réglés pour "),
+    (": run `rico connect` to set them up for ", " : lance `rico connect` pour les régler pour "), ("  ➜ Open ", "  ➜ Ouvre "), (" in /", " dans /"),
+    (". To come back: ", ". Pour revenir : "),
+    (": its models are its own, there is no provider to choose. `rico model` changes a model; `rico tool` changes the tool.",
+     " : ses modèles sont les siens, il n'y a pas de fournisseur à choisir. `rico model` change un modèle ; `rico tool` change d'outil."),
+    (": no provider named ", " : aucun fournisseur nommé "), (". One of: ", ". Au choix : "), ("the model of your session", "le modèle de ta session"),
+    (" agents had a model of their own: they follow their level again (", " agents avaient leur propre modèle : ils suivent de nouveau leur niveau ("),
+    (": neither a level (", " : ni un niveau ("), (") nor an agent (", ") ni un agent ("), ("the default", "la valeur par défaut"),
     ("hook not installed. Link a worktree with", "hook non installé. Relier un worktree avec"), ("<folder>", "<dossier>"),
 ]
 FR.sort(key=lambda p: -len(p[0]))
