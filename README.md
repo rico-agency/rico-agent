@@ -235,6 +235,8 @@ The result is written to `.rico/INTEGRATIONS.md`, read by every agent; a tool no
 
 Chosen right after the language at `rico init`, changed any time with `rico mode [agentic|sdd]`.
 
+In Spec Driven Development the agents write all the code: you specify, validate and review. `/do` runs autonomous without asking (or step by step with `step`), and the "I code myself" mode and the `dev-assistant` agent are not installed.
+
 In Spec Driven Development the specs are the one thing Rico writes **inside the repository**: a folder you choose (`docs/specs` by default), committed and pushed with the code after your validation, so they follow the branches and reach the team. Answer `-` to keep them outside git, in the project folder. Tickets, plans, traceability tables and reports stay outside git either way.
 
 - **Agentic workflow**: the ticket is the source; `/refinement` → `/plan` → `/do` → review → `/pr`. Working files are disposable after delivery.

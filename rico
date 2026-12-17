@@ -334,6 +334,8 @@ def build(cfg, roots, out):
     if cfg.get("mode") != "sdd":
         skills = [s for s in skills if s.name != "spec"]
         commands.pop("spec", None)
+    else:
+        agents.pop("dev-assistant", None)  # in Spec Driven Development the agents write all the code
 
     for name, (meta, body) in agents.items():
         body = with_prefix(body, names, prefix) + extension_note("agents", name) + lang

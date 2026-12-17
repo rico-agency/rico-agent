@@ -251,6 +251,17 @@ class Modes(Sandbox):
         self.rico("mode", "sdd", stdin="\n")
         self.assertIn("docs/specs/INDEX.md", skill.read_text())
 
+    def test_sdd_agents_write_all_the_code(self):
+        self.init(tools="2")
+        assistant = self.repo / ".claude/agents/rico-dev-assistant.md"
+        self.assertTrue(assistant.exists())
+        self.rico("mode", "sdd", stdin="\n")
+        self.assertFalse(assistant.is_symlink())  # no guided coding in Spec Driven Development
+        self.assertIn("agents write all the code", (self.repo / ".claude/skills/rico-do/SKILL.md").read_text())
+        self.assertTrue((self.repo / ".claude/agents/rico-dev.md").exists())
+        self.rico("mode", "agentic")
+        self.assertTrue(assistant.exists())
+
     def test_french_adds_the_language_note(self):
         self.rico("init", str(self.repo), stdin="fr\n1\n\n2\n")
         self.assertIn("in French", self.built("claude/agents/rico-dev.md")[0].read_text())

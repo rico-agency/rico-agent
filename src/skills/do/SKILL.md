@@ -6,7 +6,7 @@ argument-hint: "<TICKET-KEY> [step|auto|me] [step number]"
 
 # Do
 
-**Who codes**: `step`, `auto` or `me` as argument. If not specified, ask at launch, in one question:
+**Who codes**: in Spec Driven Development (see the "Workflow mode" section below, if present), the agents write all the code: do not ask, run in autonomous mode (or step by step if `step` is given), and skip everything below about the user coding. Otherwise: `step`, `auto` or `me` as argument. If not specified, ask at launch, in one question:
 
 - "The agent codes, step by step": you validate each step and each commit.
 - "The agent codes, autonomous": you validate the plan, then the code runs on its own.
