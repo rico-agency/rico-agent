@@ -58,7 +58,7 @@
   },
   "antigravity": {
     "tiers": null,
-    "note": "Antigravity n'a pas de modèle par agent : chaque rôle devient un skill et utilise le modèle de la session."
+    "note": "Antigravity has no model per agent: each role becomes a skill and uses the model of the session."
   },
   "cursor": {
     "tiers": {

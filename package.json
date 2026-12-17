@@ -19,7 +19,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "test": "python3 tests/test_rico.py"
+    "test": "python3 scripts/validate.py"
   },
   "engines": {
     "node": ">=16"

@@ -1,0 +1,326 @@
+{
+  "_": "Every file Rico's agents write or read in the project folder (.rico/). `written_by`: an agent, `session` (the main session, on the user's validation), `rico` (the CLI) or `user`. `must`: text the writer's prompt has to contain, so that this page and the prompts cannot drift apart. README.md is generated from this file by scripts/validate.py --write.",
+  "groups": {
+    "The project": [
+      {
+        "path": "PROJECT.md",
+        "written_by": [
+          "session"
+        ],
+        "purpose": "The project sheet: zones, commands, conventions, the tools to use. Every agent reads it first.",
+        "kept": "project"
+      },
+      {
+        "path": "ARCHITECTURE.md",
+        "written_by": [
+          "architect"
+        ],
+        "purpose": "The decisions that hold the code together, and why.",
+        "kept": "project",
+        "holds": [
+          "Overview, layers and dependencies, end-to-end flow, contracts",
+          "Decisions `D-n`: Applies to, Prevents, Rule, Checked by. A replaced decision is marked, never deleted"
+        ]
+      },
+      {
+        "path": "ARCHITECTURE-DRAFT.md",
+        "written_by": [
+          "architect"
+        ],
+        "purpose": "A proposed architecture, waiting for the user's validation.",
+        "kept": "until validated"
+      },
+      {
+        "path": "AGENTS.md",
+        "written_by": [
+          "user"
+        ],
+        "purpose": "The team rules every agent follows.",
+        "kept": "project"
+      },
+      {
+        "path": "INTEGRATIONS.md",
+        "written_by": [
+          "rico"
+        ],
+        "purpose": "Code host, ticket tool and design tool of the project, and how to reach each one. Written by `rico connect`.",
+        "kept": "project"
+      },
+      {
+        "path": "rules/<zone>.md",
+        "written_by": [
+          "session"
+        ],
+        "purpose": "Five to ten rules of one zone of the code, taken from its references and the real code.",
+        "kept": "project"
+      },
+      {
+        "path": "memory/MEMORY.md",
+        "written_by": [
+          "session"
+        ],
+        "purpose": "What was learned on past tickets, kept after the user's choice.",
+        "kept": "project"
+      },
+      {
+        "path": "templates/PR.md",
+        "written_by": [
+          "publisher"
+        ],
+        "purpose": "The structure of a pull request description for this project.",
+        "kept": "project"
+      },
+      {
+        "path": "extensions/<agents|skills>/<name>.md",
+        "written_by": [
+          "user"
+        ],
+        "purpose": "Extra rules added to one agent or one command (`rico extend`).",
+        "kept": "project"
+      }
+    ],
+    "A ticket": [
+      {
+        "path": "tickets/<KEY>/FRAMING.md",
+        "written_by": [
+          "po"
+        ],
+        "purpose": "The need, its criteria, and what the analyst must look at.",
+        "kept": "ticket"
+      },
+      {
+        "path": "tickets/<KEY>/REFINEMENT-ANALYSIS.md",
+        "written_by": [
+          "analyst"
+        ],
+        "purpose": "What the code says about the ticket: affected code, risks, blind spots, complexity.",
+        "kept": "ticket"
+      },
+      {
+        "path": "tickets/<KEY>/REFINEMENT.md",
+        "written_by": [
+          "po"
+        ],
+        "purpose": "The ticket sliced: functional and technical parts, order, open questions.",
+        "kept": "ticket"
+      },
+      {
+        "path": "tickets/<KEY>/ANALYSIS.md",
+        "written_by": [
+          "analyst"
+        ],
+        "purpose": "Business rules and acceptance criteria, numbered `C-n`, with the affected code and the questions.",
+        "kept": "ticket"
+      },
+      {
+        "path": "tickets/<KEY>/PLAN.md",
+        "written_by": [
+          "analyst"
+        ],
+        "purpose": "Commit-sized steps. The code follows it step by step.",
+        "kept": "ticket",
+        "then_filled_by": [
+          "session"
+        ],
+        "holds": [
+          "At the top: `baseline_revision` once validated, `readiness:` after the gate, `quick: true` on the short path",
+          "Per step: number, title, zone, status; touched files; tests; verifiable completion criterion; decisions `D-n`; commit title",
+          "Blind spots, each one pointing to its step or listed as a risk or a question"
+        ],
+        "must": [
+          "Verifiable completion criterion",
+          "Commit title in the sheet's format",
+          "Blind spots",
+          "quick: true"
+        ]
+      },
+      {
+        "path": "tickets/<KEY>/TRACE.md",
+        "written_by": [
+          "analyst"
+        ],
+        "purpose": "Traceability: one line per thing that must be true at the end, followed to its proof.",
+        "kept": "ticket",
+        "then_filled_by": [
+          "dev",
+          "session",
+          "qa"
+        ],
+        "holds": [
+          "`| Item | Plan step | Code | Test | Review | Acceptance |`",
+          "Items are `C-n`, or `R-n` and `N-n` in Spec Driven Development. Ids are never renumbered"
+        ],
+        "must": [
+          "| Item | Plan step | Code | Test | Review | Acceptance |"
+        ]
+      },
+      {
+        "path": "tickets/<KEY>/UX.md",
+        "written_by": [
+          "designer"
+        ],
+        "purpose": "User journeys, screens, states and content; or what a mockup says, with the values for the code.",
+        "kept": "ticket"
+      },
+      {
+        "path": "qa/<KEY>/TEST-CASES.md",
+        "written_by": [
+          "qa"
+        ],
+        "purpose": "Test cases a person can play by hand.",
+        "kept": "ticket"
+      },
+      {
+        "path": "qa/<KEY>/REPORT.md",
+        "written_by": [
+          "qa"
+        ],
+        "purpose": "What was tested, by whom, the result of each case and the evidence.",
+        "kept": "ticket"
+      },
+      {
+        "path": "pr/<KEY>.md",
+        "written_by": [
+          "publisher"
+        ],
+        "purpose": "The pull request: metadata at the top, then the description.",
+        "kept": "ticket"
+      },
+      {
+        "path": "pr/<KEY>-feedback.md",
+        "written_by": [
+          "publisher"
+        ],
+        "purpose": "The open threads of a pull request and what is proposed for each.",
+        "kept": "ticket",
+        "then_filled_by": [
+          "analyst"
+        ],
+        "holds": [
+          "`n° | author | file:line | one-line feedback | proposal | decision`, then one section per thread"
+        ],
+        "must": [
+          "author | file:line | one-line feedback | proposal | decision"
+        ]
+      }
+    ],
+    "Before the tickets": [
+      {
+        "path": "discovery/<topic>/BRIEF.md",
+        "written_by": [
+          "pm"
+        ],
+        "purpose": "The problem, the options compared, the decision: scope, out of scope, success signals.",
+        "kept": "topic"
+      },
+      {
+        "path": "discovery/<topic>/UX.md",
+        "written_by": [
+          "designer"
+        ],
+        "purpose": "User journeys for a topic that has no ticket yet.",
+        "kept": "topic"
+      },
+      {
+        "path": "discovery/<topic>/EPICS-FRAMING.md",
+        "written_by": [
+          "pm"
+        ],
+        "purpose": "The epics proposed for a big subject, before the analyst sizes them.",
+        "kept": "topic"
+      },
+      {
+        "path": "discovery/<topic>/EPICS-ANALYSIS.md",
+        "written_by": [
+          "analyst"
+        ],
+        "purpose": "Order, size and risks of the proposed epics.",
+        "kept": "topic"
+      },
+      {
+        "path": "discovery/<topic>/EPICS.md",
+        "written_by": [
+          "pm"
+        ],
+        "purpose": "The epics, decided.",
+        "kept": "topic"
+      },
+      {
+        "path": "discovery/<topic>/STORIES.md",
+        "written_by": [
+          "po"
+        ],
+        "purpose": "A first slicing of each epic into stories.",
+        "kept": "topic"
+      },
+      {
+        "path": "discovery/<topic>/TICKETS.md",
+        "written_by": [
+          "session"
+        ],
+        "purpose": "Ticket drafts from a brief. The user creates the tickets.",
+        "kept": "topic"
+      }
+    ],
+    "Spec Driven Development": [
+      {
+        "path": "specs/<feature>/SPEC.md",
+        "written_by": [
+          "po"
+        ],
+        "purpose": "The source of truth of a feature: what it must do.",
+        "kept": "project",
+        "then_filled_by": [
+          "analyst"
+        ],
+        "holds": [
+          "Status, context, requirements `R-n` with acceptance criteria and source, out of scope, open questions, changes",
+          "An id is never reused or renumbered; a removed requirement stays, marked removed",
+          "The analyst adds the \"Check\" section"
+        ],
+        "must": [
+          "**Requirements**: `R-n",
+          "**Out of scope**",
+          "**Open questions**",
+          "an id is never reused or renumbered"
+        ],
+        "git": "specs"
+      },
+      {
+        "path": "specs/<feature>/SOURCES.md",
+        "written_by": [
+          "analyst"
+        ],
+        "purpose": "What exists before a spec is imported: documented, coded, or both, and the contradictions.",
+        "kept": "project",
+        "git": "specs"
+      },
+      {
+        "path": "specs/INDEX.md",
+        "written_by": [
+          "session"
+        ],
+        "purpose": "The list of specs: `feature | spec | status | tickets`.",
+        "kept": "project",
+        "git": "specs"
+      },
+      {
+        "path": "specs/PRODUCT.md",
+        "written_by": [
+          "po"
+        ],
+        "purpose": "What every feature shares: vision, users, non-functional requirements `N-n`, glossary.",
+        "kept": "project",
+        "git": "specs"
+      },
+      {
+        "path": "audits/<feature>-<date>.md",
+        "written_by": [
+          "analyst"
+        ],
+        "purpose": "Whether the code still does what a validated spec says, requirement by requirement.",
+        "kept": "project"
+      }
+    ]
+  }
+}

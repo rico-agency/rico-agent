@@ -9,7 +9,8 @@ Needs macOS or Linux, Python 3.9 or later and git (Node only to try the npm laun
 ```sh
 git clone https://github.com/rico-agency/rico-agent.git
 cd rico-agent
-python3 tests/test_rico.py
+python3 scripts/validate.py        # every check, then the tests (about 25 s)
+python3 scripts/validate.py --fast # the checks only
 ```
 
 Never try a change on your real projects. Use a throwaway home:
@@ -31,6 +32,8 @@ HOME=$T/h RICO_HOME=$T/h/.rico ./rico init $T/h/repo --yes
 | Models per tool and tier | `config/models.json` |
 | Code hosts, ticket and design tools | `config/integrations.json` |
 | The files of a new project folder | `templates/project/` |
+| A file the agents share (who writes it, what it holds) | `contracts/files.json`, then `python3 scripts/validate.py --write` |
+| A check every change must pass | `scripts/validate.py` |
 | What Rico says and asks in the terminal, and its French | `rico_cli/ui.py` |
 | Building the files of each AI tool | `rico_cli/build.py` |
 | Links, entry files, git exclusion | `rico_cli/install.py` |
@@ -79,7 +82,7 @@ writes: [.rico/<folder>/**]
 
 ## Before you open a pull request
 
-1. `python3 tests/test_rico.py` passes. Add a test for what you changed: a bug gets the test that would have caught it.
+1. `python3 scripts/validate.py` passes: agents, commands, sources in English, contracts, catalogs, docs, then the tests. Add a test for what you changed: a bug gets the test that would have caught it.
 2. A sandbox `rico init` shows nothing skipped and no error, and `git status` of the sandbox repository is empty.
 3. `README.md`, the pages of `docs/` and `CHANGELOG.md` say what changed, when the user can see it. The README stays short: details go in `docs/`.
 4. One subject per pull request. The title says what changes for the user, in the imperative or as a noun phrase, like the existing commits.
@@ -91,13 +94,13 @@ The tests check the tool, not how an agent behaves. If you changed a prompt, say
 For maintainers. The version lives in two places that a test keeps equal: `VERSION` in `rico_cli/core.py` and `version` in `package.json`.
 
 1. Bump both, and add the entry to `CHANGELOG.md`.
-2. `python3 tests/test_rico.py`, then `npm pack --dry-run` to read the list of files that would ship.
+2. `python3 scripts/validate.py`, then `npm pack --dry-run` to read the list of files that would ship.
 3. Commit, tag `v<version>`, push the commit and the tag.
 4. `npm publish` (first time: `npm login`). A published version cannot be replaced: a mistake means a new version.
 
 ## Reporting a problem
 
-Open an issue with the AI tool and its version, the way of working (Agentic workflow or Spec Driven Development), the command you ran, what you expected and what happened. Remove anything private from what you paste: ticket content, code, tokens.
+A security problem goes through `SECURITY.md`, not a public issue. For anything else, open an issue with the AI tool and its version, the way of working (Agentic workflow or Spec Driven Development), the command you ran, what you expected and what happened. Remove anything private from what you paste: ticket content, code, tokens.
 
 ## License
 

@@ -47,7 +47,7 @@ All clear: write `readiness: ok (<date>)` at the top of `PLAN.md`, say it in one
 
 Otherwise, **stop**: code nothing, but propose. Show the table with, per blocking check, the item concerned (`C-n`, `R-n`, step or question number) and one concrete proposal that would settle it: the recommended answer to an open question (with its source, never an invented business rule), the step to add or complete (files, tests, completion criterion), the wording of a missing criterion, where a blind spot goes. Nothing is written yet.
 
-Question "The ticket is not ready to code. Apply these proposals?": "Validate" (apply them at the source: rerun the same `analyst` on the plan with the proposals, `/rico-spec` for the spec, record the answers to the questions; then run the gate again), "Correct" (the user changes a proposal or answers a question themselves, then the same), "Stop", plus "Code anyway" (write `readiness: accepted with gaps (<date>)` and the list of gaps at the top of `PLAN.md`; they are repeated in the wrap-up and in the PR description). In autonomous mode the gate is never skipped, and neither "Validate" nor "Code anyway" is chosen on the user's behalf.
+Question "The ticket is not ready to code. Apply these proposals?": "Validate" (apply them at the source: rerun the same `analyst` on the plan with the proposals, `/spec` for the spec, record the answers to the questions; then run the gate again), "Correct" (the user changes a proposal or answers a question themselves, then the same), "Stop", plus "Code anyway" (write `readiness: accepted with gaps (<date>)` and the list of gaps at the top of `PLAN.md`; they are repeated in the wrap-up and in the PR description). In autonomous mode the gate is never skipped, and neither "Validate" nor "Code anyway" is chosen on the user's behalf.
 
 **Code agents**: for each zone of the plan, take the dev agent given in the zones table of the sheet, if installed (project agent, created by `/rico-init`). Otherwise, use the generic `dev` agent, giving it the zone. Show this mapping with the plan ("FRONT → dev-front, BACK → dev (no dedicated agent)") and propose `/rico-init` to create the missing agents, without blocking.
 
@@ -105,7 +105,7 @@ After "Validate", only this item is touched, by the agents that own the files:
 2. The plan: the same `analyst` updates `PLAN.md` (step added or changed; a `done` step is never rewritten, a fix on it is a new step) and the line of `TRACE.md`. Show the changed steps, question "Is the plan change OK?".
 3. Run the readiness gate again on the changed items only, then resume where the build stopped.
 
-A change that touches more than one requirement or rule, another feature, or a `D-n` decision is not a change along the way: say so and propose `/rico-spec`, `/rico-plan` or `/rico-architecture` instead.
+A change that touches more than one requirement or rule, another feature, or a `D-n` decision is not a change along the way: say so and propose `/spec`, `/plan` or `/architecture` instead.
 
 ## 2. Return
 

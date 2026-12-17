@@ -138,6 +138,7 @@ Claude Code, OpenCode and Codex are the reference tools. The others are written 
 - [AI tools](docs/ai-tools.md): supported tools and the first-run checklist.
 - [The `rico` command](docs/cli.md): init step by step, integrations, your own rules.
 - [How Rico works](docs/how-it-works.md): files, links, the agent format.
-- [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+- [The files agents share](contracts/README.md): who writes what, and what each file holds.
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
 > "Rico, the tool!" — and he spits out the right agent.

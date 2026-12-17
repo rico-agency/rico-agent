@@ -40,7 +40,7 @@ Write `.rico/tickets/<KEY>/REFINEMENT.md`:
 1. **Summary**: the need, the type of slicing and why, the overall complexity.
 2. **Stories**: per story, 20 lines at most — title, objective, criteria (numbers from the framing), type (functional / technical), `async` or `after: …`, zones, size S/M/L, risks taken from the analyst.
 3. **Order**: dependency diagram (what can start in parallel, what waits).
-4. **Questions for the meeting**: business and technical merged, table `# | Question | Contact | Recommended option | Statut | Réponse | Date | Effet sur le ticket`, from most blocking to least important; status `open`.
+4. **Questions for the meeting**: business and technical merged, table `# | Question | Contact | Recommended option | Status | Answer | Date | Effect on the ticket`, from most blocking to least important; status `open`.
 5. **Answers obtained**: dated log, empty at the start.
 
 If the analysis contradicts a criterion (impossible, too expensive), do not delete it: propose a reduced version and put the decision as a question.

@@ -26,6 +26,8 @@ What Rico writes, where, and why your repository stays clean. For contributors a
 │   ├── commands/                the entry of each command
 │   └── modes/sdd.md             what Spec Driven Development adds
 ├── templates/project/           skeleton of ~/.rico/<projet>/
+├── contracts/                   every file the agents share: who writes it, what it holds
+├── scripts/validate.py          every check in one command
 ├── tests/test_rico.py           tests of the CLI: `python3 tests/test_rico.py` (throwaway HOME, standard library only)
 └── bin/rico.js · package.json   npm launcher
 

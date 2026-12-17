@@ -12,6 +12,9 @@ First version. Written and tested as a tool (31 automated tests); the agents the
 - **A ticket**: `/refinement`, `/plan`, `/do`, `/review`, `/acceptance-testing`, `/pr`, `/feedback`, `/retro`, chained by `/build`; `/quick` for a small one; `/status` to know where things stand.
 - **Guards**: traceability table per ticket, readiness gate before coding, change along the way, nothing committed, pushed or published without "Validate".
 - **Spec Driven Development**: `/spec`, `/spec import`, `/spec audit`, `/spec product`.
+- **Contracts**: `contracts/files.json` declares every file the agents share (writer, readers, shape); `contracts/README.md` is generated from it.
+- **Validation**: `python3 scripts/validate.py` runs every check, then the tests; it is what CI runs.
+- **Security policy**: `SECURITY.md`.
 - **Code layout**: the `rico` launcher and the `rico_cli/` package (core, ui, sources, config, build, install, integrations, commands, cli), each module importing only the ones below it.
 - **Distribution**: npm package `rico-agent` (`npm install -g rico-agent`, or `npx rico-agent`), a thin Node launcher over the Python script; or a clone and `install.sh`.
 - **Integrations**: `rico connect` for the code host, tickets and design; MCP servers read and added for most tools, tokens never stored by Rico.

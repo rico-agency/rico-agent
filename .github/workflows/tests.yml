@@ -19,4 +19,4 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Run the tests
-        run: python3 tests/test_rico.py
+        run: python3 scripts/validate.py
