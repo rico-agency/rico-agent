@@ -1,48 +1,213 @@
 {
   "code": {
     "github": {
-      "label": "GitHub", "remote": "github.com", "keywords": ["github"],
-      "mcp": {"name": "github", "url": "https://api.githubcopilot.com/mcp/"},
-      "access": {"cli": "gh", "install": "brew install gh", "check": ["gh", "auth", "status"], "login": "gh auth login"}
+      "label": "GitHub",
+      "remote": "github.com",
+      "keywords": [
+        "github"
+      ],
+      "mcp": {
+        "name": "github",
+        "url": "https://api.githubcopilot.com/mcp/"
+      },
+      "access": [
+        {
+          "cli": "gh",
+          "install": "brew install gh",
+          "check": [
+            "gh",
+            "auth",
+            "status"
+          ],
+          "login": "gh auth login"
+        },
+        {
+          "api": "https://api.github.com",
+          "token": "GITHUB_TOKEN"
+        }
+      ]
     },
     "gitlab": {
-      "label": "GitLab", "remote": "gitlab", "keywords": ["gitlab"],
-      "access": {"cli": "glab", "install": "brew install glab", "check": ["glab", "auth", "status"], "login": "glab auth login"}
+      "label": "GitLab",
+      "remote": "gitlab",
+      "keywords": [
+        "gitlab"
+      ],
+      "access": [
+        {
+          "cli": "glab",
+          "install": "brew install glab",
+          "check": [
+            "glab",
+            "auth",
+            "status"
+          ],
+          "login": "glab auth login"
+        },
+        {
+          "api": "https://<your-gitlab>/api/v4",
+          "token": "GITLAB_TOKEN"
+        }
+      ]
     },
-    "none": {"label": "None / other"}
+    "bitbucket": {
+      "label": "Bitbucket",
+      "remote": "bitbucket",
+      "keywords": [
+        "bitbucket"
+      ],
+      "access": [
+        {
+          "api": "https://api.bitbucket.org/2.0",
+          "token": "BITBUCKET_TOKEN"
+        }
+      ]
+    },
+    "other": {
+      "label": "Other (you name it)"
+    },
+    "none": {
+      "label": "None"
+    }
   },
   "tickets": {
     "jira": {
-      "label": "Jira", "key": "ABC-123", "keywords": ["jira", "atlassian"],
-      "mcp": {"name": "atlassian", "url": "https://mcp.atlassian.com/v1/mcp"},
-      "access": {"cli": "jira", "install": "brew install ankitpokhrel/jira-cli/jira-cli", "check": ["jira", "me"], "login": "jira init", "token": "JIRA_API_TOKEN"}
+      "label": "Jira",
+      "key": "ABC-123",
+      "keywords": [
+        "jira",
+        "atlassian"
+      ],
+      "mcp": {
+        "name": "atlassian",
+        "url": "https://mcp.atlassian.com/v1/mcp"
+      },
+      "access": [
+        {
+          "cli": "jira",
+          "install": "brew install ankitpokhrel/jira-cli/jira-cli",
+          "check": [
+            "jira",
+            "me"
+          ],
+          "login": "jira init"
+        },
+        {
+          "api": "https://<your-site>/rest/api/2",
+          "token": "JIRA_API_TOKEN"
+        }
+      ]
     },
     "linear": {
-      "label": "Linear", "key": "ABC-123", "keywords": ["linear"],
-      "mcp": {"name": "linear", "url": "https://mcp.linear.app/mcp"},
-      "access": {"api": "https://api.linear.app/graphql", "token": "LINEAR_API_KEY"}
+      "label": "Linear",
+      "key": "ABC-123",
+      "keywords": [
+        "linear"
+      ],
+      "mcp": {
+        "name": "linear",
+        "url": "https://mcp.linear.app/mcp"
+      },
+      "access": [
+        {
+          "cli": "linear",
+          "install": "see the Linear CLI docs",
+          "check": [
+            "linear",
+            "--version"
+          ],
+          "login": "linear auth"
+        },
+        {
+          "api": "https://api.linear.app/graphql",
+          "token": "LINEAR_API_KEY"
+        }
+      ]
     },
     "notion": {
-      "label": "Notion", "key": "page link", "keywords": ["notion"],
-      "mcp": {"name": "notion", "url": "https://mcp.notion.com/mcp"},
-      "access": {"api": "https://api.notion.com/v1", "token": "NOTION_TOKEN"}
+      "label": "Notion",
+      "key": "page link",
+      "keywords": [
+        "notion"
+      ],
+      "mcp": {
+        "name": "notion",
+        "url": "https://mcp.notion.com/mcp"
+      },
+      "access": [
+        {
+          "api": "https://api.notion.com/v1",
+          "token": "NOTION_TOKEN"
+        }
+      ]
     },
     "github-issues": {
-      "label": "GitHub Issues", "key": "#123", "keywords": ["github"],
-      "access": {"cli": "gh", "install": "brew install gh", "check": ["gh", "auth", "status"], "login": "gh auth login"}
+      "label": "GitHub Issues",
+      "key": "#123",
+      "keywords": [
+        "github"
+      ],
+      "access": [
+        {
+          "cli": "gh",
+          "install": "brew install gh",
+          "check": [
+            "gh",
+            "auth",
+            "status"
+          ],
+          "login": "gh auth login"
+        }
+      ]
     },
     "gitlab-issues": {
-      "label": "GitLab Issues", "key": "#123", "keywords": ["gitlab"],
-      "access": {"cli": "glab", "install": "brew install glab", "check": ["glab", "auth", "status"], "login": "glab auth login"}
+      "label": "GitLab Issues",
+      "key": "#123",
+      "keywords": [
+        "gitlab"
+      ],
+      "access": [
+        {
+          "cli": "glab",
+          "install": "brew install glab",
+          "check": [
+            "glab",
+            "auth",
+            "status"
+          ],
+          "login": "glab auth login"
+        }
+      ]
     },
-    "none": {"label": "None / other"}
+    "other": {
+      "label": "Other (you name it)"
+    },
+    "none": {
+      "label": "None"
+    }
   },
   "design": {
     "figma": {
-      "label": "Figma", "keywords": ["figma"],
-      "mcp": {"name": "figma", "url": "https://mcp.figma.com/mcp"},
-      "access": {"api": "https://api.figma.com/v1", "token": "FIGMA_TOKEN"}
+      "label": "Figma",
+      "keywords": [
+        "figma"
+      ],
+      "mcp": {
+        "name": "figma",
+        "url": "https://mcp.figma.com/mcp"
+      },
+      "access": [
+        {
+          "api": "https://api.figma.com/v1",
+          "token": "FIGMA_TOKEN"
+        }
+      ]
     },
-    "none": {"label": "None / other"}
+    "other": {
+      "label": "Other (you name it)"
+    },
+    "none": {
+      "label": "None"
+    }
   }
 }

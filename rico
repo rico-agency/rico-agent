@@ -74,7 +74,7 @@ FR = [
     ("unknown effort", "effort inconnu pour"), ("recommendation kept", "recommandation retenue"),
     ("Numbers separated by commas, \"all\", or Enter for the default", "Numéros séparés par des virgules, « tout », ou Entrée pour le défaut"),
     ("(default)", "(défaut)"), ("Code host (PR/MR)?", "Hébergeur de code (PR/MR) ?"), ("Ticket tool?", "Outil de tickets ?"),
-    ("Design platform?", "Plateforme de design ?"), ("None / other", "Aucun / autre"), ("(desktop app)", "(appli de bureau)"),
+    ("Design platform?", "Plateforme de design ?"), ("(desktop app)", "(appli de bureau)"),
     ("not logged in", "non connecté"), ("missing", "manquant"), ("→ run: ", "→ lance : "), (": add ", " : ajouter "), ("Add the ", "Ajouter le MCP "),
     (" MCP to Claude Code", " à Claude Code"),
     ("Rico never edits your AI tools' settings itself. Then sign in once from the AI tool (OAuth) and rerun `rico connect`.",
@@ -86,8 +86,12 @@ FR = [
     ("Official MCP: ", "MCP officiel : "), ("Use the official MCP ", "Utiliser le MCP officiel "), ("Then sign in once from the AI tool (OAuth).", "Connecte-toi ensuite une fois depuis l'outil IA (OAuth)."),
     ("Direct access:", "Accès direct :"), ("Add the MCP ", "Ajouter le MCP "), (", backup first)", ", sauvegarde avant)"), (" to ", " à "),
 
-    ("create a personal token, then put", "crée un jeton personnel, puis mets"), (" — you can go through it: ", " — tu peux passer par lui : "), (" then ", " puis "),
-    (" — you can go through the API: ", " — tu peux passer par l'API : "), ("Once it is set up, tell Rico: ", "Une fois en place, préviens Rico : "),
+    ("You can go through one of these ways yourself. Once it is set up, tell Rico: ", "Tu peux passer par l'une de ces voies toi-même. Une fois en place, préviens Rico : "),
+    ("(shell profile or keychain, never in .rico)", "(profil shell ou trousseau, jamais dans .rico)"), ("token in ", "jeton dans "), (", then ", ", puis "),
+    ("No known direct access for this tool.", "Aucun accès direct connu pour cet outil."), ("Other (you name it)", "Autre (tu le nommes)"), ("None", "Aucun"),
+    ("Name of the tool", "Nom de l'outil"), ("How can agents reach it? Fill what applies, Enter to skip.", "Comment les agents y accèdent ? Remplis ce qui s'applique, Entrée pour passer."),
+    ("MCP name already configured", "Nom du MCP déjà configuré"), ("CLI command", "Commande CLI"), ("API base URL", "URL de base de l'API"),
+    ("Environment variable holding the token", "Variable d'environnement qui contient le jeton"),
     ("Not added: once you add it, tell Rico: ", "Non ajouté : une fois ajouté, préviens Rico : "), ("in your shell profile (or the keychain). Never in .rico.", "dans ton profil shell (ou le trousseau). Jamais dans .rico."), ("rebuilt, ", "recompilé, "), (" new links, ", " nouveaux liens, "), (" dead links removed.", " liens morts retirés."),
     ("No project. Run `rico init` in a repo.", "Aucun projet. Lance `rico init` dans un dépôt."), ("dead links: ", "liens morts : "),
     ("own agents", "agents propres"), ("generic agents", "agents génériques"), ("scope ", "portée "), ("To remove: ", "À retirer : "),
@@ -891,30 +895,58 @@ def offer_mcp(cfg, name, spec, have):
     return any(h in have for h in cfg["harnesses"])
 
 
+def access_ready(way):
+    if "cli" in way and not (shutil.which(way["cli"]) and not subprocess.run(way.get("check", [way["cli"], "--version"]), capture_output=True).returncode):
+        return False
+    return not ("token" in way and not os.environ.get(way["token"]))
+
+
+def describe(way):
+    parts = []
+    if "cli" in way:
+        parts.append(f"CLI `{way['cli']}`" + (f" (`{way['install']}`" + (f", then `{way['login']}`" if way.get("login") else "") + ")" if way.get("install") else ""))
+    if "api" in way:
+        parts.append(f"API {way['api']}")
+    if "token" in way:
+        parts.append(f"token in `${way['token']}` (shell profile or keychain, never in .rico)")
+    return " + ".join(parts)
+
+
 def setup_access(info):
-    """Last resort: only inform about the CLI or API token path; nothing is installed. Returns the access description."""
-    acc = dict(info.get("access", {}))
-    ready = True
-    if "cli" in acc:
-        cli = acc["cli"]
-        ok = bool(shutil.which(cli)) and not subprocess.run(acc["check"], capture_output=True).returncode
-        ready &= ok
-        say(f"  {'✓' if ok else '○'} CLI {cli}" + ("" if ok else f" — you can go through it: `{acc['install']}` then `{acc['login']}`"))
-    if "token" in acc:
-        var = acc["token"]
-        ok = bool(os.environ.get(var))
-        ready &= ok
-        say(f"  {'✓' if ok else '○'} {var}" + ("" if ok else f" — you can go through the API: create a personal token, then put `export {var}=…` in your shell profile (or the keychain). Never in .rico."))
+    """Last resort: only inform about the possible ways (CLI, API token…); nothing is installed."""
+    ways = info.get("access", [])
+    ready = [w for w in ways if access_ready(w)]
+    for w in ways:
+        say(f"  {'✓' if w in ready else '○'} {describe(w)}")
+    if not ways:
+        say("  No known direct access for this tool.")
     if not ready:
-        say("  Once it is set up, tell Rico: `rico connect`.")
-    acc["ready"] = ready
-    return acc
+        say("  You can go through one of these ways yourself. Once it is set up, tell Rico: `rico connect`.")
+    return {"ways": ways, "using": ready[0] if ready else None, "ready": bool(ready)}
+
+
+def ask_other(kind):
+    """A tool missing from the catalog: the user names it and says how it is reached."""
+    label = ask(f"  Name of the tool ({kind})", "")
+    if not label:
+        return None
+    say("  How can agents reach it? Fill what applies, Enter to skip.")
+    mcp = ask("  MCP name already configured", "")
+    cli = ask("  CLI command", "")
+    api = ask("  API base URL", "")
+    token = ask("  Environment variable holding the token", "")
+    way = {k: v for k, v in (("cli", cli), ("api", api), ("token", token)) if v}
+    return {"label": label, "keywords": [label.lower()] + ([mcp.lower()] if mcp else []), "access": [way] if way else []}
 
 
 def connect_one(cfg, kind, key):
-    info = INTEGRATIONS[kind][key]
     if key == "none":
         return {"tool": key}
+    info = INTEGRATIONS[kind][key]
+    if key == "other":
+        info = ask_other(kind) or cfg.get("integrations", {}).get(kind, {}).get("custom")
+        if not info:
+            return {"tool": "none"}
     repo = Path(cfg["repo"])
     say(f"\n  {info['label']}")
     matches = [m for m in existing_mcps(repo) if any(w in (m[1] + json.dumps(m[2])).lower() for w in info.get("keywords", []))]
@@ -926,7 +958,7 @@ def connect_one(cfg, kind, key):
         if confirm(f"  Use the existing MCP {name}?"):
             spec = next(m[2] for m in matches if m[1] == name)
             ready = offer_mcp(cfg, name, spec, tools)
-            return {"tool": key, "via": "mcp", "name": name, "ready": ready}
+            return {"tool": key, "via": "mcp", "name": name, "ready": ready, **({"custom": info} if key == "other" else {})}
     # 2. official MCP of the tool
     if "mcp" in info:
         m = info["mcp"]
@@ -937,7 +969,10 @@ def connect_one(cfg, kind, key):
             return {"tool": key, "via": "mcp", "name": m["name"], "ready": ready}
     # 3. direct access (CLI or API token)
     say("  Direct access:")
-    return {"tool": key, "via": "access", **setup_access(info)}
+    rec = {"tool": key, "via": "access", **setup_access(info)}
+    if key == "other":
+        rec["custom"] = info
+    return rec
 
 
 def write_integrations(cfg):
@@ -946,12 +981,11 @@ def write_integrations(cfg):
              "Generated by `rico connect`. Agents use these tools, GET-only unless a skill step validated by the user says otherwise.", ""]
     for kind, title in (("code", "Code host"), ("tickets", "Tickets"), ("design", "Design")):
         rec = cfg["integrations"].get(kind, {"tool": "none"})
-        info = INTEGRATIONS[kind].get(rec["tool"], {})
+        info = rec.get("custom") or INTEGRATIONS[kind].get(rec["tool"], {})
         if rec.get("via") == "mcp":
             how = f"MCP `{rec['name']}`"
         elif rec.get("via") == "access":
-            how = " · ".join(x for x in (f"CLI `{rec['cli']}`" if rec.get("cli") else "",
-                                          f"API {rec['api']} with token `${rec['token']}`" if rec.get("api") else "") if x) or "none"
+            how = describe(rec["using"]) if rec.get("using") else " or ".join(describe(w) for w in rec.get("ways", [])) or "none"
         else:
             how = "none: ask the user"
         extra = f" · key format `{info['key']}`" if "key" in info else ""

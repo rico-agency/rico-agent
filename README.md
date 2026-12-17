@@ -155,4 +155,10 @@ Add rules to any agent or skill without touching Rico: `rico extend <name>` (thi
 
 ## Integrations
 
-`rico connect` (also run by `rico init`) sets the code host (GitHub with `gh`, GitLab with `glab`), the ticket tool (Jira, Linear, Notion, GitHub or GitLab issues) and the design platform (Figma remote or desktop). It checks each CLI and its login, and the MCP in each chosen AI tool, then prints what is missing (Claude Code: offers to run `claude mcp add`). Rico never edits your AI tool configs itself. The choice is written to `.rico/INTEGRATIONS.md`, read by every agent. New tools: add them to `config/integrations.json`.
+`rico connect` (also run by `rico init`) sets, per project, the code host (GitHub, GitLab, Bitbucket…), the ticket tool (Jira, Linear, Notion, issues…) and the design platform (Figma…), or any other tool you name. For each one, in this order:
+
+1. an MCP already configured in one of your AI tools → reuse it (and offer to add it to the others);
+2. the tool's official MCP → offered, added only on your yes, after a backup of the config file;
+3. direct access (CLI, API + token) → information only: Rico lists the ways, installs nothing, and you run `rico connect` again once it is set up.
+
+The result is written to `.rico/INTEGRATIONS.md`, read by every agent; a tool not set up yet is marked so agents ask you instead of trying to install it. Tokens stay in your shell profile or keychain, never in `.rico`. New tools or ways: add them to `config/integrations.json`.
