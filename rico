@@ -45,7 +45,7 @@ def tpath(path, repo=None):
 
 
 # Slash commands the AI tool ships itself and that share a name with a Rico command (checked in the tool's docs).
-BUILTIN_NAMES = {"claude": ("plan", "review", "feedback")}
+BUILTIN_NAMES = {"claude": ("plan", "review", "feedback", "status")}
 # How "rerun the same agent with its session ID" is done in each AI tool (appended to the skills).
 RERUN_NOTES = {"claude": ("\n\n## In Claude Code\n\nAn agent's \"session ID\" is its agent ID. To rerun the same agent, continue it with "
                           "`SendMessage` to that ID: starting the agent again creates a new one with an empty context.\n")}
