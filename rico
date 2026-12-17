@@ -79,7 +79,14 @@ FR = [
     (" MCP to Claude Code", " à Claude Code"),
     ("Rico never edits your AI tools' settings itself. Then sign in once from the AI tool (OAuth) and rerun `rico connect`.",
      "Rico ne modifie jamais lui-même les réglages de tes outils IA. Connecte-toi ensuite une fois depuis l'outil IA (OAuth) et relance `rico connect`."),
-    ("Saved: ", "Enregistré : "), ("rebuilt, ", "recompilé, "), (" new links, ", " nouveaux liens, "), (" dead links removed.", " liens morts retirés."),
+    ("Saved: ", "Enregistré : "),
+    ("Order: MCP already installed → official MCP of the tool → direct access (CLI or token). Nothing is added without your yes.",
+     "Ordre : MCP déjà installé → MCP officiel de l'outil → accès direct (CLI ou jeton). Rien n'est ajouté sans ton oui."),
+    ("MCP found: ", "MCP trouvé : "), ("Use the existing MCP ", "Utiliser le MCP existant "), ("No MCP found.", "Aucun MCP trouvé."),
+    ("Official MCP: ", "MCP officiel : "), ("Use the official MCP ", "Utiliser le MCP officiel "), ("Then sign in once from the AI tool (OAuth).", "Connecte-toi ensuite une fois depuis l'outil IA (OAuth)."),
+    ("Direct access:", "Accès direct :"), ("Add the MCP ", "Ajouter le MCP "), (", backup first)", ", sauvegarde avant)"), (" to ", " à "),
+    (" missing. Install it (", " manquant. L'installer ("), (" not logged in. Log in now (", " non connecté. Se connecter maintenant ("),
+    ("create a personal token, then put", "crée un jeton personnel, puis mets"), ("in your shell profile (or the keychain). Never in .rico.", "dans ton profil shell (ou le trousseau). Jamais dans .rico."), ("rebuilt, ", "recompilé, "), (" new links, ", " nouveaux liens, "), (" dead links removed.", " liens morts retirés."),
     ("No project. Run `rico init` in a repo.", "Aucun projet. Lance `rico init` dans un dépôt."), ("dead links: ", "liens morts : "),
     ("own agents", "agents propres"), ("generic agents", "agents génériques"), ("scope ", "portée "), ("To remove: ", "À retirer : "),
     ("Remove? (the project's ~/.rico folder is kept)", "Je retire ? (le dossier ~/.rico du projet est gardé)"), ("Removed. Data kept in", "Retiré. Données gardées dans"),
@@ -755,36 +762,105 @@ def cmd_extend(args):
 
 # ---------- integrations ----------
 
-MCP_CONFIGS = {
-    "opencode": ["~/.config/opencode/opencode.json", "~/.config/opencode/opencode.jsonc"],
-    "claude": ["~/.claude.json", "~/.claude/settings.json"],
-    "codex": ["~/.codex/config.toml"],
-    "antigravity": ["~/.gemini/antigravity/mcp_config.json"],
-}
+def _json(path):
+    try:
+        text = path.read_text()
+    except OSError:
+        return None
+    try:
+        return json.loads(text)
+    except ValueError:
+        return json.loads(re.sub(r"^\s*//.*$", "", text, flags=re.M)) if "//" in text else None
 
 
-def mcp_present(harness, mcp, repo):
-    files = [Path(f).expanduser() for f in MCP_CONFIGS[harness]]
-    files += [repo / n for n in ("opencode.json", ".mcp.json", ".codex/config.toml")]
-    for f in files:
-        try:
-            text = f.read_text()
-        except OSError:
-            continue
-        names = [mcp["name"]] + mcp.get("aliases", [])
-        if mcp["url"] in text or any(re.search(rf'["\[.]{re.escape(n)}["\]]', text) for n in names):
-            return True
-    return False
+def _servers(d):
+    """Flatten {name: spec} where spec has url or command (one nested level allowed)."""
+    out = {}
+    for k, v in (d or {}).items():
+        if isinstance(v, dict) and any(x in v for x in ("url", "serverUrl", "command")):
+            out[k] = v
+        elif isinstance(v, dict):
+            out.update({kk: vv for kk, vv in v.items() if isinstance(vv, dict) and any(x in vv for x in ("url", "serverUrl", "command"))})
+    return out
 
 
-def mcp_snippet(harness, mcp):
-    n, u = mcp["name"], mcp["url"]
+def mcp_files(h, repo):
     return {
-        "opencode": f'opencode.json → "mcp": {{ "{n}": {{ "type": "remote", "url": "{u}" }} }}',
-        "claude": f"claude mcp add --transport http --scope user {n} {u}",
-        "codex": f'~/.codex/config.toml → [mcp_servers.{n}]\n      url = "{u}"',
-        "antigravity": f'mcp_config.json → "mcpServers": {{ "{n}": {{ "serverUrl": "{u}" }} }}',
-    }[harness]
+        "opencode": [HOME / ".config/opencode/opencode.json", HOME / ".config/opencode/opencode.jsonc", repo / "opencode.json"],
+        "claude": [HOME / ".claude.json", repo / ".mcp.json"],
+        "codex": [HOME / ".codex/config.toml"],
+        "antigravity": [HOME / ".gemini/antigravity/mcp_config.json"],
+    }[h]
+
+
+def existing_mcps(repo):
+    """[(tool, name, normalized spec, file)] for every MCP already configured in any AI tool."""
+    found = []
+    for h in HARNESSES:
+        for f in mcp_files(h, repo):
+            if h == "codex":
+                try:
+                    import tomllib
+                    servers = tomllib.loads(f.read_text()).get("mcp_servers", {})
+                except Exception:
+                    continue
+            else:
+                d = _json(f)
+                if not d:
+                    continue
+                if h == "opencode":
+                    servers = _servers(d.get("mcp"))
+                else:
+                    servers = _servers(d.get("mcpServers"))
+                    if h == "claude":
+                        servers.update(_servers((d.get("projects", {}).get(str(repo)) or {}).get("mcpServers")))
+            for name, spec in servers.items():
+                found.append((h, name, normalize(spec), f))
+    return found
+
+
+def normalize(spec):
+    if spec.get("url") or spec.get("serverUrl"):
+        return {"url": spec.get("url") or spec.get("serverUrl")}
+    cmd = spec.get("command")
+    cmd = cmd if isinstance(cmd, list) else [cmd] + list(spec.get("args", []))
+    return {"command": cmd, "env": spec.get("environment") or spec.get("env") or {}}
+
+
+def backup(f):
+    if f.exists():
+        shutil.copy2(f, f.with_name(f.name + time.strftime(".rico-backup-%Y%m%d%H%M%S")))
+
+
+def add_mcp(h, name, spec):
+    """Add one MCP entry to an AI tool's user config, after a backup. Returns a message."""
+    url, cmd, env = spec.get("url"), spec.get("command"), spec.get("env", {})
+    if h == "claude" and shutil.which("claude"):
+        args = ["claude", "mcp", "add", "--scope", "user"]
+        args += ["--transport", "http", name, url] if url else [*sum([["-e", f"{k}={v}"] for k, v in env.items()], []), name, "--", *cmd]
+        return "ok" if subprocess.run(args).returncode == 0 else "failed"
+    f = mcp_files(h, Path("."))[0]
+    if h == "codex":
+        backup(f)
+        block = f'\n[mcp_servers.{name}]\n' + (f'url = "{url}"\n' if url else
+                f'command = "{cmd[0]}"\nargs = {json.dumps(cmd[1:])}\n' + (f"env = {{ {', '.join(f'{k} = {json.dumps(v)}' for k, v in env.items())} }}\n" if env else ""))
+        f.parent.mkdir(parents=True, exist_ok=True)
+        with f.open("a") as fh:
+            fh.write(block)
+        return "ok"
+    d = _json(f) if f.exists() else {}
+    if d is None:
+        return f"{f} could not be read: add it by hand"
+    backup(f)
+    if h == "opencode":
+        entry = {"type": "remote", "url": url} if url else {"type": "local", "command": cmd, "environment": env}
+        d.setdefault("mcp", {})[name] = entry
+    else:
+        entry = {"serverUrl": url} if (url and h == "antigravity") else {"type": "http", "url": url} if url else {"command": cmd[0], "args": cmd[1:], "env": env}
+        d.setdefault("mcpServers", {})[name] = entry
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+    return "ok"
 
 
 def remote_host(repo):
@@ -794,77 +870,101 @@ def remote_host(repo):
 
 
 def pick(kind, question, default):
-    opts = list(INTEGRATIONS[kind])
-    keys = choose(question, [(k, INTEGRATIONS[kind][k]["label"]) for k in opts], [default])
+    keys = choose(question, [(k, v["label"]) for k, v in INTEGRATIONS[kind].items()], [default])
     return keys[0] if keys else default
 
 
-def check_integrations(cfg):
-    repo, rows, todo = Path(cfg["repo"]), [], []
-    for kind in ("code", "tickets", "design"):
-        key = cfg["integrations"].get(kind, "none")
-        info = INTEGRATIONS[kind].get(key, {})
-        if key == "none":
-            rows.append((kind, "none", "—"))
+def offer_mcp(cfg, name, spec, have):
+    """Add an MCP to the chosen AI tools that do not have it yet, each on approval."""
+    for h in cfg["harnesses"]:
+        if h in have:
             continue
-        if "cli" in info:
-            cli = INTEGRATIONS["code"].get("github" if info["cli"] == "gh" else "gitlab")
-            if not shutil.which(info["cli"]):
-                rows.append((kind, info["label"], f"✗ {info['cli']} missing"))
-                todo.append(cli["install"])
-            elif subprocess.run(cli["auth"], capture_output=True).returncode:
-                rows.append((kind, info["label"], f"✗ {info['cli']} not logged in"))
-                todo.append(cli["login"])
-            else:
-                rows.append((kind, info["label"], f"✓ {info['cli']}"))
-        if "mcp" in info:
-            for h in cfg["harnesses"]:
-                ok = mcp_present(h, info["mcp"], repo)
-                rows.append((kind, f"{info['label']} · {LABELS[h]}", "✓ MCP" if ok else "✗ MCP missing"))
-                if not ok:
-                    todo.append((h, info["mcp"]))
-    return rows, todo
+        where = "claude mcp add" if h == "claude" and shutil.which("claude") else str(mcp_files(h, Path("."))[0])
+        if confirm(f"  Add the MCP {name} to {LABELS[h]} ({where}, backup first)?", False):
+            say(f"    {add_mcp(h, name, spec)}")
+
+
+def setup_access(info):
+    """Last resort: CLI or API token. Returns the access description."""
+    acc = info.get("access", {})
+    if "cli" in acc:
+        cli = acc["cli"]
+        if not shutil.which(cli) and confirm(f"  {cli} missing. Install it ({acc['install']})?", False):
+            subprocess.run(acc["install"].split())
+        if shutil.which(cli) and subprocess.run(acc["check"], capture_output=True).returncode:
+            if sys.stdin.isatty() and confirm(f"  {cli} not logged in. Log in now ({acc['login']})?", False):
+                subprocess.run(acc["login"].split())
+        ok = shutil.which(cli) and not subprocess.run(acc["check"], capture_output=True).returncode
+        say(f"  {'✓' if ok else '✗'} CLI {cli}")
+    if "token" in acc:
+        var = acc["token"]
+        say(f"  {'✓' if os.environ.get(var) else '✗'} {var}"
+            + ("" if os.environ.get(var) else f" — create a personal token, then put `export {var}=…` in your shell profile (or the keychain). Never in .rico."))
+    return acc
+
+
+def connect_one(cfg, kind, key):
+    info = INTEGRATIONS[kind][key]
+    if key == "none":
+        return {"tool": key}
+    repo = Path(cfg["repo"])
+    say(f"\n  {info['label']}")
+    matches = [m for m in existing_mcps(repo) if any(w in (m[1] + json.dumps(m[2])).lower() for w in info.get("keywords", []))]
+    # 1. existing MCP
+    names = list(dict.fromkeys(m[1] for m in matches))
+    for name in names:
+        tools = [m[0] for m in matches if m[1] == name]
+        say(f"  MCP found: {name} ({', '.join(LABELS[h] for h in tools)})")
+        if confirm(f"  Use the existing MCP {name}?"):
+            spec = next(m[2] for m in matches if m[1] == name)
+            offer_mcp(cfg, name, spec, tools)
+            return {"tool": key, "via": "mcp", "name": name}
+    # 2. official MCP of the tool
+    if "mcp" in info:
+        m = info["mcp"]
+        say(("  No MCP found. " if not names else "  ") + f"Official MCP: {m['name']} ({m['url']})")
+        if confirm(f"  Use the official MCP {m['name']}?"):
+            offer_mcp(cfg, m["name"], {"url": m["url"]}, [])
+            say("  Then sign in once from the AI tool (OAuth).")
+            return {"tool": key, "via": "mcp", "name": m["name"]}
+    # 3. direct access (CLI or API token)
+    say("  Direct access:")
+    return {"tool": key, "via": "access", **setup_access(info)}
 
 
 def write_integrations(cfg):
     home = DATA / cfg["project"]
     lines = [f"# Integrations — {cfg['project']}", "",
-             "Generated by `rico connect`. Agents read it to know which tools to use; reads are always GET-only unless a skill step validated by the user says otherwise.", ""]
+             "Generated by `rico connect`. Agents use these tools, GET-only unless a skill step validated by the user says otherwise.", ""]
     for kind, title in (("code", "Code host"), ("tickets", "Tickets"), ("design", "Design")):
-        key = cfg["integrations"].get(kind, "none")
-        info = INTEGRATIONS[kind].get(key, {})
-        how = f"CLI `{info['cli']}`" if "cli" in info else f"MCP `{info['mcp']['name']}`" if "mcp" in info else "none: ask the user"
+        rec = cfg["integrations"].get(kind, {"tool": "none"})
+        info = INTEGRATIONS[kind].get(rec["tool"], {})
+        if rec.get("via") == "mcp":
+            how = f"MCP `{rec['name']}`"
+        elif rec.get("via") == "access":
+            how = " · ".join(x for x in (f"CLI `{rec['cli']}`" if rec.get("cli") else "",
+                                          f"API {rec['api']} with token `${rec['token']}`" if rec.get("api") else "") if x) or "none"
+        else:
+            how = "none: ask the user"
         extra = f" · key format `{info['key']}`" if "key" in info else ""
-        lines.append(f"- **{title}**: {info.get('label', key)} — {how}{extra}")
+        lines.append(f"- **{title}**: {info.get('label', rec['tool'])} — {how}{extra}")
+    lines += ["", "Git itself (branch, commit, push) always uses the local `git`."]
     (home / "INTEGRATIONS.md").write_text("\n".join(lines) + "\n")
 
 
 def connect(cfg):
     say("\n── Integrations")
-    cur = cfg.get("integrations", {})
-    cfg["integrations"] = {
-        "code": pick("code", "Code host (PR/MR)?", cur.get("code", remote_host(Path(cfg["repo"])))),
+    say("  Order: MCP already installed → official MCP of the tool → direct access (CLI or token). Nothing is added without your yes.")
+    cur = {k: (v if isinstance(v, str) else v.get("tool")) for k, v in cfg.get("integrations", {}).items()}
+    choice = {
+        "code": pick("code", "Code host (PR/MR)?", cur.get("code") or remote_host(Path(cfg["repo"]))),
         "tickets": pick("tickets", "Ticket tool?", cur.get("tickets", "none")),
         "design": pick("design", "Design platform?", cur.get("design", "none")),
     }
-    rows, todo = check_integrations(cfg)
-    for kind, what, state in rows:
-        say(f"  {kind:8} {what:34} {state}")
-    for item in todo:
-        if isinstance(item, str):
-            say(f"  → run: {item}")
-            continue
-        h, mcp = item
-        snippet = mcp_snippet(h, mcp)
-        if h == "claude" and shutil.which("claude") and confirm(f"  Add the {mcp['name']} MCP to Claude Code ({snippet})?", False):
-            subprocess.run(snippet.split())
-        else:
-            say(f"  → {LABELS[h]}: add {snippet}")
-    if todo:
-        say("  Rico never edits your AI tools' settings itself. Then sign in once from the AI tool (OAuth) and rerun `rico connect`.")
+    cfg["integrations"] = {k: connect_one(cfg, k, v) for k, v in choice.items()}
     write_integrations(cfg)
     save_cfg(cfg)
-    say(f"  Saved: {DATA / cfg['project'] / 'INTEGRATIONS.md'}")
+    say(f"\n  Saved: {DATA / cfg['project'] / 'INTEGRATIONS.md'}")
 
 
 def cmd_connect(args):
