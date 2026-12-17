@@ -18,6 +18,7 @@ Working folder: `.rico/tickets/<KEY>/` (`REFINEMENT.md`, `ANALYSIS.md`, `PLAN.md
 
 ## 1. Starting point
 
+- Spec Driven Development mode (see the "Workflow mode" section below, if present): the starting point is the validated `.rico/specs/<feature>/SPEC.md`, not the refinement. No validated spec for the ticket: say so and propose `/spec <KEY>` first. Each plan step cites the `R-n` it implements, and every `R-n` of the change has a step.
 - If `REFINEMENT.md` exists: list the questions still `open` or `deferred`, with the chosen assumption and the affected step. If the ticket was sliced into several stories, ask which one to build and respect its order (`after: …`): a sequential story whose previous one is not done is flagged before continuing.
 - If `REFINEMENT.md` does not exist (and no `PLAN.md`): say so, then single question "No refinement for this ticket": "Do the refinement first" (run the `refinement` skill, steps 1 to 4, then come back here with the chosen story), "Analyze directly" (step 2 below), "Stop". Recommend the refinement if the ticket looks big, vague or multi-zone.
 - If `PLAN.md` exists: show it and propose to resume at the first step not done, without rerunning the framing.

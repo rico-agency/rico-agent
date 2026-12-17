@@ -162,3 +162,10 @@ Add rules to any agent or skill without touching Rico: `rico extend <name>` (thi
 3. direct access (CLI, API + token) → information only: Rico lists the ways, installs nothing, and you run `rico connect` again once it is set up.
 
 The result is written to `.rico/INTEGRATIONS.md`, read by every agent; a tool not set up yet is marked so agents ask you instead of trying to install it. Tokens stay in your shell profile or keychain, never in `.rico`. New tools or ways: add them to `config/integrations.json`.
+
+## Way of working
+
+Chosen right after the language at `rico init`, changed any time with `rico mode [agentic|sdd]`.
+
+- **Agentic workflow**: the ticket is the source; `/refinement` → `/plan` → `/do` → review → `/pr`. Working files are disposable after delivery.
+- **Spec Driven Development**: the spec is the source of truth and lives on in `.rico/specs/<feature>/SPEC.md` (requirements `R-n` with acceptance criteria). `/spec` (po writes, analyst checks, you validate) → `/plan` (each step cites its `R-n`) → `/do` → review against the spec → acceptance testing from the criteria → `/pr` (lists the `R-n`). Same agents; the rules of `src/modes/sdd.md` are added to each of them.

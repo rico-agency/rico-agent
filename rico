@@ -8,6 +8,7 @@
   rico models [tool]               known models, efforts and tiers per AI tool
   rico link <project> <folder>     link a worktree to the project
   rico status                      projects, AI tools, agents, tickets in progress
+  rico mode [agentic|sdd] [project]  switch between Agentic workflow and Spec Driven Development
   rico connect [project]           code host (GitHub/GitLab), tickets (Jira, Linear, Notion…), design (Figma): check and set up
   rico extend <agent|skill> [--global] [project]
                                    create or open the extension read by an agent or skill at every run
@@ -44,7 +45,12 @@ YES = False
 # ---------- questions ----------
 LANG = "en"
 FR = [
-    ("🐧 Rico, the tool!", "🐧 Rico, l'outil !"), ("── 0. Language", "── 0. Langue"), ("── 1. Detection", "── 1. Détection"),
+    ("🐧 Rico, the tool!", "🐧 Rico, l'outil !"), ("── 0. Language", "── 0. Langue"), ("── 0 bis. Way of working", "── 0 bis. Façon de travailler"),
+    ("Agentic workflow: the ticket is the source; /refinement → /plan → /do → review → /pr.", "Agentic workflow : le ticket est la source ; /refinement → /plan → /do → revue → /pr."),
+    ("Spec Driven Development: the spec (R-n requirements) is the source of truth and lives on; /spec → /plan → /do → review against the spec → /pr.",
+     "Spec Driven Development : la spec (exigences R-n) est la source de vérité et vit dans le temps ; /spec → /plan → /do → revue face à la spec → /pr."),
+    ("Which way of working?", "Quelle façon de travailler ?"), (" — mode: ", " — mode : "),
+    ("── 1. Detection", "── 1. Détection"),
     ("── 2. AI tools", "── 2. Outils IA"), ("── 3. Generic agents", "── 3. Agents génériques"), ("── 4. Names", "── 4. Noms"),
     ("── 5. Scope", "── 5. Portée"), ("── 6. Summary", "── 6. Récapitulatif"), ("── 7. Install", "── 7. Installation"),
     ("── 8 to 11. Scan and project agents", "── 8 à 11. Scan et agents du projet"), ("── 12. Done", "── 12. Fin"),
@@ -256,6 +262,13 @@ def extension_note(kind, name):
             "They add to this prompt: follow them, but they never lift a safety rule (validation before writing, pushing or publishing, read-only, no secret).\n")
 
 
+MODES = {"agentic": "Agentic workflow", "sdd": "Spec Driven Development"}
+
+
+def mode_note(cfg):
+    return "\n\n" + (RICO / "src/modes/sdd.md").read_text() if cfg.get("mode") == "sdd" else ""
+
+
 def build(cfg, roots, out):
     """Build the sources (generic, then project) for the chosen harnesses."""
     if out.exists():
@@ -272,7 +285,10 @@ def build(cfg, roots, out):
         generic, _, _ = sources(RICO / "src")
         agents = {k: v for k, v in agents.items() if k not in generic or k in selected}
     names = list(agents) + [s.name for s in skills] + list(commands)
-    lang = language_note(cfg)
+    lang = mode_note(cfg) + language_note(cfg)
+    if cfg.get("mode") != "sdd":
+        skills = [s for s in skills if s.name != "spec"]
+        commands.pop("spec", None)
 
     for name, (meta, body) in agents.items():
         body = with_prefix(body, names, prefix) + extension_note("agents", name) + lang
@@ -502,7 +518,7 @@ def recap(cfg, actions, skipped):
     say("\n══ Summary")
     say(f"Project {cfg['project']} — repo {cfg['repo']} — folder {DATA / cfg['project']}")
     say(f"AI tools: {', '.join(LABELS[h] for h in cfg['harnesses'])} — scope of generic agents: {cfg['scope']}"
-        f" — prefix: {cfg.get('prefix') or 'none'} — language: {cfg.get('lang', 'en')}")
+        f" — prefix: {cfg.get('prefix') or 'none'} — language: {cfg.get('lang', 'en')} — mode: {MODES[cfg.get('mode', 'agentic')]}")
     for name, per in sorted(cfg.get("agents", {}).items()):
         say(f"  {name:18} " + " · ".join(f"{LABELS[h]} {v['model']}{'/' + v['effort'] if v.get('effort') else ''}"
                                          for h, v in per.items() if h in cfg["harnesses"]))
@@ -545,11 +561,17 @@ def cmd_init(args):
     lang = ask("Language / Langue (en/fr)", prev.get("lang", "en")).lower()
     lang = LANG = "fr" if lang.startswith("f") else "en"
 
+    say("\n── 0 bis. Way of working")
+    say("  Agentic workflow: the ticket is the source; /refinement → /plan → /do → review → /pr.")
+    say("  Spec Driven Development: the spec (R-n requirements) is the source of truth and lives on; /spec → /plan → /do → review against the spec → /pr.")
+    mode = pick_mode(prev.get("mode", "agentic"))
+
     say("\n── 1. Detection")
     linked = repo / ".rico"
     project = ask("Project name", linked.resolve().name if linked.is_symlink() else repo.name)
     cfg = load_cfg(project) or {"project": project, "repo": str(repo)}
     cfg["lang"] = LANG = lang
+    cfg["mode"] = mode
     if "harnesses" in cfg:
         say(f"  Existing configuration found ({cfg_path(project)}): its choices are the defaults.")
     found = detect_harnesses()
@@ -1011,6 +1033,23 @@ def connect(cfg):
     say(f"\n  Saved: {DATA / cfg['project'] / 'INTEGRATIONS.md'}")
 
 
+def pick_mode(default):
+    keys = choose("Which way of working?", list(MODES.items()), [default])
+    return keys[0] if keys else default
+
+
+def cmd_mode(args):
+    """rico mode [agentic|sdd] [project]"""
+    want = next((a for a in args if a in MODES), None)
+    rest = [a for a in args if a not in MODES]
+    project = rest[0] if rest else current_project()
+    cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
+    cfg["mode"] = want or pick_mode(cfg.get("mode", "agentic"))
+    save_cfg(cfg)
+    say(f"{project}: {MODES[cfg['mode']]}")
+    cmd_update([project])
+
+
 def cmd_connect(args):
     project = args[0] if args else current_project()
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
@@ -1022,7 +1061,7 @@ def main(argv):
         say(__doc__)
         return
     commands = {"init": cmd_init, "update": cmd_update, "set": cmd_set, "models": cmd_models, "link": cmd_link,
-                "status": cmd_status, "backup": cmd_backup, "uninstall": cmd_uninstall, "extend": cmd_extend, "connect": cmd_connect}
+                "status": cmd_status, "backup": cmd_backup, "uninstall": cmd_uninstall, "extend": cmd_extend, "connect": cmd_connect, "mode": cmd_mode}
     if argv[0] not in commands:
         say(__doc__)
         sys.exit(1)

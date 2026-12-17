@@ -18,6 +18,7 @@ Read `.rico/tickets/<KEY>/` and git, then show the state and the stage to resume
 
 | State | Next stage |
 |---|---|
+| Spec Driven Development mode, no validated spec for the ticket | spec (`spec` skill) |
 | no `PLAN.md` | plan |
 | `PLAN.md` without `baseline_revision` | plan (validation) |
 | steps not `done` | do |
