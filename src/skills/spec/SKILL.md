@@ -1,14 +1,14 @@
 ---
 name: spec
-description: Spec Driven Development — creates or updates the spec of a feature (numbered requirements R-n with checkable acceptance criteria) before any plan or code; po writes it, analyst checks it against the other specs and the D-n decisions, the user validates; `import` builds the specs of what already exists from the documents and the code. Use when the user runs /spec, or asks to write, update or check a spec, in a project in Spec Driven Development mode.
-argument-hint: "<TICKET-KEY | need in a sentence> [feature]  |  import [folder or file]"
+description: Spec Driven Development — creates or updates the spec of a feature (numbered requirements R-n with checkable acceptance criteria) before any plan or code; po writes it, analyst checks it against the other specs and the D-n decisions, the user validates; `import` builds the specs of what already exists from the documents and the code; `audit` compares the code to a validated spec and lists the drift; `product` writes what all specs share (vision, users, non-functional requirements, glossary). Use when the user runs /spec, or asks to write, update or check a spec, in a project in Spec Driven Development mode.
+argument-hint: "<TICKET-KEY | need in a sentence> [feature]  |  import [folder or file]  |  audit [feature]  |  product"
 ---
 
 # Spec
 
 Every question offers "Validate", "Correct", "Stop", at most one specific option, and a free "Other" field. Agents cannot ask questions: they write them at the top of their output, the main session asks, then reruns the **same** agent.
 
-Read `.rico/PROJECT.md`, `.rico/INTEGRATIONS.md`, `.rico/ARCHITECTURE.md` and `.rico/specs/INDEX.md` (create it if missing: table `feature | spec | status | tickets`).
+Read `.rico/PROJECT.md`, `.rico/INTEGRATIONS.md`, `.rico/ARCHITECTURE.md`, `.rico/specs/INDEX.md` (create it if missing: table `feature | spec | status | tickets`) and `.rico/specs/PRODUCT.md` if it exists. Without `PRODUCT.md`, everything below works; propose `/spec product` once, in one line, without blocking.
 
 ## 1. Which feature?
 
@@ -61,6 +61,42 @@ Run `po` in "spec" mode with `SOURCES.md` as the need. It writes `SPEC.md` as in
 Steps 3 and 4 as usual. At the validation, show first the contradictions and the `as built` requirements: these are the ones the user must settle. Status after "Validate": `validated (<date>, imported)`; `INDEX.md` updated with the documents used as sources.
 
 End with what was left aside: features not imported, documents under "Not built yet", contradictions kept as open questions.
+
+## Product — what all specs share
+
+Argument `product`. One file, `.rico/specs/PRODUCT.md`, above the features: it is read by every spec and never repeats them.
+
+1. **Draft — `po`** in "product" mode, with the product documents found (PRD, vision, brief, README; the folder given as argument, otherwise the usual places of the import), `.rico/PROJECT.md`, `INDEX.md` and the current `PRODUCT.md` if it exists.
+2. **Check — `analyst`** in "spec check" mode on `PRODUCT.md`: each `N-n` checkable (a measure, a way to verify it), no contradiction with a `D-n` decision or with a validated spec, each glossary term used consistently in the specs (cite the spec that uses another word).
+3. **Validate**: show the vision, the users, the `N-n`, the glossary and the findings. Question "Is the product sheet OK?": "Validate", "Correct", "Stop", plus "Answer the questions". After "Validate": status `validated (<date>)`, then the commit question of step 4.
+
+A change to `PRODUCT.md` later goes the same way; a changed or new `N-n` lists the validated specs it affects, without rewriting them.
+
+## Audit — does the code still do what the spec says?
+
+Argument `audit`, with or without a feature. It runs outside any ticket, on the current branch. Nothing is coded and no spec is changed before the user has settled each drift.
+
+### A1. Which features
+
+The feature given as argument, otherwise question "Which features to audit?" (multiple choice among the `validated` specs of `INDEX.md`; those touched by the most tickets since their last audit recommended first), "Stop". A spec still `draft` is not audited: say so.
+
+### A2. Audit — `analyst`
+
+For each feature, run `analyst` in "spec audit" mode. It writes `.rico/audits/<feature>-<date>.md` and decides nothing.
+
+### A3. Settle each drift
+
+Show the summary (requirements per verdict), then the drifts from most to least severe. For each one, propose which side is right and why (a test, a `D-n` decision, a ticket or a dated source settles it; otherwise say that nothing does). Question "Drift on R-n: <one line>": "Validate" (the proposed side), "Correct" (the other side, or another wording), "Stop", plus "Later" (kept as an open question in the spec, dated). Similar drifts may be asked together, never more than five at once.
+
+- **The spec is right**: the code is to fix. Nothing is fixed here: the drift goes to the list "Code to fix", with a proposed ticket title and the `R-n`; the user creates the tickets, then `/plan`.
+- **The code is right**: the spec is to amend. Collected for A4.
+- **Behavior the spec does not describe**: "Validate" adds a requirement (A4), "Correct" marks it to remove from the code (list "Code to fix"), "Later" keeps it as a question.
+
+### A4. Apply to the spec
+
+If at least one amendment was decided: rerun the same `po` in "spec" mode as amendments (one per decision, source "audit <date>, user decision"), then the same `analyst` in "spec check" on those requirements. Show them, question "Are the amendments OK?", then the commit question of step 4. Log in the spec's "Changes": `audit (<date>): <n> respected, <n> amended, <n> to fix in the code, <n> later`.
+
+End with the lists: code to fix (proposed tickets), amended requirements, questions kept for later, what could not be checked.
 
 ## Amendment
 

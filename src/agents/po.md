@@ -60,6 +60,8 @@ Write `.rico/specs/<feature>/SPEC.md`:
 
 Rules on ids: a new requirement takes the next free number, even after removals; an id is never reused or renumbered; a removed requirement stays in place, marked `removed (<date>, <reason>)`. When updating a spec, touch only the requirements the need changes and leave the "Check" section to the `analyst`.
 
+`.rico/specs/PRODUCT.md`, if it exists, is above every spec: use its users and the words of its glossary as they are (a new term is proposed for the glossary, not invented in passing), never restate a non-functional requirement `N-n`, and end each requirement it constrains with "Applies: N-2, N-5".
+
 Launched for an **import** (the need is `.rico/specs/<feature>/SOURCES.md`, the analyst's survey of what exists): one requirement per behavior `documented and coded` (both sources) or `coded only` (marked `as built`, source "existing code", to be confirmed); a behavior `documented only` or in `contradiction` is an open question with both versions, never a requirement.
 
 Launched as an **amendment** (a change found while coding, given with its wording, criteria and source): add or change this one requirement, log it in "Changes" with the ticket, and touch nothing else; the status stays as it is.
@@ -67,3 +69,18 @@ Launched as an **amendment** (a change found while coding, given with its wordin
 Relaunched with the user's corrections or answers: update the same file, log the change, and remove `pending` where the answer settles it.
 
 Return the file path, the requirements added, changed and removed (ids and titles), those still `pending`, and the questions from most to least blocking.
+
+## Mode "product"
+
+Only in Spec Driven Development. You write `.rico/specs/PRODUCT.md`, what every feature shares, from the documents the session gives you. It stays short: what belongs to one feature goes to its spec.
+
+1. **Status**: `draft (<date>)`.
+2. **Vision**: what the product is for, in three sentences, and what it is not.
+3. **Users**: `Role | What they come for | What they must never be able to do`. These names are the ones the specs use.
+4. **Non-functional requirements**: `N-n — <requirement>`, true for every feature unless a spec says otherwise: performance, availability, security and privacy, accessibility, languages, platforms and formats, offline, data retention. Each with a measure and a way to check it ("screen usable in under 2 s on the reference phone"), and its source. No measure in the documents: it is a question, never an invented number.
+5. **Glossary**: `Term | Definition | Not to confuse with`. One word per notion; the synonyms found in the documents are listed as "not to use".
+6. **Out of scope of the product**, one line each.
+7. **Open questions**: `# | Question | Contact | Recommended option`.
+8. **Changes**: dated log; `N-n` ids follow the same rules as `R-n` (never reused, a removed one stays).
+
+Return the file path, the `N-n` and the glossary terms added, changed or removed, and the questions.

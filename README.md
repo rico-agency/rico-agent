@@ -181,6 +181,10 @@ A behavior nobody described that shows up while coding is a change along the way
 
 `/spec import [folder]` (Spec Driven Development) gives a spec to what already exists: it lists the documents found (BMAD output, `docs/`, PRD, stories…) and the zones of the code, the analyst surveys each chosen feature in `SOURCES.md` (documented and coded, coded only, documented only, contradiction), the po drafts the spec from it, and you settle the contradictions. Source documents are never modified.
 
+`/spec audit [feature]` (Spec Driven Development) checks that the code still does what a validated spec says: per requirement, respected, untested, diverges, not implemented or not checkable, plus the behaviors the spec does not describe. You settle each drift: the spec is right (a ticket to fix the code), the code is right (the spec is amended and committed), or later. The audit report stays outside git.
+
+`/spec product` (Spec Driven Development, optional) writes `PRODUCT.md` in the specs folder: vision, users, non-functional requirements `N-n` (each with a measure) and glossary. Every spec uses its words and cites the `N-n` that apply; they get their own lines in `TRACE.md` and are checked by the audit.
+
 ## BMAD equivalents
 
 | BMAD | Rico |

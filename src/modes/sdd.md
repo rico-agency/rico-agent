@@ -4,6 +4,8 @@ This project works spec first. The spec is the source of truth and lives as long
 
 - Specs: `.rico/specs/<feature>/SPEC.md` (numbered requirements `R-n`, each with checkable acceptance criteria; out of scope; open questions; the analyst's check). The plan of a change stays with its ticket, in `.rico/tickets/<KEY>/PLAN.md`: its steps are the tasks, there is no separate task list. Index: `.rico/specs/INDEX.md` (feature → spec, status, tickets).
 - A feature built or documented before Rico gets its spec with `/spec import` (documents and code surveyed, contradictions asked, nothing coded).
+- `.rico/specs/PRODUCT.md` (`/spec product`, optional) is above the features: vision, users, non-functional requirements `N-n` and glossary. Specs use its words and cite the `N-n` that apply instead of restating them.
+- `/spec audit` compares the code to a validated spec outside any ticket: each drift is settled by the user (fix the code, amend the spec, or later), never by an agent.
 - A ticket starts with `/spec`: the spec of the feature is created or updated first, validated by the user, then planned. Never code a behavior that no `R-n` describes.
 - A behavior change goes through the spec first (new or changed `R-n`, with its reason), never only through the code.
 - `.rico/tickets/<KEY>/TRACE.md` follows each `R-n` of the change from its plan step to its code, test, review and acceptance result.
