@@ -128,6 +128,8 @@ rico uninstall <projet>              # removes links, hook and exclusion lines; 
                                       → zone dev fixes → commit → publisher pushes (+ useful comments), no "Done", thread never resolved
            reviewer: reviewer reviews → one simple comment per finding, validated one by one → verdict
                       → publisher publishes the review; follow-up: re-review, resolve / ping / wait
+/plan <KEY> → analyst                ANALYSIS.md + PLAN.md, validated plan, nothing coded
+/do <KEY> [step|auto|me]             codes the validated plan, resumes at the first step not done
 /retro → retro                        validated memory notes
 ```
 
