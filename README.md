@@ -6,6 +6,28 @@
 
 The BMAD mechanics (roles, ticket → plan → steps → review → retro, blind spots, `baseline_revision`, autonomous mode), **with no spec in the repository**, written once and compiled for **OpenCode, Claude Code, Codex and Antigravity**.
 
+## Quick start
+
+Needs macOS or Linux, Python 3.11 or later, git, and at least one AI tool (Claude Code, OpenCode, Codex…). Windows is not supported: Rico installs symbolic links.
+
+```sh
+git clone https://github.com/rico-agency/rico-agent.git ~/rico
+~/rico/install.sh                    # once: makes "rico" available in the terminal
+cd ~/Projects/my-project             # a git repository
+rico init                            # answers a few questions; Enter keeps each default
+```
+
+Then, in your AI tool, opened in that repository:
+
+1. `/rico-init` — once per project: Rico reads the code and fills the project sheet, the architecture and its decisions.
+2. `/rico-quick <ticket or fix in a sentence>` — a first small ticket, with two validations.
+3. `/rico-build <ticket>` — a full ticket: plan, code, review, acceptance testing, PR.
+4. `/rico-status` — where things stand and the next command, any time.
+
+Nothing is committed, pushed or published without your "Validate", and Rico never replaces one of your files. Update with `git -C ~/rico pull` then `rico update`; remove with `rico uninstall`.
+
+**Status: 0.1.0.** The tool is covered by automated tests (`python3 tests/test_rico.py`); the agents have not yet been run on enough real tickets to call their behavior proven. Claude Code, OpenCode and Codex are the reference tools; the others are written from their documentation and marked "not yet run" below. Changes: `CHANGELOG.md`. License: MIT.
+
 ## Principle
 
 - **Generic** (`src/`): roles and flows, identical for every project. They know no project: they read `.rico/PROJECT.md`.
@@ -71,6 +93,8 @@ Plain prompt.
 | Antigravity | role → skill `role-*` | `.agents/skills/` | command → skill |
 
 ### Other AI tools
+
+**Not yet run.** Every tool of this section is written from its public documentation: folders, file formats, model names and read-only rules have not been checked in the tool itself. `rico init` says so when you choose one. The first time, go through "First run in an AI tool" below, and report what does not match.
 
 Every tool is one entry of `config/tools.json`; adding one needs no code when it reads Markdown agents with a YAML frontmatter. Paths and fields come from each tool's documentation (link in the entry), none has been run yet.
 

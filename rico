@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rico 🐧 — agents, skills and commands written once, installed for OpenCode, Claude Code, Codex and Antigravity.
+"""Rico 🐧 — agents, skills and commands written once, installed for Claude Code, OpenCode, Codex and many other AI tools.
 
   rico init [repo] [--yes]         interactive setup: language, AI tools, agents, models, scope, install
   rico update [project]            rebuild and reinstall with the saved choices
@@ -13,7 +13,8 @@
   rico extend <agent|skill> [--global] [project]
                                    create or open the extension read by an agent or skill at every run
   rico backup [file.tgz]           back up ~/.rico
-  rico uninstall <project>         remove everything Rico installed for this project
+  rico uninstall [project]         remove everything Rico installed for this project (its data is kept)
+  rico --version                   version of Rico
 
 Nothing is written before the summary and your confirmation. Rico never replaces an existing file.
 """
@@ -45,6 +46,9 @@ def tpath(path, repo=None):
 
 
 # Slash commands the AI tool ships itself and that share a name with a Rico command (checked in the tool's docs).
+VERSION = "0.1.0"
+# formats written and read back against a real install; the others come from each tool's documentation only
+REFERENCE_TOOLS = ("opencode", "claude", "codex")
 BUILTIN_NAMES = {"claude": ("plan", "review", "feedback", "status")}
 # How "rerun the same agent with its session ID" is done in each AI tool (appended to the skills).
 RERUN_NOTES = {"claude": ("\n\n## In Claude Code\n\nAn agent's \"session ID\" is its agent ID. To rerun the same agent, continue it with "
@@ -60,6 +64,8 @@ FR = [
     ("Spec Driven Development: the spec (R-n requirements) is the source of truth and lives on; /spec → /plan → /do → review against the spec → /pr.",
      "Spec Driven Development : la spec (exigences R-n) est la source de vérité et vit dans le temps ; /spec → /plan → /do → revue face à la spec → /pr."),
     ("Which way of working?", "Quelle façon de travailler ?"),
+    ("written from their documentation, not yet run: check the five points of \"First run in an AI tool\" (README).", "écrits d'après leur documentation, pas encore essayés : vérifie les cinq points de « First run in an AI tool » (README)."),
+    ("No .rico here: name the project.", "Pas de .rico ici : donne le nom du projet."),
     ("  + new agent: ", "  + nouvel agent : "), (" (remove it with `rico init`)", " (retire-le avec `rico init`)"),
     ("Specs live in the repository, committed with the code, so they follow the branches and reach the team.", "Les specs vivent dans le dépôt, commitées avec le code : elles suivent les branches et arrivent à l'équipe."),
     ('Spec folder in the repository ("-" = keep the specs outside git)', 'Dossier des specs dans le dépôt ("-" = garder les specs hors de git)'),
@@ -690,6 +696,9 @@ def cmd_init(args):
     say("\n── 2. AI tools")
     cfg["harnesses"] = choose("Which AI tools do you use (OpenCode, Claude Code…)?", [(h, LABELS[h]) for h in HARNESSES], cfg.get("harnesses") or found or ["opencode"])
 
+    unrun = [LABELS[h] for h in cfg["harnesses"] if h not in REFERENCE_TOOLS]
+    if unrun:
+        say(f"  ℹ {', '.join(unrun)}: written from their documentation, not yet run: check the five points of \"First run in an AI tool\" (README).")
     for h in cfg["harnesses"]:
         if TOOLS[h].get("note"):
             say(f"  ℹ {LABELS[h]}: {TOOLS[h]['note']}")
@@ -826,6 +835,8 @@ def cmd_models(args):
 
 
 def cmd_link(args):
+    if len(args) != 2:
+        sys.exit("rico link <project> <folder>")
     project, folder = args
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     folder = Path(folder).expanduser().resolve()
@@ -863,7 +874,7 @@ def cmd_backup(args):
 
 def cmd_uninstall(args):
     global YES
-    project = args[0]
+    project = args[0] if args else current_project()
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     links = [Path(p) for p in cfg.get("installed", [])]
     say(f"To remove: {len(links)} links, {Path(cfg['repo']) / '.rico'}" + (f", hook {cfg['hook']}" if cfg.get("hook") else ""))
@@ -1247,15 +1258,20 @@ def cmd_connect(args):
 
 
 def main(argv):
-    if not argv or argv[0] in ("-h", "--help"):
+    if not argv or argv[0] in ("-h", "--help", "help"):
         say(__doc__)
+        return
+    if argv[0] in ("-V", "--version", "version"):
+        print(f"rico {VERSION}")
         return
     commands = {"init": cmd_init, "update": cmd_update, "set": cmd_set, "models": cmd_models, "link": cmd_link,
                 "status": cmd_status, "backup": cmd_backup, "uninstall": cmd_uninstall, "extend": cmd_extend, "connect": cmd_connect, "mode": cmd_mode}
     if argv[0] not in commands:
-        say(__doc__)
-        sys.exit(1)
-    commands[argv[0]](argv[1:])
+        sys.exit(f"Unknown command: {argv[0]}. Commands: {', '.join(commands)}. `rico --help` for the details.")
+    try:
+        commands[argv[0]](argv[1:])
+    except KeyboardInterrupt:
+        sys.exit("\nStopped. Nothing more was written.")
 
 
 if __name__ == "__main__":
