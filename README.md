@@ -117,6 +117,8 @@ Every tool is one entry of `config/tools.json`; adding one needs no code when it
 
 Models per tier are in `config/models.json` for Cursor, Gemini CLI, Devin, Junie, Qwen Code, Factory Droid and Augment (ids taken from their docs). Copilot, Kilo Code and Kiro have none (ids depend on the plan or the configured providers): their agents use the model of the session unless `rico set <project> <agent> <tool> <model> [effort]` names one. Read-only (agents that write no file: `reviewer`, `retro`, `dev-assistant`): a real switch in Cursor and Factory Droid; the file edit and write tools are removed in Claude Code, Kilo Code, Junie, Qwen Code, Augment and Gemini CLI (the shell stays); only the prompt note in Copilot, Devin and Kiro, where a tool list would also cut skills or MCP, or is not documented precisely enough. Agents that write their own documents under `.rico/` keep the write tools everywhere except OpenCode. Not supported: Aider and Continue (no documented skills or agents), Roo Code (discontinued).
 
+Each agent also carries an `icon` (one emoji, the penguin's accessory) and a `color` (`red`, `blue`, `green`, `yellow`, `purple`, `orange`, `pink`, `cyan`). In the terminal the user sees who is working: the session writes the badge before running an agent (`🐧🔍 rico-analyst — …`), the agent starts its output with it, and the color is set where the tool has one (Claude Code, OpenCode). A terminal cannot show the drawn penguins of the logo, only emoji.
+
 ## Usage
 
 `rico init` asks for the language (English or French); agents then answer and write their files in that language, while all sources stay in English.

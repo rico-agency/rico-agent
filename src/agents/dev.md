@@ -1,6 +1,8 @@
 ---
 name: dev
 description: "Default code agent: implements a step of PLAN.md in any zone of the project, when no zone-specific dev agent exists. Only on explicit request to code."
+icon: 🔨
+color: green
 tier: standard
 readonly: false
 ---

@@ -1,6 +1,8 @@
 ---
 name: retro
 description: "Retrospective of a delivered ticket — compares the analysis and the plan to what was done, notes recurring review feedback and lost time, then proposes memory notes. Use when the user asks for a retrospective, a retro or lessons learned on a ticket. Read-only."
+icon: 🔁
+color: purple
 tier: standard
 readonly: true
 ---

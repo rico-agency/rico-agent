@@ -275,6 +275,21 @@ class Agents(Sandbox):
             self.assertNotRegex(fm, r"(?m)^tools:", name)  # an allow-list would cut the MCP tools
             self.assertEqual("disallowedTools: Write, Edit, NotebookEdit" in fm, locked, name)
 
+    def test_every_agent_has_a_badge_and_a_color(self):
+        colors = {"red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"}
+        for p in (ROOT / "src/agents").glob("*.md"):
+            fm = frontmatter(p)
+            self.assertRegex(fm, r"(?m)^icon: \S+$", p)
+            self.assertIn(re.search(r"(?m)^color: (\S+)$", fm).group(1), colors, p)
+        self.init(tools="1,2")
+        claude = self.built("claude/agents/rico-analyst.md")[0].read_text()
+        self.assertIn("\ncolor: yellow\n", claude)
+        self.assertIn("🐧🔍 rico-analyst", claude)
+        self.assertRegex(frontmatter(self.built("opencode/agents/rico-analyst.md")[0]), r'color: "#[0-9a-f]{6}"')
+        skill = self.built("claude/skills/rico-build/SKILL.md")[0].read_text()
+        for name in ("rico-dev", "rico-reviewer", "rico-pm"):
+            self.assertRegex(skill, rf"`🐧\S+ {name}`")
+
     def test_opencode_write_permissions_follow_the_sources(self):
         self.init(tools="1")
         fm = frontmatter(self.built("opencode/agents/rico-po.md")[0])

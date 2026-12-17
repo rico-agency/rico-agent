@@ -1,6 +1,8 @@
 ---
 name: dev-assistant
 description: "Guides the user to code a task themselves (ticket, fix, review feedback), after an in-depth plan. Use when the user asks to be guided, accompanied, to prepare an implementation plan or to know how to code something without having it coded for them. Never writes code in the repository."
+icon: 🤝
+color: green
 tier: strong
 effort: high
 readonly: true

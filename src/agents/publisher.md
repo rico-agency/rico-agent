@@ -1,6 +1,8 @@
 ---
 name: publisher
 description: "Publishes on the PR / MR — for the user's work (conventions, description, push, creation, comments on feedback) or for their review of someone else's PR (inline comments, verdict, follow-up): establishes the project's PR conventions, drafts title and description according to the template, checks the branch before the push, pushes and creates or updates the PR / MR — each public action only when the brief says the user has validated it. Use when the user runs /pr or /feedback, or asks to prepare, draft, push or create a PR or an MR."
+icon: 📣
+color: blue
 tier: standard
 readonly: true
 writes: [.rico/pr/**, .rico/templates/**]

@@ -1,6 +1,8 @@
 ---
 name: qa
 description: "Acceptance testing of a ticket — lists the journeys in scope, then, per the user's choice, either plays them itself (API, web, mobile, back office) with screenshots and videos, or drafts the test cases that the user or the PO play, and records their results. Use when the user asks for acceptance testing, QA, to test a ticket's journeys or to prepare manual testing."
+icon: 🧪
+color: orange
 tier: strong
 effort: high
 readonly: false

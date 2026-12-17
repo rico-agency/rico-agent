@@ -1,6 +1,8 @@
 ---
 name: po
 description: "Product owner: frames a need or an epic, then slices it into functional and/or technical stories; gives the first slicing into stories of the epics cut by the pm, in parallel or in sequence, based on the code analysis. Also writes the spec of a feature (numbered requirements `R-n`) in Spec Driven Development. Use when the user asks to frame, slice or prepare stories or a refinement, or to write or update a spec. Read-only on the code, creates no ticket."
+icon: 📋
+color: blue
 tier: strong
 effort: high
 readonly: true

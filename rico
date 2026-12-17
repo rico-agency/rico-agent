@@ -274,6 +274,24 @@ def with_prefix(body, names, prefix):
     return body
 
 
+COLORS = {"red": "#e5484d", "blue": "#3e7bfa", "green": "#30a46c", "yellow": "#d9a400", "purple": "#8e4ec6", "orange": "#f76808",
+          "pink": "#d6409f", "cyan": "#12a5b8"}  # Claude Code's color names, and their hex for the tools that take one
+
+
+def badge(name, meta, prefix):
+    """The penguin with the role's accessory, then the installed name: what the terminal shows when the agent runs."""
+    return f"🐧{meta.get('icon') or ''} {pre(name, prefix)}"
+
+
+def badge_note(agents, prefix):
+    if not agents:
+        return ""
+    rows = "\n".join(f"- `{badge(n, m, prefix)}`" for n, (m, _) in sorted(agents.items()))
+    return ("\n\n## Badges\n\nEach time you run an agent, first write on a line of its own its badge and, in a few words, what it is about to do "
+            "(for instance `" + badge(*next(iter((n, m) for n, (m, _) in sorted(agents.items()))), prefix) + " — …`), so the user sees who is working. "
+            "An agent that is not in this list gets `🐧` and its name.\n\n" + rows + "\n")
+
+
 def language_note(cfg):
     return "\n\nAnswer the user and write every file in French.\n" if cfg.get("lang", "en") == "fr" else ""
 
@@ -343,13 +361,20 @@ def build(cfg, roots, out):
     else:
         agents.pop("dev-assistant", None)  # in Spec Driven Development the agents write all the code
 
+    badges = badge_note(agents, prefix)
+
     for name, (meta, body) in agents.items():
-        body = with_prefix(body, names, prefix) + extension_note("agents", name) + lang
-        desc, pname = with_prefix(meta["description"], names, prefix), pre(name, prefix)
+        mark = badge(name, meta, prefix)
+        body = (with_prefix(body, names, prefix) + f"\n\nStart every output with your badge on a line of its own: {mark}\n"
+                + extension_note("agents", name) + lang)
+        desc, pname = f"🐧{meta.get('icon') or ''} " + with_prefix(meta["description"], names, prefix), pre(name, prefix)
+        color = meta.get("color") if meta.get("color") in COLORS else None
         for h in cfg["harnesses"]:
             model, effort = resolved(cfg, name, h, meta)
             if h == "opencode":
                 fm = ["---", f"description: {q(desc)}", "mode: subagent", f"model: {model}{'#' + effort if effort else ''}"]
+                if color:
+                    fm.append(f"color: {q(COLORS[color])}")
                 if meta.get("readonly"):
                     fm += ["permissions:", "  - action: edit", '    resource: "*"', "    effect: deny"]
                     for w in meta.get("writes") or []:
@@ -359,6 +384,8 @@ def build(cfg, roots, out):
                 fm = ["---", f"name: {pname}", f"description: {q(desc)}", f"model: {model}"]
                 if effort:
                     fm.append(f"effort: {effort}")
+                if color:
+                    fm.append(f"color: {color}")
                 if meta.get("readonly") and not meta.get("writes"):
                     # a deny-list, not an allow-list: `tools:` would also cut the MCP tools (tickets, design, code host)
                     fm.append("disallowedTools: Write, Edit, NotebookEdit")
@@ -396,7 +423,7 @@ def build(cfg, roots, out):
             text = re.sub(r"^name: .*$", f"name: {pre(skill.name, prefix)}", text, count=1, flags=re.M)
             # a bare `: ` in the description would break the frontmatter: always quote it
             text = re.sub(r"^description: (?![\"'>|])(.*)$", lambda m: "description: " + q(m.group(1).strip()), text, count=1, flags=re.M)
-            write(md, text + RERUN_NOTES.get(h, "") + extension_note("skills", skill.name) + lang)
+            write(md, text + RERUN_NOTES.get(h, "") + badges + extension_note("skills", skill.name) + lang)
 
     for name, (meta, body) in commands.items():
         body, desc, pname = with_prefix(body, names, prefix), with_prefix(meta["description"], names, prefix), pre(name, prefix)

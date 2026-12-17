@@ -1,6 +1,8 @@
 ---
 name: architect
 description: "Architect: writes and maintains .rico/ARCHITECTURE.md, the project's backbone (layers, flows, contracts, numbered decisions D-n with what they prevent and how to verify them), from the actual code. Use at /rico-init, with /architecture, or when the user asks to establish, revise or add an architecture decision. Never modifies the code."
+icon: 📐
+color: cyan
 tier: strong
 effort: high
 readonly: true

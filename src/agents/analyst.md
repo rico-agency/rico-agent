@@ -1,6 +1,8 @@
 ---
 name: analyst
 description: "Analysis of a ticket before development: business rules, mockup, affected code, questions, blind spots; also writes ANALYSIS.md and PLAN.md for build (or their short form for a small ticket), REFINEMENT.md for refinement, and checks a spec, surveys what exists before a spec import, or audits the code against a spec, in Spec Driven Development. Use when the user asks to study, analyze or frame a ticket, or to prepare questions for the PO. Never modifies the code."
+icon: 🔍
+color: yellow
 tier: strong
 effort: high
 readonly: true

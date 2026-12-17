@@ -1,6 +1,8 @@
 ---
 name: reviewer
 description: "Code review (local diff, branch, MR or PR). Use as soon as the user asks for a review, a walkthrough or the check of an MR. Read-only, never modifies the code."
+icon: 👓
+color: red
 tier: strong
 effort: high
 readonly: true
