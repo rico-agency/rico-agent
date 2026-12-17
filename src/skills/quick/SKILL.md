@@ -1,0 +1,48 @@
+---
+name: quick
+description: Short path for a small ticket — a bug fix, a wording, a small adjustment with a clear criterion: a short plan, the code in one go, the review, then the PR, with two stops instead of ten. The analyst first says whether the ticket really is small; otherwise it goes to the full build. Use when the user runs /quick, asks for a quick fix, or when a ticket is obviously small.
+argument-hint: "<TICKET-KEY | fix in a sentence>"
+---
+
+# Quick
+
+**Stops**: each stop asks a single question with always the same base options — "Validate", "Correct" (the user says what), "Stop" — at most one option specific to the stop, and always a free "Other" field. Agents cannot ask questions: they write them at the top of their output, the main session asks, then reruns the **same** agent (same session).
+
+Short does not mean unchecked: the plan and the commit are still validated by the user, the review still runs, and nothing is pushed or published without "Validate". What is dropped is everything a small change does not need: refinement, traceability table, readiness gate, step-by-step previews, guided walkthrough.
+
+First read `.rico/PROJECT.md` (checkout, zones and their dev agent, commit format, check commands). Check the branch and `git status --short`: wrong branch or dirty tree, say so and wait for the user's decision. Without a ticket key, use a short kebab-case name as `<KEY>` for the files.
+
+If `.rico/tickets/<KEY>/PLAN.md` already exists without `quick: true`, the ticket is on the full path: say so and propose `/build <KEY>`.
+
+## 1. Is it small? — `analyst`
+
+Run `analyst` in "quick" mode with the ticket or the fix asked, and the mockup link if given.
+
+- It answers `not quick`: show its reasons in two lines, then question "This ticket is not a small one. Full build?": "Validate" (run the `build` skill here, on this ticket), "Stop", plus "Quick anyway" (the user takes the risk: rerun the same `analyst` asking for the short plan, and repeat its reasons at the top of `PLAN.md`).
+- It answers `quick`: go on.
+
+**Stop 1**: show the fix in three lines (what is wrong or asked, the cause, the change), the steps with their files and tests, and what was not checked. Question "Is this plan OK?": "Validate", "Correct" (rerun the same `analyst`), "Stop", plus "Full build" (run the `build` skill here instead).
+
+After "Validate", write `baseline_revision: <sha>` (`git rev-parse HEAD`) at the top of `PLAN.md`.
+
+## 2. Code, in one go
+
+Run the zone's code agent (the one the sheet gives for the zone, if installed; otherwise `dev`) with the paths of `ANALYSIS.md` and `PLAN.md` and the instruction to do every step, without committing.
+
+Check here, without taking the agent at its word: `git diff` limited to the planned files; the zone's analysis and tests rerun; a test that fails without the fix exists (or the reason why not).
+
+**Back to the full path**, at once and without coding further, if any of these shows up: a file outside the plan, a behavior nobody described ("Behavior not covered"), a second zone, a shared contract or a `D-n` decision touched, a red test after one fix, or more than about a hundred changed lines. Say which one, then question "This is no longer a small ticket. Full build?": "Validate" (run the `build` skill here: it resumes from this plan, and the same `analyst` completes the analysis and the traceability table), "Stop", plus "Go on anyway".
+
+## 3. Review, then commit
+
+Run `reviewer` on `git diff <baseline_revision>` (uncommitted work included), with `ANALYSIS.md` and `PLAN.md`. A finding to fix: rerun the same code agent with it, then the same `reviewer` on the fix; twice at most, then go back to the full path.
+
+**Stop 2**: show the diff summary (`path:line`), the checks done and not done, the review (findings fixed, findings left, blind spots), and the full commit message in the sheet's format with the files. Question "Commit?": "Validate" (commit; `done (<short sha>)` on the steps of `PLAN.md`), "Correct" (the code: rerun the same agent; or the message), "Stop" (nothing committed), plus "See the diff" (each file in a `diff` block, one sentence per hunk, then the same question).
+
+One commit for the ticket, unless the plan says otherwise.
+
+## 4. Next
+
+Question "Shall we draft the PR?": "Validate" (run the `pr` skill), "Stop", plus "Acceptance testing first" (run the `acceptance-testing` skill; recommend it when the change is visible to the user).
+
+End in three lines: what was changed, what was not checked, what is left to the user (push, PR, manual test).

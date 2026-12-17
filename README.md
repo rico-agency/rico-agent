@@ -182,6 +182,8 @@ If point 1 or 2 fails while `rico status` shows the links, the tool does not fol
                                       → zone dev fixes → commit → publisher pushes (+ useful comments), no "Done", thread never resolved
            reviewer: reviewer reviews → one simple comment per finding, validated one by one → verdict
                       → publisher publishes the review; follow-up: re-review, resolve / ping / wait
+/quick <KEY | fix>                   short path for a small ticket: analyst confirms it is small → short plan ⏸ → code in one go → reviewer → ⏸ commit → PR
+                                      back to /build as soon as it grows (file outside the plan, second zone, behavior not described…)
 /plan <KEY> → analyst                ANALYSIS.md + PLAN.md + TRACE.md, validated plan, nothing coded
 /do <KEY> [step|auto|me]             codes the validated plan, resumes at the first step not done
 /retro → retro                        validated memory notes

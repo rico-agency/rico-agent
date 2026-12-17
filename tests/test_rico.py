@@ -166,7 +166,7 @@ class Names(Sandbox):
             if p.name != ".rico":
                 self.assertTrue(p.name.startswith("rico-"), p)
         text = "\n".join(p.read_text() for p in self.built("claude/**/*.md"))
-        for name in ("plan", "do", "build", "review", "spec", "refinement", "epics", "discover", "design", "status"):
+        for name in ("plan", "do", "build", "review", "spec", "refinement", "epics", "discover", "design", "status", "quick"):
             self.assertNotRegex(text, rf"(?<![\w-])/{name}\b(?!/)", f"unprefixed /{name}")
         for agent in ("analyst", "reviewer", "po", "pm", "designer"):
             self.assertNotIn(f"`{agent}`", text)

@@ -37,6 +37,8 @@ Go down this list and stop at the first stage not done: it is where the ticket s
 | PR | `.rico/pr/<KEY>.md` exists; created or not, if the file says so |
 | Feedback | open threads in `<KEY>-feedback.md` |
 
+A `PLAN.md` with `quick: true` is on the short path: its stages are plan, code, review, commit, PR; do not report the refinement, the readiness gate or the traceability table as missing.
+
 The first three and the refinement are optional: a ticket that starts at the plan did not skip anything, write "not used" rather than "missing".
 
 ## What to say
