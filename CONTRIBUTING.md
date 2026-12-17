@@ -99,7 +99,7 @@ For maintainers. The version lives in two places that a test keeps equal: `VERSI
 1. Bump both, and add the entry to `CHANGELOG.md`.
 2. `python3 scripts/validate.py`, then `npm pack --dry-run` to read the list of files that would ship.
 3. Commit, tag `v<version>`, push the commit and the tag.
-4. Pushing the tag stages the release on npm: the `release` workflow (`.github/workflows/release.yml`) checks that the tag matches `package.json`, runs the tests and runs `npm stage publish`. It needs no secret: the package trusts that workflow (trusted publisher, in the package settings on npmjs.com, with "Allow npm publish" unchecked). The version goes public when you approve it with your security key: `npm stage list`, then `npm stage approve <id>`, or the Staged Packages page of your npm account. By hand instead: `npm login`, then `npm publish`. A published version cannot be replaced: a mistake means a new version.
+4. Pushing to `master` publishes on its own when the version is new: the `release` workflow (`.github/workflows/release.yml`) looks whether npm already has the version of `package.json`; if not, it runs the tests, runs `npm publish`, then tags the commit `v<version>`. A push with a version already on npm does nothing. It needs no secret: the package trusts that workflow (trusted publisher, in the package settings on npmjs.com, with "Allow npm publish" checked). By hand instead: `npm login`, then `npm publish`. A published version cannot be replaced: a mistake means a new version.
 
 ## Reporting a problem
 
