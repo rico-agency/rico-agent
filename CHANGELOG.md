@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-17
+
+- **License**: the copyright holder is `rico-agency`.
+- **Release**: published to npm by a GitHub workflow when a tag `v<version>` is pushed, with npm trusted publishing and no stored token.
+
 ## 0.1.0 — 2026-12-17
 
 First version. Written and tested as a tool (75 automated tests); the agents themselves have not yet been run on a real ticket.
