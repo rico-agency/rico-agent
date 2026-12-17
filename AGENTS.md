@@ -1,6 +1,6 @@
 # Rico
 
-Before any work, read `README.md`: principle, layout, usage and workflow. The user writes in French; answer in French. Sources stay in English.
+Before any work, read `README.md`, then the pages of `docs/` it links to: commands, ways of working, AI tools, CLI, layout. The user writes in French; answer in French. Sources stay in English.
 
 After any change to `rico`, `config/` or `src/`, run `python3 tests/test_rico.py` (standard library only, throwaway HOME).
 

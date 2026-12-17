@@ -1,6 +1,6 @@
 # Contributing to Rico
 
-Thanks for helping. Rico is small on purpose: one Python file, a few JSON catalogs, and prompts written once for every AI tool. Read `README.md` first: principle, layout and flows.
+Thanks for helping. Rico is small on purpose: one Python file, a few JSON catalogs, and prompts written once for every AI tool. Read `README.md` first, then `docs/how-it-works.md` for the layout.
 
 ## Set up
 
@@ -75,7 +75,7 @@ writes: [.rico/<folder>/**]
 
 1. `python3 tests/test_rico.py` passes. Add a test for what you changed: a bug gets the test that would have caught it.
 2. A sandbox `rico init` shows nothing skipped and no error, and `git status` of the sandbox repository is empty.
-3. `README.md` and `CHANGELOG.md` say what changed, when the user can see it.
+3. `README.md`, the pages of `docs/` and `CHANGELOG.md` say what changed, when the user can see it. The README stays short: details go in `docs/`.
 4. One subject per pull request. The title says what changes for the user, in the imperative or as a noun phrase, like the existing commits.
 
 The tests check the tool, not how an agent behaves. If you changed a prompt, say in the pull request on which AI tool and which kind of ticket you tried it.

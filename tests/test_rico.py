@@ -480,6 +480,21 @@ class Npm(Sandbox):
         self.assertIn("# Rico: link every new worktree", hook)
 
 
+class Docs(unittest.TestCase):
+    def test_readme_and_docs_point_to_things_that_exist(self):
+        commands = {p.stem for p in (ROOT / "src/commands").glob("*.md")} | {p.parent.name for p in (ROOT / "src/skills").glob("*/SKILL.md")}
+        for f in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:
+            text = f.read_text()
+            for target in re.findall(r"\]\(([^)#]+)\)", text):
+                if not target.startswith("http"):
+                    self.assertTrue((f.parent / target).exists(), f"{f.name}: {target}")
+            for name in re.findall(r"`/rico-([a-z-]+)", text):
+                self.assertTrue(name in commands or f"rico-{name}" in commands, f"{f.name}: /rico-{name}")
+        readme = (ROOT / "README.md").read_text()
+        for agent in (ROOT / "src/agents").glob("*.md"):
+            self.assertIn(f"`{agent.stem}` |", readme)
+
+
 class Catalogs(unittest.TestCase):
     def test_tools_catalog_is_coherent(self):
         models = json.loads((ROOT / "config/models.json").read_text())

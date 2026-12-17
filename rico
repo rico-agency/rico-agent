@@ -65,7 +65,7 @@ FR = [
      "Spec Driven Development : la spec (exigences R-n) est la source de vérité et vit dans le temps ; /spec → /plan → /do → revue face à la spec → /pr."),
     ("Which way of working?", "Quelle façon de travailler ?"),
     ("Run through npx: this copy of Rico is temporary. Later, run its commands as `npx rico-agent <command>`, or install it once with `npm install -g rico-agent` to get `rico`.", "Lancé par npx : cette copie de Rico est temporaire. Ensuite, lance ses commandes avec `npx rico-agent <commande>`, ou installe-le une fois avec `npm install -g rico-agent` pour avoir `rico`."),
-    ("written from their documentation, not yet run: check the five points of \"First run in an AI tool\" (README).", "écrits d'après leur documentation, pas encore essayés : vérifie les cinq points de « First run in an AI tool » (README)."),
+    ("written from their documentation, not yet run: check the five points of \"First run in an AI tool\" (docs/ai-tools.md).", "écrits d'après leur documentation, pas encore essayés : vérifie les cinq points de « First run in an AI tool » (README)."),
     ("No .rico here: name the project.", "Pas de .rico ici : donne le nom du projet."),
     ("  + new agent: ", "  + nouvel agent : "), (" (remove it with `rico init`)", " (retire-le avec `rico init`)"),
     ("Specs live in the repository, committed with the code, so they follow the branches and reach the team.", "Les specs vivent dans le dépôt, commitées avec le code : elles suivent les branches et arrivent à l'équipe."),
@@ -775,7 +775,7 @@ def cmd_init(args):
 
     unrun = [LABELS[h] for h in cfg["harnesses"] if h not in REFERENCE_TOOLS]
     if unrun:
-        say(f"  ℹ {', '.join(unrun)}: written from their documentation, not yet run: check the five points of \"First run in an AI tool\" (README).")
+        say(f"  ℹ {', '.join(unrun)}: written from their documentation, not yet run: check the five points of \"First run in an AI tool\" (docs/ai-tools.md).")
     for h in cfg["harnesses"]:
         if TOOLS[h].get("note"):
             say(f"  ℹ {LABELS[h]}: {TOOLS[h]['note']}")
