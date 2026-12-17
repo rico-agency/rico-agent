@@ -39,7 +39,7 @@ Run `designer` in "review" mode with the ticket, the renders available (the acce
 
 Argument `system`. One file, `.rico/DESIGN.md`, above the features: the design system of the product, read by every spec and every UX review, never repeating them.
 
-Read-only, in the main session, look for what already describes the design: the folder or file given as argument, otherwise the usual places (`_bmad-output/`, `docs/`, files named DESIGN, EXPERIENCE, BRAND, design system, style guide), the design tool of `INTEGRATIONS.md`, and the theme and shared components of each zone of the sheet. Show what was found and ask which sources count.
+Read-only, in the main session, look for what already describes the design: the folder or file given as argument, otherwise the usual places (`docs/`, files named DESIGN, EXPERIENCE, BRAND, design system, style guide), the design tool of `INTEGRATIONS.md`, and the theme and shared components of each zone of the sheet. Show what was found and ask which sources count.
 
 Run `designer` in "system" mode with these sources and the current `DESIGN.md` if it exists. Ask its questions, then rerun the same `designer` with the answers.
 

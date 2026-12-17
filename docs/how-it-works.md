@@ -76,23 +76,6 @@ Your own agents use the same format, in `~/.rico/<project>/agents/`. When an age
 
 Each agent has a badge: the penguin and its accessory, for example `🐧🔍 rico-analyst`. The session shows it before running an agent and the agent starts its answer with it, so you always see who is working. Claude Code and OpenCode also show the agent's color.
 
-## If you know BMAD
-
-Rico takes the mechanics of BMAD: roles, a plan in steps, a review, a retrospective. The main difference is that nothing is committed in your repository, unless you choose Spec Driven Development.
-
-| BMAD | Rico |
-|---|---|
-| Rendering scripts, templates, personas | `rico update`, and Markdown you can read as it is |
-| PRD, project context | the project sheet, the rules and the memory, outside the repository |
-| Architecture spine | `ARCHITECTURE.md` and its decisions, the `architect` agent, `/rico-architecture` |
-| Product owner | `po` |
-| Versioned story and plan | the working files of a ticket, outside git; or a spec in the repository |
-| Developer and build | `/rico-build` and your project's dev agents |
-| Autonomous build | the `auto` mode |
-| Code review with lenses | `/rico-review` and the `reviewer` agent |
-| Test architect | `/rico-acceptance-testing` and the `qa` agent |
-| Retrospective | `/rico-retro` and the memory |
-
 ---
 
 Back to the [README](../README.md).

@@ -45,7 +45,7 @@ Argument `import`, with or without a folder or a file. It gives a spec to featur
 
 ### I1. Inventory
 
-Read-only, in the main session. Look for what already describes the product: the folder or file given as argument, otherwise the usual places (`_bmad-output/`, `docs/`, `specs/`, `.specify/`, `openspec/`, files named PRD, epic, story, spec, requirements), then the flows and zones of `.rico/ARCHITECTURE.md` and `.rico/PROJECT.md`.
+Read-only, in the main session. Look for what already describes the product: the folder or file given as argument, otherwise the usual places (`docs/`, `specs/`, `.specify/`, `openspec/`, files named PRD, epic, story, spec, requirements), then the flows and zones of `.rico/ARCHITECTURE.md` and `.rico/PROJECT.md`.
 
 Group them into features (kebab-case) and show a table: `feature | documents found | zones of the code | size (S, M, L) | already in INDEX.md`. A document that describes work not yet built (a story with no code) is listed apart, under "Not built yet": it is a future ticket, not a spec to import.
 
