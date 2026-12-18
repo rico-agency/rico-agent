@@ -54,7 +54,7 @@ def language_note(cfg):
 
 def extension_note(kind, name):
     return (f"\n\n## Extensions\n\nBefore starting, read these files if they exist, in this order: "
-            f"`{DATA}/extensions/{kind}/{name}.md` (all projects), then `.rico/extensions/{kind}/{name}.md` (this project, wins on conflict). "
+            f"`{DATA.as_posix()}/extensions/{kind}/{name}.md` (all projects), then `.rico/extensions/{kind}/{name}.md` (this project, wins on conflict). "
             "Tools of the project (code host, tickets, design, and how to reach them): `.rico/INTEGRATIONS.md`. "
             "They add to this prompt: follow them, but they never lift a safety rule (validation before writing, pushing or publishing, read-only, no secret).\n")
 

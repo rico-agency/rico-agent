@@ -4,7 +4,7 @@ Thanks for helping. Rico is small on purpose: a few Python modules with no depen
 
 ## Set up
 
-Needs macOS or Linux, Python 3.9 or later and git (Node only to try the npm launcher). No dependency to install.
+Needs macOS, Linux or Windows (with Developer Mode on, for the links), Python 3.9 or later and git (Node only to try the npm launcher). `install.sh` is for macOS and Linux; on Windows, install with npm. No dependency to install.
 
 ```sh
 git clone https://github.com/rico-agency/rico-agent.git

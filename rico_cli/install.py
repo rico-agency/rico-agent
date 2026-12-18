@@ -1,5 +1,7 @@
 """Installing what was built: links and git exclusion."""
+import os
 import subprocess
+import sys
 from pathlib import Path
 
 from .core import DATA, HOME, PREFIX, RICO, TOOLS, tpath
@@ -117,16 +119,31 @@ def drop_entries(cfg, repo):
     return dropped
 
 
+WINDOWS_LINKS = ("Windows lets a program create links only with Developer Mode on: Settings, System, For developers, "
+                 "Developer Mode. Turn it on, then run the same command again.")
+
+
+def make_link(dest, target):
+    """A symbolic link at dest to target. On Windows a link to a folder must say so, and creating any link needs
+    Developer Mode (or an administrator): without it, stop with the way to turn it on rather than a traceback."""
+    try:
+        dest.symlink_to(target, target_is_directory=Path(target).is_dir())
+    except OSError as e:
+        if os.name == "nt" and getattr(e, "winerror", None) == 1314:  # ERROR_PRIVILEGE_NOT_HELD
+            sys.exit(f"Could not create the link {dest}.\n{WINDOWS_LINKS}")
+        raise
+
+
 def apply_install(cfg, actions, prune=False):
     installed = set(cfg.get("installed", []))
     for item, dest in actions:
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.symlink_to(item)
+        make_link(dest, item)
         installed.add(str(dest))
     cfg["installed"] = sorted(installed)
     repo = Path(cfg["repo"])
     dests = {dest_dir for h in cfg["harnesses"] for _, dest_dir in targets(cfg, h, "project")}
-    names = [".rico"] + sorted(str(Path(p).relative_to(repo)) for p in installed if Path(p).parent in dests)
+    names = [".rico"] + sorted(Path(p).relative_to(repo).as_posix() for p in installed if Path(p).parent in dests)
     dropped = drop_entries(cfg, repo)
     exclude_in_git(repo, names, prune or bool(dropped))  # a removed entry file is no longer hidden from git either
     for top, lines in shared_lines(cfg).items():  # a shared folder in a repository of its own (dotfiles…)
@@ -144,7 +161,7 @@ def shared_lines(cfg):
         top = subprocess.run(["git", "-C", str(real.parent), "rev-parse", "--show-toplevel"], capture_output=True, text=True)
         if top.returncode == 0:
             root = Path(top.stdout.strip()).resolve()
-            out.setdefault(root, []).append(str(real.relative_to(root)))
+            out.setdefault(root, []).append(real.relative_to(root).as_posix())
     return out
 
 
@@ -209,5 +226,5 @@ def link_rico(project, folder):
     p = Path(folder) / ".rico"
     if p.exists() or p.is_symlink():
         return False
-    p.symlink_to(DATA / project)
+    make_link(p, DATA / project)
     return True

@@ -212,7 +212,7 @@ def install_hook(cfg):
         return
     # the path of this install first; if it is gone (an `npx` cache, a moved clone), the `rico` of the PATH
     hook.write_text("#!/bin/sh\n# Rico: link every new worktree\n[ -e .rico ] && exit 0\n"
-                    f"R=\"{RICO / 'rico'}\"; [ -x \"$R\" ] || R=\"$(command -v rico 2>/dev/null)\"\n"
+                    f"R=\"{(RICO / 'rico').as_posix()}\"; [ -x \"$R\" ] || R=\"$(command -v rico 2>/dev/null)\"\n"
                     f"[ -n \"$R\" ] && \"$R\" link {cfg['project']} \"$(pwd)\" >/dev/null 2>&1\nexit 0\n")
     hook.chmod(0o755)
     cfg["hook"] = str(hook)
