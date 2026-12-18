@@ -1,15 +1,14 @@
 """The command line: version, bad input, messages."""
-import os
 import subprocess
 import sys
 import unittest
 
-from support import AGENTIC, RICO, ROOT, Sandbox
+from support import AGENTIC, RICO, ROOT, Sandbox, home_env
 
 
 class Cli(Sandbox):
     def run_raw(self, *args):
-        env = dict(os.environ, HOME=str(self.home), RICO_HOME=str(self.data))
+        env = home_env(self.home, RICO_HOME=str(self.data))
         return subprocess.run([sys.executable, "-B", str(RICO), *args], input="", capture_output=True, text=True, env=env, cwd=str(self.tmp))
 
     def test_version_and_help(self):

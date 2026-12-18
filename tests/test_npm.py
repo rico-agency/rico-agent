@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import unittest
 
-from support import ROOT, Sandbox
+from support import ROOT, Sandbox, home_env
 
 
 class Npm(Sandbox):
@@ -18,7 +18,7 @@ class Npm(Sandbox):
 
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_node_launcher_runs_rico(self):
-        env = dict(os.environ, HOME=str(self.home), RICO_HOME=str(self.data))
+        env = home_env(self.home, RICO_HOME=str(self.data))
         r = subprocess.run(["node", str(ROOT / "bin/rico.js"), "--version"], capture_output=True, text=True, env=env)
         self.assertRegex(r.stdout, r"^rico \d+\.\d+\.\d+")
         r = subprocess.run(["node", str(ROOT / "bin/rico.js"), "nope"], capture_output=True, text=True, env=env)

@@ -11,7 +11,7 @@ from support import ROOT, Sandbox, TOOLS
 
 class Mcp(Sandbox):
     def load(self):
-        os.environ.update(HOME=str(self.home), RICO_HOME=str(self.data))
+        os.environ.update(HOME=str(self.home), USERPROFILE=str(self.home), RICO_HOME=str(self.data))
         for name in [n for n in sys.modules if n == "rico_cli" or n.startswith("rico_cli.")]:
             del sys.modules[name]  # paths are read at import: load the package again under this HOME
         if str(ROOT) not in sys.path:
@@ -20,7 +20,7 @@ class Mcp(Sandbox):
 
     def setUp(self):
         super().setUp()
-        self._env = {k: os.environ.get(k) for k in ("HOME", "RICO_HOME")}
+        self._env = {k: os.environ.get(k) for k in ("HOME", "USERPROFILE", "RICO_HOME")}
         for rel, text in {
             ".config/goose/config.yaml": 'GOOSE_MODEL: x\nextensions:\n  jira:\n    type: streamable_http\n    uri: "https://a/mcp"\nother: 1\n',
             ".config/kilo/kilo.jsonc": '// mine\n{"mcp": {"gitlab": {"type": "remote", "url": "https://gl/mcp"}}}\n',

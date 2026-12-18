@@ -26,6 +26,11 @@ def frontmatter(path):
     return m.group(1) if m else None
 
 
+def home_env(home, **more):
+    """The environment with `home` as the home folder: HOME on macOS and Linux, USERPROFILE on Windows."""
+    return dict(os.environ, HOME=str(home), USERPROFILE=str(home), **more)
+
+
 class Sandbox(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="rico-test-")).resolve()
@@ -40,12 +45,12 @@ class Sandbox(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def git(self, *args):
-        env = dict(os.environ, HOME=str(self.home), GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull)
+        env = home_env(self.home, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull)
         return subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@t", *args],
                               capture_output=True, text=True, env=env).stdout
 
     def rico(self, *args, stdin="", cwd=None):
-        env = dict(os.environ, HOME=str(self.home), RICO_HOME=str(self.data))
+        env = home_env(self.home, RICO_HOME=str(self.data))
         r = subprocess.run([sys.executable, "-B", str(RICO), *args], input=stdin, capture_output=True, text=True,
                            env=env, cwd=str(cwd or self.repo))
         out = r.stdout + r.stderr
