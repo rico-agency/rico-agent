@@ -27,7 +27,7 @@ class Npm(Sandbox):
     @unittest.skipUnless(shutil.which("npm"), "npm is not installed")
     def test_packed_files_are_the_tool_and_nothing_private(self):
         env = dict(os.environ, npm_config_cache=str(self.tmp / "npm-cache"), npm_config_update_notifier="false")
-        r = subprocess.run(["npm", "pack", "--dry-run", "--json"], capture_output=True, text=True, cwd=str(ROOT), env=env)
+        r = subprocess.run([shutil.which("npm"), "pack", "--dry-run", "--json"], capture_output=True, text=True, cwd=str(ROOT), env=env)
         packed = json.loads(r.stdout)
         entry = packed[0] if isinstance(packed, list) else next(iter(packed.values()))  # a list up to npm 11, an object by package name after
         files = {f["path"] for f in entry["files"]}
