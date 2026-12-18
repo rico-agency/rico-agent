@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import unittest
 
-from support import ROOT, Sandbox
+from support import ROOT, Sandbox, home_env
 
 
 class Npm(Sandbox):
@@ -18,7 +18,7 @@ class Npm(Sandbox):
 
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_node_launcher_runs_rico(self):
-        env = dict(os.environ, HOME=str(self.home), RICO_HOME=str(self.data))
+        env = home_env(self.home, RICO_HOME=str(self.data))
         r = subprocess.run(["node", str(ROOT / "bin/rico.js"), "--version"], capture_output=True, text=True, env=env)
         self.assertRegex(r.stdout, r"^rico \d+\.\d+\.\d+")
         r = subprocess.run(["node", str(ROOT / "bin/rico.js"), "nope"], capture_output=True, text=True, env=env)
@@ -27,7 +27,7 @@ class Npm(Sandbox):
     @unittest.skipUnless(shutil.which("npm"), "npm is not installed")
     def test_packed_files_are_the_tool_and_nothing_private(self):
         env = dict(os.environ, npm_config_cache=str(self.tmp / "npm-cache"), npm_config_update_notifier="false")
-        r = subprocess.run(["npm", "pack", "--dry-run", "--json"], capture_output=True, text=True, cwd=str(ROOT), env=env)
+        r = subprocess.run([shutil.which("npm"), "pack", "--dry-run", "--json"], capture_output=True, text=True, cwd=str(ROOT), env=env)
         packed = json.loads(r.stdout)
         entry = packed[0] if isinstance(packed, list) else next(iter(packed.values()))  # a list up to npm 11, an object by package name after
         files = {f["path"] for f in entry["files"]}

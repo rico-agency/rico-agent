@@ -1,5 +1,6 @@
 """What Rico says and asks in the terminal, in English or French."""
 import os
+import re
 import shutil
 import sys
 
@@ -161,7 +162,7 @@ def tr(msg):
         return msg
     for a, b in FR:
         msg = msg.replace(a, b)
-    return msg
+    return re.sub(r" in ([A-Za-z]:[\\/])", r" dans \1", msg)  # " in /…" above covers macOS and Linux paths; this one, C:\… on Windows
 
 
 def say(msg=""):

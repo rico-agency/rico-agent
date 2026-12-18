@@ -231,7 +231,10 @@ def main(argv):
         summary = (r.stderr.strip().splitlines() or ["no output"])
         print(f"{'✗' if r.returncode else '✓'} tests: {summary[-3] if len(summary) > 2 else summary[-1]}")
         if r.returncode:
-            print(r.stderr[-3000:])
+            for line in r.stderr.splitlines():  # every failing test first: the end of the output shows only the last ones
+                if line.startswith(("FAIL:", "ERROR:")):
+                    print(f"    {line}")
+            print(r.stderr[-6000:])
             failed += 1
     print("\nAll checks passed." if not failed else f"\n{failed} check(s) failed.")
     return 1 if failed else 0

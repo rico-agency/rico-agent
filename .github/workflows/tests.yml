@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
         python: ["3.11", "3.13"]
     steps:
       - uses: actions/checkout@v4
@@ -19,4 +19,6 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Run the tests
-        run: python3 scripts/validate.py
+        env:
+          PYTHONUTF8: "1"   # Windows: the tests read and write in UTF-8, as Rico does
+        run: python scripts/validate.py

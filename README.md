@@ -14,7 +14,7 @@ Rico works with Claude Code, OpenCode, Codex and [about twenty other AI tools](d
 
 ## Install
 
-You need macOS or Linux, Python 3.9 or later, git, and at least one AI tool. Windows is not supported.
+You need macOS, Linux or Windows, Python 3.9 or later, git, and at least one AI tool. On Windows, turn on Developer Mode first (Settings, System, For developers): Rico installs links, and Windows allows them only in that mode.
 
 ```sh
 npm install -g rico-agent

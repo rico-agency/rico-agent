@@ -1,15 +1,14 @@
 """The command line: version, bad input, messages."""
-import os
 import subprocess
 import sys
 import unittest
 
-from support import AGENTIC, RICO, ROOT, Sandbox
+from support import AGENTIC, RICO, ROOT, Sandbox, home_env
 
 
 class Cli(Sandbox):
     def run_raw(self, *args):
-        env = dict(os.environ, HOME=str(self.home), RICO_HOME=str(self.data))
+        env = home_env(self.home, RICO_HOME=str(self.data))
         return subprocess.run([sys.executable, "-B", str(RICO), *args], input="", capture_output=True, text=True, env=env, cwd=str(self.tmp))
 
     def test_version_and_help(self):
@@ -35,11 +34,11 @@ class Next(Sandbox):
     def test_init_ends_by_pointing_to_the_architecture_scan(self):
         out = self.init(tools="2")
         self.assertIn("── 7. Done", out)
-        self.assertRegex(out, r"Next, the architecture scan: open Claude Code in /\S+ and run /rico-init\.")
+        self.assertRegex(out, r"Next, the architecture scan: open Claude Code in \S+ and run /rico-init\.")
         self.assertIn("dev agents specific to your code", out)
         self.assertNotIn("Scan and project agents", out)
         fr = self.rico("install", str(self.repo), stdin="2\nfr\n" + AGENTIC.format(tools="2", specs="").split("\n", 1)[1])  # 2: change the choices
-        self.assertRegex(fr, r"Ensuite, le scan d'architecture : ouvre Claude Code dans /\S+ et lance /rico-init\.")
+        self.assertRegex(fr, r"Ensuite, le scan d'architecture : ouvre Claude Code dans \S+ et lance /rico-init\.")
         old = subprocess.run([sys.executable, "-B", str(RICO), "init"], capture_output=True, text=True)
         self.assertIn("`rico init` is now `rico install`", old.stdout + old.stderr)   # the old name says where to go
         self.assertNotEqual(old.returncode, 0)

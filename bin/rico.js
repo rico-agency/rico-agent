@@ -7,11 +7,6 @@ const path = require("path");
 const script = path.join(__dirname, "..", "rico");
 const candidates = process.platform === "win32" ? ["py", "python", "python3"] : ["python3", "python"];
 
-if (process.platform === "win32") {
-  console.error("Rico installs symbolic links and is not supported on Windows. Use macOS, Linux or WSL.");
-  process.exit(1);
-}
-
 function version(cmd) {
   const r = spawnSync(cmd, ["-c", "import sys; print('%d.%d' % sys.version_info[:2])"], { encoding: "utf8" });
   if (r.status !== 0 || !r.stdout) return null;
@@ -29,7 +24,9 @@ if (!python) {
   process.exit(1);
 }
 
-const r = spawnSync(python, [script, ...process.argv.slice(2)], { stdio: "inherit" });
+// UTF-8 for every file and for the terminal: Windows would otherwise read and write in its local code page
+const env = { ...process.env, PYTHONUTF8: "1", PYTHONIOENCODING: "utf-8" };
+const r = spawnSync(python, [script, ...process.argv.slice(2)], { stdio: "inherit", env });
 if (r.error) {
   console.error(`Could not start Rico: ${r.error.message}`);
   process.exit(1);
