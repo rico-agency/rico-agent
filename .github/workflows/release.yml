@@ -2,7 +2,8 @@ name: release
 
 # Publishes to npm on its own when master carries a version that npm does not have yet: bump the version
 # (package.json and rico_cli/core.py), add its entry to CHANGELOG.md, push. The workflow then runs the tests,
-# publishes, and tags the commit v<version>. A push whose version is already on npm does nothing.
+# publishes, tags the commit v<version>, and creates the GitHub release with that CHANGELOG.md entry as notes.
+# A push whose version is already on npm publishes nothing; it only creates the release if it is missing.
 # No secret: npm trusts this workflow (trusted publisher, set in the settings of the package on npmjs.com:
 # organization rico-agency, repository rico-agent, file release.yml, "Allow npm publish" checked).
 on:
@@ -18,7 +19,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # to tag the release
+      contents: write   # to tag the release and create it on GitHub
       id-token: write   # lets npm check that the publication comes from this workflow
     steps:
       - uses: actions/checkout@v4
@@ -62,4 +63,28 @@ jobs:
             git config user.email "republic.infos@gmail.com"
             git tag -a "${tag}" -m "rico-agent ${{ steps.version.outputs.version }}"
             git push origin "${tag}"
+          fi
+      - name: Create the GitHub release
+        # Runs on every push: a version whose tag exists and whose release is missing gets its release, so a
+        # failure here is repaired by the next push. The notes are the entry of that version in CHANGELOG.md.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag="v${VERSION}"
+          if ! git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null 2>&1; then
+            echo "${tag} does not exist: no release."
+            exit 0
+          fi
+          if gh release view "${tag}" >/dev/null 2>&1; then
+            echo "The release ${tag} already exists: left as it is."
+            exit 0
+          fi
+          notes="${RUNNER_TEMP}/notes.md"
+          awk -v v="${VERSION}" '/^## /{found=($2==v); next} found' CHANGELOG.md > "${notes}"
+          if grep -q '[^[:space:]]' "${notes}"; then
+            gh release create "${tag}" --verify-tag --title "rico-agent ${VERSION}" --notes-file "${notes}"
+          else
+            echo "No entry for ${VERSION} in CHANGELOG.md: notes generated from the commits."
+            gh release create "${tag}" --verify-tag --title "rico-agent ${VERSION}" --generate-notes
           fi
