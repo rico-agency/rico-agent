@@ -228,7 +228,7 @@ def guard(cfg):
 def hide_guards(cfg):
     """The settings files Rico created in the repository stay out of git, like its links."""
     repo = Path(cfg["repo"])
-    names = [str(Path(r["file"]).relative_to(repo)) for r in cfg.get("guards", []) if r["created"] and repo in Path(r["file"]).parents]
+    names = [Path(r["file"]).relative_to(repo).as_posix() for r in cfg.get("guards", []) if r["created"] and repo in Path(r["file"]).parents]
     if names:
         exclude_in_git(repo, names)
 
