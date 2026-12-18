@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 — 2026-12-18
+
+A fix for `rico install`, which could stop with a Python error at its last step. To get it: `npm update -g rico-agent`. If your install stopped there, run `rico install` again in the project: it picks up where your choices were.
+
+### Fixed
+
+- **`rico install` and `rico guard` no longer stop on a settings file that is not strict JSON**: a file of an AI tool with a comma after its last item (`.mcp.json`, `~/.claude.json`, `~/.cursor/mcp.json`…) ended the install with a Python error, at the step "Ask before a push". Rico now reads such a file, and goes on without it when it cannot be read at all (not JSON, not UTF-8, not an object). It still never writes into a file it cannot read strictly.
+
 ## 0.1.2 — 2026-12-18
 
 Rico now runs on Windows, makes your AI tool itself ask before a push, and tells you what to do next. To get it: `npm update -g rico-agent`, then `rico update` in each project, and `rico guard` to add the rules that ask before a push.

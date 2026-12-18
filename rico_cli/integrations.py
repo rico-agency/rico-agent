@@ -13,14 +13,22 @@ from .config import save_cfg
 
 
 def _json(path):
+    """The content of a JSON settings file, or None when it cannot be read. Never raises: a file of the user that is
+    not strict JSON must not stop a command."""
     try:
         text = path.read_text()
-    except OSError:
+    except (OSError, ValueError):  # ValueError: not a text file in UTF-8
         return None
     try:
         return json.loads(text)
     except ValueError:
-        return json.loads(re.sub(r"^\s*//.*$", "", text, flags=re.M)) if "//" in text else None
+        pass
+    # the settings files of several AI tools take comments and a comma after the last item: read them without both
+    loose = re.sub(r",(\s*[}\]])", r"\1", re.sub(r"^\s*//.*$", "", text, flags=re.M))
+    try:
+        return json.loads(loose)
+    except ValueError:
+        return None  # not a file Rico can read: the caller goes on without it, and never writes into it
 
 
 def _servers(d):  # also accepts httpUrl (Gemini CLI, Qwen Code)
@@ -62,11 +70,13 @@ def existing_mcps(repo):
                 servers = _yaml_children(f, m["key"])
             else:
                 d = _json(f)
-                if not d:
+                if not d or not isinstance(d, dict):
                     continue
                 servers = _servers(d.get(m["key"]))
                 if h == "claude":
-                    servers.update(_servers((d.get("projects", {}).get(str(repo)) or {}).get("mcpServers")))
+                    projects = d.get("projects")
+                    here = projects.get(str(repo)) if isinstance(projects, dict) else None
+                    servers.update(_servers(here.get("mcpServers") if isinstance(here, dict) else None))
             for name, spec in servers.items():
                 found.append((h, name, normalize(spec), f))
     return found

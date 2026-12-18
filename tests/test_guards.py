@@ -85,6 +85,27 @@ class Guards(Sandbox):
         rules = json.loads((self.home / ".config/opencode/opencode.json").read_text())["permissions"]
         self.assertIn({"action": "shell", "resource": "git push *", "effect": "ask"}, rules)
 
+    def test_a_settings_file_that_is_not_strict_json_never_stops_the_install(self):
+        loose = '{\n  "mcpServers": {\n    "github": {"url": "https://example.com/mcp",},\n  },\n}\n'   # commas after the last items
+        (self.home / ".claude.json").write_text(loose)
+        (self.repo / ".mcp.json").write_text("not json at all, https://example.com")
+        (self.home / ".cursor").mkdir()
+        (self.home / ".cursor/mcp.json").write_bytes(b"\xff\xfe not text")      # not UTF-8
+        (self.home / ".gemini").mkdir()
+        (self.home / ".gemini/settings.json").write_text('["a list, not an object"]')
+        out = self.init(tools="2")
+        self.assertIn("7. Done", out)
+        self.assertIn("mcp__github__create_pull_request", self.settings()["permissions"]["ask"])   # the loose file was read
+        self.assertEqual((self.home / ".claude.json").read_text(), loose)                          # and left as it was
+
+    def test_rico_does_not_write_into_a_settings_file_it_cannot_read_strictly(self):
+        f = self.repo / ".claude/settings.local.json"
+        f.parent.mkdir()
+        f.write_text('{"permissions": {"ask": ["Bash(rm *)",],},}\n')
+        out = self.init(tools="2")
+        self.assertIn("Rico leaves it alone", out)
+        self.assertEqual(f.read_text(), '{"permissions": {"ask": ["Bash(rm *)",],},}\n')
+
     def test_a_tool_without_such_a_rule_is_named(self):
         out = self.init(tools="8")                                       # GitHub Copilot
         self.assertIn("GitHub Copilot asks before a command that changes something", out)
