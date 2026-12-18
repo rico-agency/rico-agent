@@ -1,15 +1,25 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 — 2026-12-18
+
+Rico now runs on Windows, makes your AI tool itself ask before a push, and tells you what to do next. To get it: `npm update -g rico-agent`, then `rico update` in each project, and `rico guard` to add the rules that ask before a push.
+
+### New
 
 - **Windows**: `npm install -g rico-agent` now works on Windows, with Developer Mode on (Rico installs links, which Windows allows only in that mode; without it, Rico says how to turn it on). Rico reads and writes its files in UTF-8 there too, and the tests run on Windows on every push. Not yet tried by hand with an AI tool on Windows.
-- **Hand edits are kept**: a file Rico installed and that you edited by hand, or a file you added next to it, was silently replaced by the next `rico update`. Rico now copies each one to `~/.rico/<project>/edited/` before it rebuilds, lists them, and points to `rico extend`, the place for a change that must last.
+- **`rico guard`**: makes the AI tool itself ask before a `git push`, a pull request or a public comment, with a permission rule a model cannot ignore. Offered at the end of `rico install`. Written on your yes, next to your own rules and after a backup, for Claude Code, OpenCode, Codex, Gemini CLI, Kilo Code, Qwen Code, Factory Droid, Auggie, Junie, Devin and Antigravity; `rico uninstall` removes exactly what was added. For the other tools, Rico says what protects you there. Only the format of Claude Code was checked beyond the tools' documentation.
+- **`/rico-help`**: a new command in the AI tool. It says what to do now (the project scan first, the ticket in progress, or how to start one), lists the commands of your way of working by moment of the work, and answers a question with the command that does it. `rico help` in the terminal points to it.
+
+### Improved
+
 - **Ticket branch**: on the main branch, `/rico-quick`, `/rico-do` and `/rico-build` now propose the branch of the ticket and create it on your yes, instead of stopping with a remark. Uncommitted changes are listed, never stashed or discarded.
-- **`rico guard`**: makes the AI tool itself ask before a `git push`, a pull request or a public comment, with a permission rule a model cannot ignore. Offered at the end of `rico install`. Written on your yes, next to your own rules and after a backup, for Claude Code, OpenCode, Codex, Gemini CLI, Kilo Code, Qwen Code, Factory Droid, Auggie, Junie, Devin and Antigravity; `rico uninstall` removes exactly what was added. For the other tools, Rico says what protects you there.
-- **`/rico-help`**: a new command in the AI tool. It says what to do now (the project scan first, the ticket in progress, or how to start one), lists the commands by moment of the work, and answers a question with the command that does it. `rico help` in the terminal points to it.
-- **Release**: publishing to npm is a GitHub workflow a maintainer runs by hand, with the version to publish and an optional dry run. Pushing to `master` no longer publishes.
+- **Hand edits are kept**: a file Rico installed and that you edited by hand, or a file you added next to it, was silently replaced by the next `rico update`. Rico now copies each one to `~/.rico/<project>/edited/` before it rebuilds, lists them, and points to `rico extend`, the place for a change that must last.
 - **Shared tool folders**: where a folder of an AI tool (`.opencode`, `.claude`…) is a link to a folder shared between projects, `rico install` now offers to add Rico's links into it, next to your files, and hides them from that folder's own git. Before, it installed none of Rico's agents or commands there, and only said so in passing. `--yes` still writes nothing there.
 - **`rico install` again**: in a repository where Rico is already installed, it first offers to update with your choices kept (the default, as `rico update` does) or to answer every question again. Before, it asked everything again and ended on "0 links", which read as if nothing had been updated.
+
+### For maintainers
+
+- **Release**: publishing to npm is a GitHub workflow a maintainer runs by hand, with the version to publish and an optional dry run. Pushing to `master` no longer publishes.
 
 ## 0.1.1 — 2026-12-17
 

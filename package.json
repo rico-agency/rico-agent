@@ -1,6 +1,6 @@
 {
   "name": "rico-agent",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Agents, skills and commands written once and installed for Claude Code, OpenCode, Codex and other AI tools: from the idea to the pull request, with nothing committed in your repository.",
   "bin": {
     "rico": "bin/rico.js",
