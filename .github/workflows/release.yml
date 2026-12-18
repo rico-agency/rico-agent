@@ -1,15 +1,27 @@
 name: release
 
-# Publishes to npm on its own when master carries a version that npm does not have yet: bump the version
-# (package.json and rico_cli/core.py), add its entry to CHANGELOG.md, push. The workflow then runs the tests,
-# publishes, tags the commit v<version>, and creates the GitHub release with that CHANGELOG.md entry as notes.
-# A push whose version is already on npm publishes nothing; it only creates the release if it is missing.
+# Publishes a new version to npm, only when a maintainer runs it: Actions tab, "release", "Run workflow",
+# branch master, then type the version to publish. A push never publishes.
+# Before running it: bump the version (package.json and rico_cli/core.py), add its entry to CHANGELOG.md, push.
+# The workflow checks that the typed version is the one on master, new on npm and in CHANGELOG.md, runs the
+# tests, publishes, then tags the commit v<version> and creates the GitHub release with that CHANGELOG.md entry
+# as notes. "Dry run" stops after the tests and `npm publish --dry-run`: nothing is published or tagged.
+# If the tag or the release fails after the publication, "Re-run failed jobs" redoes only that part.
 # No secret: npm trusts this workflow (trusted publisher, set in the settings of the package on npmjs.com:
-# organization rico-agency, repository rico-agent, file release.yml, "Allow npm publish" checked).
+# organization rico-agency, repository rico-agent, file release.yml, "Allow npm publish" checked). Keep this
+# file name: npm checks it.
 on:
-  push:
-    branches: [master]
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish, as in package.json (for example 0.1.2)"
+        required: true
+        type: string
+      dry_run:
+        description: "Dry run: tests and npm publish --dry-run only"
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: release
@@ -19,72 +31,89 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # to tag the release and create it on GitHub
+      contents: read
       id-token: write   # lets npm check that the publication comes from this workflow
     steps:
+      - name: Only from master
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Run this workflow on master, not ${GITHUB_REF}."
+          exit 1
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           registry-url: https://registry.npmjs.org
-      - name: Is this version already on npm?
-        id: version
+      - name: Check the version
+        env:
+          WANTED: ${{ inputs.version }}
         run: |
           version="$(node -p "require('./package.json').version")"
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
-          if [ -n "$(npm view "rico-agent@${version}" version 2>/dev/null)" ]; then
-            echo "rico-agent ${version} is already on npm: nothing to publish."
-            echo "new=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "rico-agent ${version} is new: publishing."
-            echo "new=true" >> "$GITHUB_OUTPUT"
+          core="$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' rico_cli/core.py)"
+          if [ "${WANTED}" != "${version}" ]; then
+            echo "::error::You typed ${WANTED}, but package.json on master says ${version}."
+            exit 1
           fi
+          if [ "${core}" != "${version}" ]; then
+            echo "::error::rico_cli/core.py says ${core}, package.json says ${version}: bump both."
+            exit 1
+          fi
+          if [ -n "$(npm view "rico-agent@${version}" version 2>/dev/null)" ]; then
+            echo "::error::rico-agent ${version} is already on npm. A published version cannot be replaced: bump the version."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v${version}" >/dev/null 2>&1; then
+            echo "::error::The tag v${version} already exists, but npm does not have the version. Look at it before publishing."
+            exit 1
+          fi
+          if ! grep -q "^## ${version}\b" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## ${version}' entry: add it, it becomes the release notes."
+            exit 1
+          fi
+          echo "rico-agent ${version}: new on npm, tag free, CHANGELOG.md entry found."
       - uses: actions/setup-python@v5
-        if: steps.version.outputs.new == 'true'
         with:
           python-version: "3.13"
       - name: A recent npm (trusted publishing needs 11.5.1 or later)
-        if: steps.version.outputs.new == 'true'
         run: npm install -g npm@latest && npm --version
       - name: Run the tests
-        if: steps.version.outputs.new == 'true'
         run: python3 scripts/validate.py
       - name: Publish
-        if: steps.version.outputs.new == 'true'
+        if: ${{ !inputs.dry_run }}
         run: npm publish --access public
+      - name: Publish (dry run)
+        if: ${{ inputs.dry_run }}
+        run: npm publish --access public --dry-run
+
+  release:
+    needs: publish
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # to tag the release and create it on GitHub
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
       - name: Tag the release
-        if: steps.version.outputs.new == 'true'
         run: |
-          tag="v${{ steps.version.outputs.version }}"
+          tag="v${VERSION}"
           if git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null 2>&1; then
             echo "${tag} already exists: not moved."
           else
             git config user.name "rico-agency"
             git config user.email "370346942+rico-agency@users.noreply.github.com"
-            git tag -a "${tag}" -m "rico-agent ${{ steps.version.outputs.version }}"
+            git tag -a "${tag}" -m "rico-agent ${VERSION}"
             git push origin "${tag}"
           fi
       - name: Create the GitHub release
-        # Runs on every push: a version whose tag exists and whose release is missing gets its release, so a
-        # failure here is repaired by the next push. The notes are the entry of that version in CHANGELOG.md.
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
         run: |
           tag="v${VERSION}"
-          if ! git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null 2>&1; then
-            echo "${tag} does not exist: no release."
-            exit 0
-          fi
           if gh release view "${tag}" >/dev/null 2>&1; then
             echo "The release ${tag} already exists: left as it is."
             exit 0
           fi
           notes="${RUNNER_TEMP}/notes.md"
           awk -v v="${VERSION}" '/^## /{found=($2==v); next} found' CHANGELOG.md > "${notes}"
-          if grep -q '[^[:space:]]' "${notes}"; then
-            gh release create "${tag}" --verify-tag --title "rico-agent ${VERSION}" --notes-file "${notes}"
-          else
-            echo "No entry for ${VERSION} in CHANGELOG.md: notes generated from the commits."
-            gh release create "${tag}" --verify-tag --title "rico-agent ${VERSION}" --generate-notes
-          fi
+          gh release create "${tag}" --verify-tag --title "rico-agent ${VERSION}" --notes-file "${notes}"

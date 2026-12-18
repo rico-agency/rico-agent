@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Release**: publishing to npm is a GitHub workflow a maintainer runs by hand, with the version to publish and an optional dry run. Pushing to `master` no longer publishes.
+
 ## 0.1.1 — 2026-12-17
 
 - **License**: the copyright holder is `rico-agency`.

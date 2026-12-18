@@ -98,8 +98,8 @@ For maintainers. The version lives in two places that a test keeps equal: `VERSI
 
 1. Bump both, and add the entry to `CHANGELOG.md`.
 2. `python3 scripts/validate.py`, then `npm pack --dry-run` to read the list of files that would ship.
-3. Commit and push to `master`. Do not tag by hand: the workflow below does it.
-4. Pushing to `master` publishes on its own when the version is new: the `release` workflow (`.github/workflows/release.yml`) looks whether npm already has the version of `package.json`; if not, it runs the tests, runs `npm publish`, tags the commit `v<version>`, then creates the GitHub release of that tag with the entry of `CHANGELOG.md` as its notes. A push with a version already on npm publishes nothing; it only creates the release when the tag has none. It needs no secret: the package trusts that workflow (trusted publisher, in the package settings on npmjs.com, with "Allow npm publish" checked). By hand instead: `npm login`, then `npm publish`. A published version cannot be replaced: a mistake means a new version.
+3. Commit and push to `master`. A push never publishes, and do not tag by hand: the workflow below does both.
+4. Run the `release` workflow (`.github/workflows/release.yml`) by hand: Actions tab, `release`, "Run workflow" on `master`, and type the version. It refuses a version that differs from `package.json`, is already on npm, already has its tag, or has no entry in `CHANGELOG.md`. Then it runs the tests, runs `npm publish`, tags the commit `v<version>`, and creates the GitHub release of that tag with the entry of `CHANGELOG.md` as its notes. Tick "Dry run" first to stop after the tests and `npm publish --dry-run`. If the tag or the release fails after the publication, "Re-run failed jobs" redoes only that part. It needs no secret: the package trusts that workflow (trusted publisher, in the package settings on npmjs.com, with "Allow npm publish" checked; keep the file name). By hand instead: `npm login`, then `npm publish`. A published version cannot be replaced: a mistake means a new version.
 
 ## Reporting a problem
 
