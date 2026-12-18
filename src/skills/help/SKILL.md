@@ -8,7 +8,9 @@ argument-hint: "[question]   (nothing: what to do now, and every command)"
 
 Read-only, in the main session: no agent, no file written, nothing run in the repository except `git status --short` and `git branch --show-current`. No stop and no question: this skill only answers. Answer in less than a screen, in the user's language.
 
-<!-- sdd -->The way of working is Spec Driven Development: the agents write all the code, the user specifies, validates and reviews.<!-- /sdd --><!-- agentic -->The way of working is Agentic workflow.<!-- /agentic -->
+<!-- sdd -->The way of working of this project is Spec Driven Development: the agents write all the code, the user specifies, validates and reviews.<!-- /sdd --><!-- agentic -->The way of working of this project is Agentic workflow: the user and the agents code.<!-- /agentic -->
+
+**Only this way of working.** Name it in the first line of the answer, then show and recommend only what it uses. Never list, name or compare the other way of working, its commands or its options, even to say they are left out.
 
 ## 1. A question given
 
@@ -32,7 +34,7 @@ Several rows apply: the first one wins, then name the second in one line. A dirt
 
 ## 3. The commands
 
-Then the commands of Rico, one line each, grouped by moment of the work, in this order:
+Then the commands of Rico for this way of working, one line each, grouped by moment of the work, in this order. Show only the rows below, with their words: they are already those of this way of working.
 
 | Moment | Command | Use it to |
 |---|---|---|
@@ -46,17 +48,28 @@ Then the commands of Rico, one line each, grouped by moment of the work, in this
 <!-- sdd -->
 | Before the code | `/spec <feature>` | Write or update the spec of a feature, before any plan; `import`, `audit`, `product`. |
 <!-- /sdd -->
+<!-- agentic -->
 | Code | `/quick <ticket or sentence>` | Do a small fix fast; switches to the full path if it grows. |
 | Code | `/build <ticket>` | Do a ticket from start to finish. |
 | Code | `/plan <ticket>` | Only the analysis and the plan. |
-| Code | `/do <ticket>` | Code a validated plan, or resume it. |
+| Code | `/do <ticket>` | Code a validated plan, step by step, in one go, or yourself with a guide. |
+<!-- /agentic -->
+<!-- sdd -->
+| Build | `/quick <ticket or sentence>` | A small change that leaves the spec true: a bug, a refactor, a wording; the agents code it. |
+| Build | `/build <ticket>` | A ticket from its validated spec to the pull request; the agents code, you validate. |
+| Build | `/plan <ticket>` | Only the analysis and the plan, from the spec. |
+| Build | `/do <ticket>` | The agents code a validated plan, step by step or in one go. |
+<!-- /sdd -->
 | Check and deliver | `/review` | Review a diff, a branch or a pull request. |
 | Check and deliver | `/acceptance-testing <ticket>` | Play the journeys of a ticket, with screenshots. |
 | Check and deliver | `/pr` | Write the pull request and, on your yes, push and open it. |
 | Check and deliver | `/feedback` | Handle the comments of a pull request. |
 | Keep in shape | `/architecture` | Record or revise an architecture decision. |
 | Keep in shape | `/retro <ticket>` | What to remember after a ticket. |
+<!-- sdd -->
+| Keep in shape | `/spec audit <feature>` | List where the code and a validated spec disagree. |
+<!-- /sdd -->
 
-End with one line on the terminal: `rico help` lists the commands to run there (update Rico, change the models, the AI tool or the way of working).
+End with one line on the terminal: `rico help` lists the commands to run there (update Rico, change the models or the AI tool).
 
 No advice beyond the next thing to do, no summary of the files' content, and no offer to run a command: the user runs it.
