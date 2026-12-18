@@ -14,8 +14,9 @@ from .ui import ask, choose, confirm, interactive, say, tr
 from .sources import sources
 from .config import cfg_path, default_model, load_cfg, resolved, save_cfg, tiers_of
 from .build import MODES, SHARED, TEAM, build, in_mode, pick_team, specs_dir, team_dir, with_prefix
+from . import guards
 from .install import (ENTRY_MARK, apply_install, blocked, drop_dead, foreign_link, git_dir, link_rico, owned, plan_install, rico_line,
-                      shared_lines, targets, unexclude)
+                      exclude_in_git, shared_lines, targets, unexclude)
 from .integrations import connect
 
 
@@ -199,6 +200,47 @@ def allow_shared(cfg):
     return allowed
 
 
+def guard(cfg):
+    """Offer, for each AI tool of the project, the rules that make it ask before a push, a pull request or a public comment."""
+    entries, told = guards.plan(cfg), False
+    for e in entries:
+        label = LABELS[e["tool"]]
+        if e["why"]:
+            say(f"  ⚠ {label}: {e['why']}. Rico leaves it alone.")
+        elif not e["todo"]:
+            say(f"  ✓ {label}: already asks before a push or a pull request ({e['file']}).")
+        else:
+            if not told:
+                say("  A model can ignore a written rule; a rule of the AI tool cannot be ignored: the tool itself asks you.")
+                told = True
+            where = ("a file of Rico's own" if e["own"] else "next to your rules, after a backup") + (", for all your projects" if e["scope"] == "global" else ", for this project only, hidden from git")
+            # a rule that reaches all the user's projects is theirs to open: Enter, and --yes, say no there
+            if confirm(f"  {label}: {e['todo']} rules to add to {e['file']} ({where}). Add them?", e["scope"] == "project"):
+                n = guards.apply(cfg, e)
+                if e["scope"] == "project":
+                    hide_guards(cfg)
+                say(f"    + {n} rules added")
+    for h, note in guards.notes(cfg):
+        say(f"  ℹ {LABELS[h]} {note or 'has no rule that forces the question'}.")
+    save_cfg(cfg)
+
+
+def hide_guards(cfg):
+    """The settings files Rico created in the repository stay out of git, like its links."""
+    repo = Path(cfg["repo"])
+    names = [str(Path(r["file"]).relative_to(repo)) for r in cfg.get("guards", []) if r["created"] and repo in Path(r["file"]).parents]
+    if names:
+        exclude_in_git(repo, names)
+
+
+def cmd_guard(args):
+    """rico guard [project]"""
+    project = args[0] if args else current_project()
+    cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
+    say("── Ask before a push, a pull request or a public comment")
+    guard(cfg)
+
+
 def install_hook(cfg):
     g = git_dir(Path(cfg["repo"]))
     if not g:
@@ -342,6 +384,9 @@ def cmd_install(args):
 
     connect(cfg)
 
+    say("\n── Ask before a push, a pull request or a public comment")
+    guard(cfg)
+
     say(f"\n── 7. Done\n  Project folder: {home}\n  Backup: `rico backup` · Remove: `rico uninstall {project}`")
     say(f"\n  ➜ Next, the architecture scan: open {', '.join(LABELS[h] for h in cfg['harnesses'])} in {repo} and run /rico-init."
         "\n    It reads your code, proposes the architecture, the project sheet and the rules,"
@@ -366,6 +411,7 @@ def update_project(project):
     apply_install(cfg, actions, prune=True)
     save_cfg(cfg)
     say(f"{project}: rebuilt, {len(actions)} new links, {len(stale)} dead links removed.")
+    hide_guards(cfg)  # the rebuild rewrote Rico's block of .git/info/exclude
     if say_skipped(cfg, skipped):
         say("  ℹ To add them: `rico install`, which asks before writing into a shared folder.")
 
@@ -467,15 +513,19 @@ def cmd_tool(args):
                 parent.rmdir()
                 parent = parent.parent
     cfg["installed"] = [p for p in cfg.get("installed", []) if p not in gone]
+    for f in guards.remove(cfg, keep=[want]):  # the rules written for the tool that is left
+        say(f"  - Rico's rules removed from {f}")
     drop_dead(cfg)
     actions, skipped = plan_install(cfg)
     apply_install(cfg, actions, prune=True)
+    hide_guards(cfg)
     save_cfg(cfg)
     say(f"  {len(gone)} links of {names(old)} removed, {len(actions)} links for {LABELS[want]}.")
     for dest, why in skipped:
         say(f"  ⚠ skipped: {dest} ({why})")
     if any(v.get("tool") not in (None, "none") for v in cfg.get("integrations", {}).values()):
         say(f"  ➜ Your code host, tickets and design tools were set up for {names(old)}: run `rico connect` to set them up for {LABELS[want]}.")
+    guard(cfg)
     say(f"  ➜ Open {LABELS[want]} in {cfg['repo']}. To come back: `rico tool {old[0] if old else want}`.")
 
 
@@ -622,6 +672,8 @@ def cmd_uninstall(args):
             ex.write_text("\n".join(lines[:i] + lines[j:]) + "\n")
     for top, lines in shared.items():
         unexclude(top, lines)
+    for f in guards.remove(cfg):
+        say(f"  - Rico's rules removed from {f}")
     cfg["installed"], cfg["hook"] = [], None
     save_cfg(cfg)
     say(f"Removed. Data kept in {DATA / project}.")

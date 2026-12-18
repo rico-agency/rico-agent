@@ -10,7 +10,13 @@ argument-hint: "<TICKET-KEY | fix in a sentence>"
 
 Short does not mean unchecked: the plan and the commit are still validated by the user, the review still runs, and nothing is pushed or published without "Validate". What is dropped is everything a small change does not need: refinement, traceability table, readiness gate, step-by-step previews, guided walkthrough.
 
-First read `.rico/PROJECT.md` (checkout, zones and their dev agent, commit format, check commands). Check the branch and `git status --short`: wrong branch or dirty tree, say so and wait for the user's decision. Without a ticket key, use a short kebab-case name as `<KEY>` for the files.
+First read `.rico/PROJECT.md` (checkout, zones and their dev agent, commit format, check commands). Without a ticket key, use a short kebab-case name as `<KEY>` for the files.
+
+**Branch**: check the branch and `git status --short`.
+
+- On the main branch of the repository (`main`, `master`, or the target branch `.rico/PROJECT.md` names), or on the branch of another ticket: propose the branch of this ticket, named as `.rico/PROJECT.md` says, otherwise `<KEY>` in lower case followed by two or three words of the subject (`proj-123-login-typo`). A branch of that name already exists: propose to switch to it. Question "You are on `<branch>`. Create the branch `<name>`?": "Validate" (`git switch -c <name>`, or `git switch <name>` if it exists; nothing is pushed), "Correct" (the user gives the name), "Stop", plus "Stay on `<branch>`" (the user takes it on: say once that the commits will land there).
+- Dirty tree: list the changed files, one line each. With a branch to create, say in the same question that they would follow onto the new branch. On the right branch already, question "Uncommitted changes are here. Go on with them?": "Validate", "Stop" (the user commits or stashes first). Never stash, reset or discard anything yourself.
+- Already on a branch that fits the ticket, with a clean tree: say it in one line and go on, no question.
 
 <!-- sdd -->
 The short path is only for a change that leaves the spec true as written; a change of behavior goes to `/spec` first, and discovering one while coding sends back to the full path.

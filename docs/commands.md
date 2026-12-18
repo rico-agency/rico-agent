@@ -5,7 +5,7 @@ You type these commands in your AI tool, in the repository where you ran `rico i
 Three things are true for all of them:
 
 - **A command stops and asks.** At each stop you get "Validate", "Correct" or "Stop", and you can always type your own answer.
-- **Nothing is public without your yes.** No commit, push, pull request or comment happens on its own.
+- **Nothing is public without your yes.** No commit, push, pull request or comment happens on its own. `rico guard` makes the AI tool itself ask before a push or a pull request, where it has such a rule ([details](cli.md#ask-before-a-push)).
 - **You can leave and come back.** The work is saved in files. `/rico-status` tells you where you are.
 
 Lost? `/rico-help` says what to do now and lists the commands. Ask it a question too: `/rico-help how do I review a pull request?`.
@@ -32,9 +32,10 @@ If part of the work is already done (a refinement, a validated plan), `/rico-bui
 
 The short path, for a small fix.
 
-1. The analyst checks that it really is small and writes a short plan. **Stop: you validate.**
-2. The code is written in one go, then reviewed.
-3. **Stop: you validate the commit.** The pull request is offered.
+1. If you are on the main branch, Rico proposes the branch of the ticket and creates it on your yes. Nothing is pushed.
+2. The analyst checks that it really is small and writes a short plan. **Stop: you validate.**
+3. The code is written in one go, then reviewed.
+4. **Stop: you validate the commit.** The pull request is offered.
 
 If the fix grows (a file outside the plan, a second part of the code, a behavior nobody described), Rico says so and sends you to `/rico-build`.
 
@@ -43,7 +44,7 @@ If the fix grows (a file outside the plan, a second part of the code, a behavior
 The two halves of `/rico-build`, when you want them apart.
 
 - `/rico-plan` writes the analysis and the plan. Nothing is coded.
-- `/rico-do` codes a validated plan, and resumes at the first step that is not done. Without a plan, it offers to make one.
+- `/rico-do` codes a validated plan, and resumes at the first step that is not done. Without a plan, it offers to make one. On the main branch, it proposes the branch of the ticket first.
 
 ## Before the code
 

@@ -12,6 +12,7 @@
 | `rico status` | Lists your projects, their AI tools and their tickets in progress. |
 | `rico mode [agentic\|sdd]` | Changes the [way of working](spec-driven-development.md). |
 | `rico connect` | Sets your code host, ticket tool and design tool. |
+| `rico guard` | Makes your AI tools ask before a push, a pull request or a public comment. Asked at the end of `rico install` too. |
 | `rico extend <name>` | Adds your own rules to an agent or a command. |
 | `rico tool [tool]` | Switches the project to another AI tool: saves the project folder in a file, removes the links of the old tool, installs the new one. `--yes` asks nothing. |
 | `rico provider [provider]` | Changes whose models run the agents (`claude`, `gpt`, `gemini`…), for the tools that let you choose: OpenCode, Kilo Code, GitHub Copilot. |
@@ -71,6 +72,49 @@ For your code host (GitHub, GitLab, Bitbucket…), your ticket tool (Jira, Linea
 3. **A command-line tool or an API token**: Rico only tells you the options. It installs nothing and never logs in. Set it up yourself, then run `rico connect` again.
 
 Tokens stay in your shell profile or your keychain, never in Rico's files. A tool that is not set up yet is marked as such, so the agents ask you instead of trying to install it.
+
+## Ask before a push
+
+```sh
+rico guard
+```
+
+Rico's commands stop and ask before anything public. But a model can ignore a written rule. A permission rule of the AI tool cannot be ignored: the tool itself asks you, whatever the model decided. `rico guard` adds such rules for `git push`, the creation, merge, comment and review of a pull request with `gh` or `glab`, and the tools of your code host's connector that do the same.
+
+For each AI tool of the project, Rico shows the file and the number of rules, and writes on your yes only:
+
+| AI tool | File | Reaches |
+|---|---|---|
+| OpenCode | `~/.config/opencode/opencode.json` | all your projects |
+| Claude Code | `.claude/settings.local.json` | this project, hidden from git |
+| Codex | `~/.codex/rules/rico.rules` | a file of Rico's own, all your projects |
+| Antigravity | `~/.gemini/antigravity-cli/settings.json` | all your projects |
+| Gemini CLI | `~/.gemini/policies/rico.toml` | a file of Rico's own, all your projects |
+| Devin / Windsurf | `.devin/config.local.json` | this project, hidden from git |
+| Kilo Code | `~/.config/kilo/kilo.json` | all your projects |
+| JetBrains Junie | `~/.junie/allowlist.json` | all your projects |
+| Qwen Code | `~/.qwen/settings.json` | all your projects |
+| Factory Droid | `.factory/settings.local.json` | this project, hidden from git |
+| Augment (Auggie) | `.augment/settings.local.json` | this project, hidden from git |
+
+- In a settings file of yours, Rico adds its rules next to yours, after a backup, and replaces none. The backup of a file of the repository goes to the project's folder in `~/.rico/`, so git sees nothing.
+- Rico leaves a file alone, and says so, when it has comments, cannot be read, is versioned in git, or sits in a tool folder that is a link to a folder shared with other projects.
+- A rule for this project only is offered by default. A rule that reaches all your projects is yours to open: Enter, and `--yes`, say no.
+- `rico uninstall` removes exactly the rules Rico added, and nothing of yours.
+
+Where Rico writes no rule:
+
+- **Cursor (Grok Build)** asks for every command that is not in its allowlist: keep `git push` out of it.
+- **Grok Build (terminal)** has such rules (`[permission]` in `~/.grok/config.toml`); Rico does not write them yet.
+- **GitHub Copilot** asks before a command that changes something, except in autopilot; it has no rule that forces the question.
+- **Kiro** has such rules (`~/.kiro/settings/permissions.yaml`); Rico does not write them yet.
+- **Cline** asks before a command unless auto-approve is on; it has no rule that forces the question.
+- **Amp** does not ask before running a command, and has no rule that forces the question.
+- **Pi** has no permission system.
+- **Goose** has no rule on a command: only its approve mode asks.
+- **Zed** has such rules (`agent.tool_permissions` in its settings); Rico does not write them yet.
+- **Crush** asks before every command by default; it has no rule that forces the question.
+- **Mistral Vibe** asks before every shell command by default.
 
 ## Add your own rules
 

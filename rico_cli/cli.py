@@ -14,6 +14,7 @@
   rico status                      projects, AI tools, agents, tickets in progress
   rico mode [agentic|sdd] [project]  switch between Agentic workflow and Spec Driven Development
   rico connect [project]           code host (GitHub/GitLab), tickets (Jira, Linear, Notion…), design (Figma): check and set up
+  rico guard [project]             make your AI tools ask before a push, a pull request or a public comment
   rico extend <agent|skill> [--global] [project]
                                    create or open the extension read by an agent or skill at every run
   rico backup [file.tgz]           back up ~/.rico
@@ -28,7 +29,7 @@ import sys
 
 from .core import VERSION
 from .ui import say
-from .commands import (cmd_backup, cmd_connect, cmd_extend, cmd_install, cmd_link, cmd_mode, cmd_model, cmd_models, cmd_provider, cmd_set, cmd_status,
+from .commands import (cmd_backup, cmd_connect, cmd_extend, cmd_guard, cmd_install, cmd_link, cmd_mode, cmd_model, cmd_models, cmd_provider, cmd_set, cmd_status,
                        cmd_tool, cmd_uninstall, cmd_update)
 
 
@@ -40,7 +41,7 @@ def main(argv):
         print(f"rico {VERSION}")
         return
     commands = {"install": cmd_install, "update": cmd_update, "set": cmd_set, "models": cmd_models, "link": cmd_link,
-                "status": cmd_status, "backup": cmd_backup, "uninstall": cmd_uninstall, "extend": cmd_extend, "connect": cmd_connect, "mode": cmd_mode,
+                "status": cmd_status, "backup": cmd_backup, "uninstall": cmd_uninstall, "extend": cmd_extend, "connect": cmd_connect, "guard": cmd_guard, "mode": cmd_mode,
                 "tool": cmd_tool, "provider": cmd_provider, "model": cmd_model}
     if argv[0] == "init":  # the name the command had; /rico-init is now only the scan, in the AI tool
         sys.exit("`rico init` is now `rico install`. The scan of the project is /rico-init, in your AI tool.")

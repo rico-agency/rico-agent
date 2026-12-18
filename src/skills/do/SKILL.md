@@ -29,7 +29,10 @@ Validating the preview of a step authorizes coding that step, and commits are ma
 - Read `.rico/tickets/<KEY>/PLAN.md`. No plan, or plan not validated (no `baseline_revision`): say which, then single question "No validated plan for this ticket. Do it now?": "Validate" (run the `plan` skill here, from its step 1, with all its stops — a plan that exists but is not validated resumes at its validation; once the plan is validated, come back here and go on), "Stop". Never code without a validated plan, and never write the plan yourself: the `analyst` does.
 - Start at the step given as argument, otherwise at the first step not `done`.
 - Code where the project sheet says; each agent's prompt gives the absolute path of the checkout.
-- Check the branch and `git status --short`. Wrong branch or dirty tree: say so and wait for the user's decision.
+- **Branch**: check the branch and `git status --short`.
+  - On the main branch of the repository (`main`, `master`, or the target branch `.rico/PROJECT.md` names), or on the branch of another ticket: propose the branch of this ticket, named as `.rico/PROJECT.md` says, otherwise `<KEY>` in lower case followed by two or three words of the subject (`proj-123-login-typo`). A branch of that name already exists: propose to switch to it. Question "You are on `<branch>`. Create the branch `<name>`?": "Validate" (`git switch -c <name>`, or `git switch <name>` if it exists; nothing is pushed), "Correct" (the user gives the name), "Stop", plus "Stay on `<branch>`" (the user takes it on: say once that the commits will land there).
+  - Dirty tree: list the changed files, one line each. With a branch to create, say in the same question that they would follow onto the new branch. On the right branch already, question "Uncommitted changes are here. Go on with them?": "Validate", "Stop" (the user commits or stashes first). Never stash, reset or discard anything yourself.
+  - Already on a branch that fits the ticket, with a clean tree: say it in one line and go on, no question.
 - Pass the readiness gate below before coding anything.
 
 ### Readiness gate
