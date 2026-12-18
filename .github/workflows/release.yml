@@ -60,7 +60,7 @@ jobs:
             echo "${tag} already exists: not moved."
           else
             git config user.name "rico-agency"
-            git config user.email "republic.infos@gmail.com"
+            git config user.email "370346942+rico-agency@users.noreply.github.com"
             git tag -a "${tag}" -m "rico-agent ${{ steps.version.outputs.version }}"
             git push origin "${tag}"
           fi
