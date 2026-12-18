@@ -25,14 +25,14 @@ class Install(Sandbox):
 
     def test_every_tool_gets_something(self):
         self.init()
-        installed = "\n".join(self.cfg()["installed"])
+        installed = "\n".join(p.as_posix() for p in self.links())
         for h, t in TOOLS.items():
             where = [d for d in ((t.get("agents") or {}).get("project"), (t.get("skills") or {}).get("project")) if d]
             self.assertTrue(any(f"/{d}/" in installed for d in where), f"nothing installed for {h}")
 
     def test_built_files_are_well_formed(self):
         self.init()
-        mds = [p for p in self.built("**/*.md") if "/agents/" in str(p) or p.name == "SKILL.md"]
+        mds = [p for p in self.built("**/*.md") if "/agents/" in p.as_posix() or p.name == "SKILL.md"]
         self.assertGreater(len(mds), 100)
         for p in mds:
             fm = frontmatter(p)
