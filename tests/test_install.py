@@ -1,4 +1,5 @@
 """Installing in a repository: links, git exclusion, update, uninstall."""
+import subprocess
 import tomllib
 import unittest
 
@@ -63,6 +64,61 @@ class Install(Sandbox):
         self.assertNotIn("skipped", out)
         self.assertNotIn("hook not installed", out)
         self.assertEqual(self.cfg()["harnesses"], ["claude"])
+
+    def test_install_again_offers_the_update_first(self):
+        self.init(tools="2")
+        link = self.links()[0]
+        link.unlink()                                                    # something to repair, as after a new version
+        out = self.rico("install", str(self.repo), stdin="\n")          # Enter: the default choice
+        self.assertIn("already installed in this repository", out)
+        self.assertIn("rebuilt, 1 new links", out)
+        self.assertNotIn("── 0. Language", out)                          # no question asked again
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(self.cfg()["harnesses"], ["claude"])
+
+    def test_install_again_can_change_the_choices(self):
+        self.init(tools="2")
+        out = self.rico("install", str(self.repo), stdin="2\n" + AGENTIC.format(tools="1"))
+        self.assertIn("── 0. Language", out)
+        self.assertEqual(self.cfg()["harnesses"], ["opencode"])
+
+    def shared_folder(self, name):
+        """A tool folder of the repository that is a link to a folder of a dotfiles repository, with a file of the user."""
+        shared = self.home / "dotfiles" / name.strip(".")
+        (shared / "commands").mkdir(parents=True)
+        (shared / "commands/mine.md").write_text("mine\n")
+        subprocess.run(["git", "init", "-q", str(shared.parent)], check=True)
+        (self.repo / name).symlink_to(shared)
+        return shared
+
+    def test_shared_folder_is_used_only_after_a_yes(self):
+        shared = self.shared_folder(".claude")
+        out = self.init(answers=AGENTIC, tools="2")                       # Enter everywhere: the shared folder is refused
+        self.assertIn("files not installed yet", out)
+        self.assertEqual(list(shared.rglob("rico-*")), [])
+        out = self.rico("install", str(self.repo), stdin="\ny\n")        # again: update, then yes to the shared folder
+        self.assertIn("rebuilt", out)
+        self.assertTrue((shared / "agents/rico-dev.md").is_symlink())
+        self.assertTrue((shared / "commands/rico-quick.md").is_symlink())
+        self.assertEqual((shared / "commands/mine.md").read_text(), "mine\n")
+        self.assertEqual(self.cfg()["shared"], [str(self.repo / ".claude")])
+        status = subprocess.run(["git", "-C", str(shared.parent), "status", "--short", "--untracked-files=all"], capture_output=True, text=True).stdout
+        self.assertEqual(status, "?? claude/commands/mine.md\n")       # Rico's links hidden from the dotfiles' git, not the user's file
+        self.rico("uninstall", "repo", stdin="y\n")
+        self.assertEqual(list(shared.rglob("rico-*")), [])
+        self.assertEqual((shared / "commands/mine.md").read_text(), "mine\n")
+        self.assertTrue((self.repo / ".claude").is_symlink())
+        self.assertNotIn("rico-", (shared.parent / ".git/info/exclude").read_text())
+
+    def test_every_tool_with_a_shared_folder_is_offered(self):
+        self.shared_folder(".claude")
+        self.shared_folder(".opencode")
+        out = self.init(tools="1,2")
+        self.assertIn("OpenCode: 43 files not installed yet", out)
+        self.assertIn("Claude Code: 43 files not installed yet", out)
+        self.rico("install", str(self.repo), stdin="\ny\ny\n")
+        for name in ("claude", "opencode"):
+            self.assertTrue((self.home / "dotfiles" / name / "agents/rico-dev.md").is_symlink(), name)
 
     def test_versioned_tool_folder_is_respected(self):
         mine = self.repo / ".claude/agents/mine.md"

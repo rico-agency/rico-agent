@@ -6,8 +6,8 @@
 
 | Command | What it does |
 |---|---|
-| `rico install` | Installs Rico in the repository you are in. |
-| `rico install --yes` | Installs again with the choices you already made, without questions. |
+| `rico install` | Installs Rico in the repository you are in. Where Rico is already installed, it first offers to update with your choices kept (the default, same as `rico update`) or to answer every question again. |
+| `rico install --yes` | Where Rico is already installed: updates, without questions. |
 | `rico update` | Rebuilds and reinstalls. Run it after updating Rico or changing an agent. |
 | `rico status` | Lists your projects, their AI tools and their tickets in progress. |
 | `rico mode [agentic\|sdd]` | Changes the [way of working](spec-driven-development.md). |
@@ -52,7 +52,8 @@ Choices are lists you move in with the arrows. Where the terminal cannot draw th
 
 - A folder for the project in `~/.rico/`, outside any repository.
 - All of Rico's agents and commands, each named `rico-<name>` (`/rico-build`, `rico-reviewer`…), so none takes the name of a command your AI tool already has, such as `/plan` or `/review`. There is nothing to pick: only `dev-assistant` is left out in Spec Driven Development, where you do not code.
-- Links to it in your repository, one per file, each hidden from git on your machine.
+- Links to it in your repository, one per file, each hidden from git on your machine. Rico adds them next to your own files and never replaces one.
+- Where a folder of your AI tool (`.opencode`, `.claude`…) is itself a link to a folder you share between projects, Rico asks before adding its links there, next to your files. Every project that uses that folder then sees Rico's commands. If that folder is in a git repository of its own (your dotfiles), Rico's links are hidden from its git too. Answer no, or install with `--yes`, and Rico writes nothing there.
 - If you accept it, a git hook that links new worktrees on their own.
 
 `rico uninstall` removes all of it and nothing else.

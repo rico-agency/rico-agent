@@ -130,7 +130,7 @@ rico model           # change a model
 rico uninstall       # remove Rico from a project
 ```
 
-Update Rico itself with `npm update -g rico-agent`, then `rico update`. All commands and options: [docs/cli.md](docs/cli.md).
+Update Rico itself with `npm update -g rico-agent`, then `rico update` (or `rico install`, which offers the update first where Rico is already installed). All commands and options: [docs/cli.md](docs/cli.md).
 
 ## Status
 

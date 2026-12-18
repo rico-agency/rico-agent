@@ -14,7 +14,8 @@ from .ui import ask, choose, confirm, interactive, say, tr
 from .sources import sources
 from .config import cfg_path, default_model, load_cfg, resolved, save_cfg, tiers_of
 from .build import MODES, SHARED, TEAM, build, in_mode, pick_team, specs_dir, team_dir, with_prefix
-from .install import ENTRY_MARK, apply_install, drop_dead, foreign_link, git_dir, link_rico, owned, plan_install, rico_line, targets
+from .install import (ENTRY_MARK, apply_install, blocked, drop_dead, foreign_link, git_dir, link_rico, owned, plan_install, rico_line,
+                      shared_lines, targets, unexclude)
 from .integrations import connect
 
 
@@ -166,8 +167,36 @@ def recap(cfg, actions, skipped):
         say(f"  + {dest}")
     if len(actions) > 40:
         say(f"  … and {len(actions) - 40} more")
+    say_skipped(cfg, skipped)
+
+
+def say_skipped(cfg, skipped):
+    """What Rico will not install: one paragraph per link that leads to a shared folder, then the other files.
+    Returns the blocked links."""
+    links = blocked(cfg)
+    under = {folder for pairs in links.values() for _, folder in pairs}
+    for link, pairs in links.items():
+        n = sum(1 for dest, _ in skipped if any(dest.parent == f for _, f in pairs))
+        tools = ", ".join(dict.fromkeys(LABELS[h] for h, _ in pairs))
+        kinds = ", ".join(dict.fromkeys(f.name for _, f in pairs))
+        say(f"\n  ⚠ {tools}: {n} files not installed yet ({kinds}).")
+        say(f"    {link} is a link to {link.resolve()}, a folder that other projects may share.")
+        say("    Rico can add its own links (rico-*) there, next to your files, without replacing any of them."
+            " Every project that uses this folder will then see Rico's commands.")
     for dest, why in skipped:
-        say(f"  ⚠ skipped: {dest} ({why})")
+        if dest.parent not in under:
+            say(f"  ⚠ skipped: {dest} ({why})")
+    return links
+
+
+def allow_shared(cfg):
+    """Ask, for each link that leads to a shared folder, whether Rico may add its links there. Returns True if one was allowed."""
+    allowed = False
+    for link in blocked(cfg):
+        if confirm(f"\nAdd Rico's links into {link.resolve()} (the folder {link} leads to)?", default=False):
+            cfg.setdefault("shared", []).append(str(link))
+            allowed = True
+    return allowed
 
 
 def install_hook(cfg):
@@ -199,8 +228,26 @@ def cmd_install(args):
         sys.exit(f"{repo} is not a git repository.")
     repo = Path(top.stdout.strip())
 
-    say("🐧 Rico, the tool!\n\n── 0. Language")
     prev = next((load_cfg(p.resolve().name) for p in [repo / ".rico"] if p.is_symlink()), None) or {}
+    if prev.get("harnesses"):
+        # already installed here: updating, with the choices kept, is what is wanted most of the time
+        core.LANG = prev.get("lang", "en")
+        say("🐧 Rico, the tool!\n")
+        say(f"  Rico is already installed in this repository: project {prev['project']}, "
+            f"{', '.join(LABELS.get(h, h) for h in prev['harnesses'])}, {MODES.get(prev.get('mode', 'agentic'), prev.get('mode'))}.")
+        what = choose("What do you want to do?", [("update", "Update: keep your choices, rebuild and relink"),
+                                                  ("redo", "Change the choices: ask every question again")],
+                      ["update"], multi=False)
+        if what != ["redo"]:
+            if blocked(prev):  # a shared folder not answered yet: ask now, or the update would leave it out again
+                say_skipped(prev, plan_install(prev)[1])
+                if allow_shared(prev):
+                    save_cfg(prev)
+            update_project(prev["project"])
+            return
+        say()
+
+    say("🐧 Rico, the tool!\n\n── 0. Language")
     lang = ask("Language / Langue (en/fr)", prev.get("lang", "en")).lower()
     lang = core.LANG = "fr" if lang.startswith("f") else "en"
 
@@ -224,8 +271,8 @@ def cmd_install(args):
         p = repo / TOOLS[h]["dir"]
         if h not in (cfg.get("harnesses") or found):
             continue
-        if p.is_symlink() and foreign_link(p):
-            say(f"  ⚠ {p} is a link to {p.resolve()} (outside Rico): Rico will not write into it.")
+        if p.is_symlink() and foreign_link(p, cfg.get("shared", [])):
+            say(f"  ℹ {p} is a link to {p.resolve()}: Rico will ask before adding its links there.")
         elif p.exists():
             say(f"  ℹ {p} exists: Rico will add links without replacing anything.")
 
@@ -272,6 +319,11 @@ def cmd_install(args):
 
     say("\n── 5. Summary")
     recap(cfg, actions, skipped)
+    if allow_shared(cfg):
+        actions, skipped = plan_install(cfg)
+        say(f"\nTo install now: {len(actions)} links")
+    if blocked(cfg):
+        say("  ℹ Without them, Rico's commands are missing from that AI tool. To add them later: `rico install` again.")
     if not confirm("\nInstall?"):
         save_cfg(cfg)
         say(f"Nothing installed. Choices saved in {cfg_path(project)}.")
@@ -299,7 +351,11 @@ def cmd_install(args):
 
 
 def cmd_update(args):
-    project = args[0] if args else current_project()
+    update_project(args[0] if args else current_project())
+
+
+def update_project(project):
+    """Rebuild a project with its saved choices and relink: new links added, dead ones removed."""
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     home = DATA / project
     for old in ("generic_agents", "known_agents", "prefix"):  # choices of earlier versions: every agent, always rico-<name>
@@ -310,8 +366,8 @@ def cmd_update(args):
     apply_install(cfg, actions, prune=True)
     save_cfg(cfg)
     say(f"{project}: rebuilt, {len(actions)} new links, {len(stale)} dead links removed.")
-    for dest, why in skipped:
-        say(f"  ⚠ skipped: {dest} ({why})")
+    if say_skipped(cfg, skipped):
+        say("  ℹ To add them: `rico install`, which asks before writing into a shared folder.")
 
 
 def current_project():
@@ -539,11 +595,12 @@ def cmd_uninstall(args):
     say(f"To remove: {len(links)} links, {Path(cfg['repo']) / '.rico'}" + (f", hook {cfg['hook']}" if cfg.get("hook") else ""))
     if not confirm("Remove? (the project's ~/.rico folder is kept)"):
         return
+    shared = shared_lines(cfg)  # before the links go: where they are hidden from another repository's git
     for p in links + [Path(cfg["repo"]) / ".rico"]:
         if p.is_symlink():
             p.unlink()
             parent = p.parent
-            while parent != HOME and parent.exists() and not any(parent.iterdir()):
+            while parent != HOME and parent.exists() and not parent.is_symlink() and not any(parent.iterdir()):
                 parent.rmdir()
                 parent = parent.parent
     for path in cfg.get("entries", []):
@@ -563,6 +620,8 @@ def cmd_uninstall(args):
             while j < len(lines) and rico_line(lines[j]):
                 j += 1
             ex.write_text("\n".join(lines[:i] + lines[j:]) + "\n")
+    for top, lines in shared.items():
+        unexclude(top, lines)
     cfg["installed"], cfg["hook"] = [], None
     save_cfg(cfg)
     say(f"Removed. Data kept in {DATA / project}.")

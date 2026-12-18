@@ -38,7 +38,7 @@ class Next(Sandbox):
         self.assertRegex(out, r"Next, the architecture scan: open Claude Code in /\S+ and run /rico-init\.")
         self.assertIn("dev agents specific to your code", out)
         self.assertNotIn("Scan and project agents", out)
-        fr = self.rico("install", str(self.repo), stdin="fr\n" + AGENTIC.format(tools="2", specs="").split("\n", 1)[1])
+        fr = self.rico("install", str(self.repo), stdin="2\nfr\n" + AGENTIC.format(tools="2", specs="").split("\n", 1)[1])  # 2: change the choices
         self.assertRegex(fr, r"Ensuite, le scan d'architecture : ouvre Claude Code dans /\S+ et lance /rico-init\.")
         old = subprocess.run([sys.executable, "-B", str(RICO), "init"], capture_output=True, text=True)
         self.assertIn("`rico init` is now `rico install`", old.stdout + old.stderr)   # the old name says where to go

@@ -27,15 +27,29 @@ def owned(path):
     return real == root or root in real.parents
 
 
-def foreign_link(path):
-    """A link (or a parent link) that does not point to Rico: never write into it."""
+def foreign_link(path, allowed=()):
+    """The link (the path or a parent) that leads outside Rico, or None. Rico writes under such a link only when
+    the user said yes (`allowed`, the links saved in `shared` of rico.json)."""
     for p in [path, *path.parents]:
         if p.is_symlink():
             real = p.resolve()
-            return not (owned(p) or real == RICO or RICO in real.parents)
+            return None if (owned(p) or real == RICO or RICO in real.parents or str(p) in allowed) else p
         if p == HOME or p == p.parent:
             break
-    return False
+    return None
+
+
+def blocked(cfg):
+    """{link: [(harness, folder)]} for the target folders Rico does not write into yet, because a link leads
+    elsewhere (a folder shared with other projects) and the user has not said yes to it."""
+    out = {}
+    for h in cfg["harnesses"]:
+        for scope in ("project", cfg["scope"]) if cfg["scope"] == "global" else ("project",):
+            for src_dir, dest_dir in targets(cfg, h, scope):
+                link = foreign_link(dest_dir, cfg.get("shared", [])) if src_dir.exists() else None
+                if link and (h, dest_dir) not in out.get(link, []):
+                    out.setdefault(link, []).append((h, dest_dir))
+    return out
 
 
 def plan_install(cfg):
@@ -54,7 +68,7 @@ def plan_install(cfg):
                     if dest in seen:
                         continue
                     seen.add(dest)
-                    if foreign_link(dest_dir):
+                    if foreign_link(dest_dir, cfg.get("shared", [])):
                         skipped.append((dest, f"{dest_dir} is a link that does not belong to Rico"))
                     elif dest.exists() or dest.is_symlink():
                         if dest.is_symlink() and owned(dest):
@@ -115,6 +129,38 @@ def apply_install(cfg, actions, prune=False):
     names = [".rico"] + sorted(str(Path(p).relative_to(repo)) for p in installed if Path(p).parent in dests)
     dropped = drop_entries(cfg, repo)
     exclude_in_git(repo, names, prune or bool(dropped))  # a removed entry file is no longer hidden from git either
+    for top, lines in shared_lines(cfg).items():  # a shared folder in a repository of its own (dotfiles…)
+        exclude_in_git(top, lines)
+
+
+def shared_lines(cfg):
+    """{repository: [paths]} of Rico's links that live, through a shared link, inside another git repository."""
+    out = {}
+    for path in cfg.get("installed", []):
+        p = Path(path)
+        if not p.is_symlink() or not any(Path(s) in p.parents for s in cfg.get("shared", [])):
+            continue
+        real = p.parent.resolve() / p.name
+        top = subprocess.run(["git", "-C", str(real.parent), "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+        if top.returncode == 0:
+            root = Path(top.stdout.strip()).resolve()
+            out.setdefault(root, []).append(str(real.relative_to(root)))
+    return out
+
+
+def unexclude(top, paths):
+    """Remove these paths from Rico's block in the .git/info/exclude of a repository, and the block if it is empty."""
+    g = git_dir(top)
+    exclude = g / "info/exclude" if g else None
+    if not exclude or not exclude.exists():
+        return
+    gone = {f"/{p}" for p in paths}
+    lines = [l for l in exclude.read_text().splitlines() if l not in gone]
+    if "# Rico" in lines:
+        i = lines.index("# Rico")
+        if i + 1 >= len(lines) or not rico_line(lines[i + 1]):
+            del lines[i]
+    exclude.write_text("\n".join(lines) + ("\n" if lines else ""))
 
 
 def git_dir(repo):
@@ -127,7 +173,7 @@ def git_dir(repo):
 
 def rico_line(line):
     """A line of Rico's block in .git/info/exclude: a dot folder or link, or an entry file of an earlier version."""
-    return line.startswith("/.") or line[1:] in OLD_ENTRIES
+    return line.startswith("/.") or line[1:] in OLD_ENTRIES or Path(line).name.startswith(PREFIX)
 
 
 def exclude_in_git(repo, names, prune=False):

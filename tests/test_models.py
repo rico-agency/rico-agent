@@ -26,7 +26,7 @@ class Models(Sandbox):
         self.assertEqual(self.model("analyst"), "model: anthropic/claude-opus-5-5#high")
         self.assertEqual(self.model("dev"), "model: anthropic/claude-sonnet-5-5")
         self.assertNotIn("model", self.cfg()["agents"]["dev"]["opencode"])  # dev follows its level
-        self.init(answers=AGENTIC + "gemini\n", tools="1")                  # changing the family reaches every agent
+        self.init(answers="2\n" + AGENTIC + "gemini\n", tools="1")          # 2: change the choices; the family reaches every agent
         self.assertEqual(self.model("analyst"), "model: google/gemini-4-neon#high")
         self.assertEqual(self.model("dev"), "model: google/gemini-4-hydrogen")
 
