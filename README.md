@@ -10,6 +10,8 @@ You give a ticket. Rico's agents analyze it, write a plan, code it step by step,
 
 Rico works with Claude Code, OpenCode, Codex and [about twenty other AI tools](docs/ai-tools.md). It adds nothing to your repository that your team can see.
 
+<p align="center"><img src="assets/rico-demo.gif" alt="Terminal: rico install in a git repository, the Rico skills appear in .claude, and git status stays clean" width="760"></p>
+
 ## Install
 
 You need macOS or Linux, Python 3.9 or later, git, and at least one AI tool. Windows is not supported.
