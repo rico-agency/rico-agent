@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Ticket branch**: on the main branch, `/rico-quick`, `/rico-do` and `/rico-build` now propose the branch of the ticket and create it on your yes, instead of stopping with a remark. Uncommitted changes are listed, never stashed or discarded.
 - **`rico guard`**: makes the AI tool itself ask before a `git push`, a pull request or a public comment, with a permission rule a model cannot ignore. Offered at the end of `rico install`. Written on your yes, next to your own rules and after a backup, for Claude Code, OpenCode, Codex, Gemini CLI, Kilo Code, Qwen Code, Factory Droid, Auggie, Junie, Devin and Antigravity; `rico uninstall` removes exactly what was added. For the other tools, Rico says what protects you there.
 - **`/rico-help`**: a new command in the AI tool. It says what to do now (the project scan first, the ticket in progress, or how to start one), lists the commands by moment of the work, and answers a question with the command that does it. `rico help` in the terminal points to it.
 - **Release**: publishing to npm is a GitHub workflow a maintainer runs by hand, with the version to publish and an optional dry run. Pushing to `master` no longer publishes.

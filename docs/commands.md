@@ -32,9 +32,10 @@ If part of the work is already done (a refinement, a validated plan), `/rico-bui
 
 The short path, for a small fix.
 
-1. The analyst checks that it really is small and writes a short plan. **Stop: you validate.**
-2. The code is written in one go, then reviewed.
-3. **Stop: you validate the commit.** The pull request is offered.
+1. If you are on the main branch, Rico proposes the branch of the ticket and creates it on your yes. Nothing is pushed.
+2. The analyst checks that it really is small and writes a short plan. **Stop: you validate.**
+3. The code is written in one go, then reviewed.
+4. **Stop: you validate the commit.** The pull request is offered.
 
 If the fix grows (a file outside the plan, a second part of the code, a behavior nobody described), Rico says so and sends you to `/rico-build`.
 
@@ -43,7 +44,7 @@ If the fix grows (a file outside the plan, a second part of the code, a behavior
 The two halves of `/rico-build`, when you want them apart.
 
 - `/rico-plan` writes the analysis and the plan. Nothing is coded.
-- `/rico-do` codes a validated plan, and resumes at the first step that is not done. Without a plan, it offers to make one.
+- `/rico-do` codes a validated plan, and resumes at the first step that is not done. Without a plan, it offers to make one. On the main branch, it proposes the branch of the ticket first.
 
 ## Before the code
 
