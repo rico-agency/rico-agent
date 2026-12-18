@@ -125,6 +125,8 @@ rico extend reviewer --global   # for all your projects
 
 This creates a file and shows its path (and opens it in your editor when `EDITOR` is set). Write your rules there in plain words, for example "always check the database migrations". The agent or the command reads them at every run. Your rules add to Rico's: they cannot remove a safety rule, such as asking before a push.
 
+Do not edit a file Rico installed (`.claude/skills/rico-quick/SKILL.md`…): it is a link to what Rico built, and the next `rico update` builds it again. If you did, nothing is lost: before it rebuilds, Rico copies every file you changed or added to `~/.rico/<project>/edited/`, lists them, and reminds you of `rico extend`.
+
 ## Update and remove
 
 ```sh

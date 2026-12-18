@@ -1,7 +1,9 @@
 """Building the neutral sources into the files of each AI tool."""
+import hashlib
 import json
 import re
 import shutil
+import time
 
 from .core import DATA, PREFIX, RERUN_NOTES, RICO, TOOLS
 from .ui import ask, say
@@ -103,7 +105,48 @@ def mode_note(cfg):
     return note
 
 
+def prints(out):
+    """{path under out: sha256} of every file built."""
+    return {p.relative_to(out).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(out.rglob("*")) if p.is_file() and not p.is_symlink()}
+
+
+def save_edits(out):
+    """A rebuild replaces everything that was built. What the user changed by hand there since the last build (a file
+    edited, a file added: the links of the repository lead here) is copied aside first, and said. Returns the copies' folder."""
+    record = out.parent / "built.json"
+    if not out.exists() or not record.exists():
+        return None  # nothing built yet, or built by a version that kept no record: nothing to compare
+    try:
+        before = json.loads(record.read_text())
+    except ValueError:
+        return None
+    changed = sorted(rel for rel, h in prints(out).items() if before.get(rel) != h)
+    if not changed:
+        return None
+    keep = out.parent / "edited" / time.strftime("%Y%m%d-%H%M%S")
+    for rel in changed:
+        (keep / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(out / rel, keep / rel)
+    say(f"  ⚠ {len(changed)} files of Rico were changed by hand since the last build. The rebuild replaces them; your versions are kept in {keep}:")
+    for rel in changed[:10]:
+        say(f"    - {rel}" + ("" if rel in before else " (added)"))
+    if len(changed) > 10:
+        say(f"    … and {len(changed) - 10} more")
+    say("    To keep a change at every update, write it in an extension: `rico extend <agent or skill>`.")
+    return keep
+
+
 def build(cfg, roots, out):
+    """Build the sources (generic, then project) for the chosen harnesses, after saving what the user changed by hand
+    in the last build, and keep the print of every file built for the next time."""
+    save_edits(out)
+    built = build_files(cfg, roots, out)
+    (out.parent / "built.json").write_text(json.dumps(prints(out), indent=0) + "\n")
+    return built
+
+
+def build_files(cfg, roots, out):
     """Build the sources (generic, then project) for the chosen harnesses."""
     global MOVED, MODE
     MODE = cfg.get("mode") or "agentic"
