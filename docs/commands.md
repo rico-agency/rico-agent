@@ -8,6 +8,8 @@ Three things are true for all of them:
 - **Nothing is public without your yes.** No commit, push, pull request or comment happens on its own.
 - **You can leave and come back.** The work is saved in files. `/rico-status` tells you where you are.
 
+Lost? `/rico-help` says what to do now and lists the commands. Ask it a question too: `/rico-help how do I review a pull request?`.
+
 A `<ticket>` is a key from your ticket tool (`PROJ-123`) or a sentence.
 
 ## Do a ticket
@@ -128,6 +130,10 @@ After a ticket: what went well, what did not, what to remember. You choose which
 ### `/rico-status`
 
 Says where a ticket stands, what blocks it and which command to run next. It only reads: no agent runs, nothing changes.
+
+### `/rico-help [question]`
+
+Says what to do now: `/rico-init` if the project has not been scanned yet, the ticket in progress, or how to start one. Then it lists the commands by moment of the work. With a question, it answers with the command that does it. It only reads, like `/rico-status`, which it points to for the detail of a ticket.
 
 ## Three safeguards
 

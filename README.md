@@ -39,7 +39,7 @@ Open your AI tool in the project and type:
 | 1 | `/rico-init` | Once per project. Rico reads your code and writes down how the project works: zones, commands, conventions, architecture decisions. |
 | 2 | `/rico-quick fix the typo on the login page` | A first small change: a short plan, the code, a review. Two validations. |
 | 3 | `/rico-build PROJ-123` | A full ticket: analysis, plan, code, review, tests, pull request. |
-| any time | `/rico-status` | Where things stand and which command to run next. |
+| any time | `/rico-help` | What to do now, and every command. `/rico-status` for where a ticket stands. |
 
 A ticket can be a key from your ticket tool (Jira, Linear, GitHub issues…) or a sentence.
 
@@ -55,6 +55,7 @@ A ticket can be a key from your ticket tool (Jira, Linear, GitHub issues…) or 
 | `/rico-pr` | Write the pull request and, on your yes, push and open it. |
 | `/rico-feedback` | Handle the comments of a pull request, as author or as reviewer. |
 | `/rico-status` | See where a ticket stands. |
+| `/rico-help [question]` | Know what to do now, or which command does something. |
 
 **Before the code**
 

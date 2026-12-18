@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **`/rico-help`**: a new command in the AI tool. It says what to do now (the project scan first, the ticket in progress, or how to start one), lists the commands by moment of the work, and answers a question with the command that does it. `rico help` in the terminal points to it.
 - **Release**: publishing to npm is a GitHub workflow a maintainer runs by hand, with the version to publish and an optional dry run. Pushing to `master` no longer publishes.
 - **Shared tool folders**: where a folder of an AI tool (`.opencode`, `.claude`…) is a link to a folder shared between projects, `rico install` now offers to add Rico's links into it, next to your files, and hides them from that folder's own git. Before, it installed none of Rico's agents or commands there, and only said so in passing. `--yes` still writes nothing there.
 - **`rico install` again**: in a repository where Rico is already installed, it first offers to update with your choices kept (the default, as `rico update` does) or to answer every question again. Before, it asked everything again and ended on "0 links", which read as if nothing had been updated.

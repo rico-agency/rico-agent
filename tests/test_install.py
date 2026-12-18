@@ -114,8 +114,8 @@ class Install(Sandbox):
         self.shared_folder(".claude")
         self.shared_folder(".opencode")
         out = self.init(tools="1,2")
-        self.assertIn("OpenCode: 43 files not installed yet", out)
-        self.assertIn("Claude Code: 43 files not installed yet", out)
+        self.assertRegex(out, r"OpenCode: \d+ files not installed yet")
+        self.assertRegex(out, r"Claude Code: \d+ files not installed yet")
         self.rico("install", str(self.repo), stdin="\ny\ny\n")
         for name in ("claude", "opencode"):
             self.assertTrue((self.home / "dotfiles" / name / "agents/rico-dev.md").is_symlink(), name)

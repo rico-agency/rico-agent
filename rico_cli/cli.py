@@ -21,6 +21,8 @@
   rico --version                   version of Rico
 
 Nothing is written before the summary and your confirmation. Rico never replaces an existing file.
+
+In your AI tool: /rico-help says what to do now and lists the commands of the work (/rico-quick, /rico-build…).
 """
 import sys
 
