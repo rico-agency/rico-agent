@@ -1,0 +1,94 @@
+"""`rico guard`: the AI tool itself asks before a push or a pull request."""
+import json
+import unittest
+
+from support import AGENTIC, Sandbox
+
+
+class Guards(Sandbox):
+    def settings(self):
+        return json.loads((self.repo / ".claude/settings.local.json").read_text())
+
+    def test_install_adds_the_rules_next_to_the_users_and_hides_the_file(self):
+        out = self.init(tools="2")
+        self.assertIn("Ask before a push", out)
+        ask = self.settings()["permissions"]["ask"]
+        self.assertIn("Bash(git push *)", ask)
+        self.assertIn("Bash(gh pr create *)", ask)
+        self.assertEqual(self.git("status", "--short"), "")              # the file Rico created is hidden from git
+        self.assertIn("already asks", self.rico("guard"))                # run again: nothing to add
+        self.assertEqual(self.settings()["permissions"]["ask"], ask)
+
+    def test_the_users_rules_are_kept_and_given_back_at_uninstall(self):
+        f = self.repo / ".claude/settings.local.json"
+        f.parent.mkdir()
+        mine = {"permissions": {"allow": ["Bash(git status)"], "ask": ["Bash(rm *)"]}, "model": "x"}
+        f.write_text(json.dumps(mine))
+        self.init(tools="2")
+        d = self.settings()
+        self.assertEqual(d["permissions"]["allow"], ["Bash(git status)"])
+        self.assertEqual(d["permissions"]["ask"][0], "Bash(rm *)")
+        self.assertIn("Bash(git push)", d["permissions"]["ask"])
+        self.assertTrue(list((self.data / "repo/backups").glob("settings.local.json.rico-backup-*")))  # out of the repository
+        self.assertEqual(list(f.parent.glob("*rico-backup*")), [])
+        self.rico("uninstall", "repo", stdin="y\n")
+        self.assertEqual(self.settings(), mine)
+
+    def test_the_mcp_of_the_code_host_is_guarded(self):
+        (self.home / ".claude.json").write_text(json.dumps({"mcpServers": {"github": {"command": "npx", "args": ["x"]}}}))
+        self.init(tools="2")
+        self.assertIn("mcp__github__create_pull_request", self.settings()["permissions"]["ask"])
+
+    def test_a_versioned_settings_file_is_left_alone(self):
+        f = self.repo / ".claude/settings.local.json"
+        f.parent.mkdir()
+        f.write_text("{}\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "settings")
+        out = self.init(tools="2")
+        self.assertIn("is versioned", out)
+        self.assertEqual(f.read_text(), "{}\n")
+
+    def test_a_tool_folder_shared_with_other_projects_is_left_alone(self):
+        shared = self.home / "dotfiles/claude"
+        shared.mkdir(parents=True)
+        (self.repo / ".claude").symlink_to(shared)
+        out = self.init(tools="2")
+        self.assertIn("shared with other projects", out)
+        self.assertFalse((shared / "settings.local.json").exists())
+
+    def test_switching_tool_takes_the_rules_of_the_old_one_back(self):
+        self.init(tools="2")
+        self.rico("tool", "opencode", "--yes")
+        self.assertFalse((self.repo / ".claude").exists())
+        self.assertEqual(self.cfg()["guards"], [])
+
+    def test_a_rule_for_all_projects_needs_a_yes(self):
+        cfg = self.home / ".config/opencode/opencode.json"
+        cfg.parent.mkdir(parents=True)
+        cfg.write_text(json.dumps({"permission": {"bash": "allow"}, "theme": "dark"}))
+        self.init(tools="1,3")                                           # Enter everywhere: nothing global is written
+        self.assertEqual(json.loads(cfg.read_text())["permission"]["bash"], "allow")
+        self.assertFalse((self.home / ".codex/rules/rico.rules").exists())
+        self.rico("guard", stdin="y\ny\n")
+        bash = json.loads(cfg.read_text())["permission"]["bash"]
+        self.assertEqual(list(bash)[0], "*")                             # the user's decision first, Rico's patterns after: the last match wins
+        self.assertEqual(bash["git push *"], "ask")
+        self.assertIn('prefix_rule(pattern=["git", "push"], decision="prompt")', (self.home / ".codex/rules/rico.rules").read_text())
+        self.rico("uninstall", "repo", stdin="y\n")
+        self.assertEqual(json.loads(cfg.read_text()), {"permission": {"bash": {"*": "allow"}}, "theme": "dark"})
+        self.assertFalse((self.home / ".codex/rules/rico.rules").exists())
+
+    def test_opencode_2_gets_its_array_of_rules(self):
+        self.init(tools="1")
+        self.rico("guard", stdin="y\n")
+        rules = json.loads((self.home / ".config/opencode/opencode.json").read_text())["permissions"]
+        self.assertIn({"action": "shell", "resource": "git push *", "effect": "ask"}, rules)
+
+    def test_a_tool_without_such_a_rule_is_named(self):
+        out = self.init(tools="8")                                       # GitHub Copilot
+        self.assertIn("GitHub Copilot asks before a command that changes something", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -50,6 +50,7 @@ class Install(Sandbox):
         block = text.split("# Rico", 1)[1].split()
         self.assertIn("/.rico", block)
         self.assertNotIn("/.claude/", block)
+        block.remove("/.claude/settings.local.json")                     # the rules of `rico guard`, in a file Rico created
         self.assertTrue(all("rico" in line for line in block), block)  # links only: no entry file
 
     def test_update_is_idempotent(self):

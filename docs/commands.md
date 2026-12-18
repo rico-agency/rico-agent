@@ -5,7 +5,7 @@ You type these commands in your AI tool, in the repository where you ran `rico i
 Three things are true for all of them:
 
 - **A command stops and asks.** At each stop you get "Validate", "Correct" or "Stop", and you can always type your own answer.
-- **Nothing is public without your yes.** No commit, push, pull request or comment happens on its own.
+- **Nothing is public without your yes.** No commit, push, pull request or comment happens on its own. `rico guard` makes the AI tool itself ask before a push or a pull request, where it has such a rule ([details](cli.md#ask-before-a-push)).
 - **You can leave and come back.** The work is saved in files. `/rico-status` tells you where you are.
 
 Lost? `/rico-help` says what to do now and lists the commands. Ask it a question too: `/rico-help how do I review a pull request?`.

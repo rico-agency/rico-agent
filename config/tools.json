@@ -34,6 +34,10 @@
         "url": "$URL"
       },
       "local": "list"
+    },
+    "guard": {
+      "file": "~/.config/opencode/opencode.json",
+      "format": "opencode"
     }
   },
   "claude": {
@@ -69,6 +73,10 @@
         "type": "http",
         "url": "$URL"
       }
+    },
+    "guard": {
+      "file": ".claude/settings.local.json",
+      "format": "claude"
     }
   },
   "codex": {
@@ -95,6 +103,11 @@
       ],
       "key": "mcp_servers",
       "toml": true
+    },
+    "guard": {
+      "file": "~/.codex/rules/rico.rules",
+      "format": "codex",
+      "own": true
     }
   },
   "antigravity": {
@@ -121,6 +134,10 @@
       "remote": {
         "serverUrl": "$URL"
       }
+    },
+    "guard": {
+      "file": "~/.gemini/antigravity-cli/settings.json",
+      "format": "antigravity"
     }
   },
   "cursor": {
@@ -159,6 +176,9 @@
       "remote": {
         "url": "$URL"
       }
+    },
+    "guard": {
+      "note": "asks for every command that is not in its allowlist: keep `git push` out of it"
     }
   },
   "grok": {
@@ -173,6 +193,9 @@
       "project": ".grok/skills",
       "global": "~/.grok/skills",
       "build": "agents"
+    },
+    "guard": {
+      "note": "has such rules (`[permission]` in `~/.grok/config.toml`); Rico does not write them yet"
     }
   },
   "gemini": {
@@ -211,6 +234,11 @@
       "remote": {
         "httpUrl": "$URL"
       }
+    },
+    "guard": {
+      "file": "~/.gemini/policies/rico.toml",
+      "format": "gemini",
+      "own": true
     }
   },
   "copilot": {
@@ -243,6 +271,9 @@
         "type": "http",
         "url": "$URL"
       }
+    },
+    "guard": {
+      "note": "asks before a command that changes something, except in autopilot; it has no rule that forces the question"
     }
   },
   "devin": {
@@ -285,6 +316,10 @@
         "url": "$URL",
         "transport": "http"
       }
+    },
+    "guard": {
+      "file": ".devin/config.local.json",
+      "format": "devin"
     }
   },
   "kilo": {
@@ -333,6 +368,10 @@
         "url": "$URL"
       },
       "local": "list"
+    },
+    "guard": {
+      "file": "~/.config/kilo/kilo.json",
+      "format": "map"
     }
   },
   "junie": {
@@ -375,6 +414,10 @@
       "remote": {
         "url": "$URL"
       }
+    },
+    "guard": {
+      "file": "~/.junie/allowlist.json",
+      "format": "junie"
     }
   },
   "kiro": {
@@ -414,6 +457,9 @@
       "remote": {
         "url": "$URL"
       }
+    },
+    "guard": {
+      "note": "has such rules (`~/.kiro/settings/permissions.yaml`); Rico does not write them yet"
     }
   },
   "qwen": {
@@ -454,6 +500,10 @@
       "remote": {
         "httpUrl": "$URL"
       }
+    },
+    "guard": {
+      "file": "~/.qwen/settings.json",
+      "format": "qwen"
     }
   },
   "droid": {
@@ -495,6 +545,10 @@
         "type": "http",
         "url": "$URL"
       }
+    },
+    "guard": {
+      "file": ".factory/settings.local.json",
+      "format": "droid"
     }
   },
   "auggie": {
@@ -534,6 +588,10 @@
         "type": "http",
         "url": "$URL"
       }
+    },
+    "guard": {
+      "file": ".augment/settings.local.json",
+      "format": "auggie"
     }
   },
   "cline": {
@@ -561,6 +619,9 @@
         "type": "streamableHttp",
         "url": "$URL"
       }
+    },
+    "guard": {
+      "note": "asks before a command unless auto-approve is on; it has no rule that forces the question"
     }
   },
   "amp": {
@@ -585,6 +646,9 @@
       "remote": {
         "url": "$URL"
       }
+    },
+    "guard": {
+      "note": "does not ask before running a command, and has no rule that forces the question"
     }
   },
   "pi": {
@@ -605,6 +669,9 @@
       "project": ".agents/skills",
       "global": "~/.agents/skills",
       "build": "agents"
+    },
+    "guard": {
+      "note": "has no permission system"
     }
   },
   "goose": {
@@ -626,6 +693,9 @@
       ],
       "key": "extensions",
       "yaml": true
+    },
+    "guard": {
+      "note": "has no rule on a command: only its approve mode asks"
     }
   },
   "zed": {
@@ -653,6 +723,9 @@
       "remote": {
         "url": "$URL"
       }
+    },
+    "guard": {
+      "note": "has such rules (`agent.tool_permissions` in its settings); Rico does not write them yet"
     }
   },
   "crush": {
@@ -680,6 +753,9 @@
         "url": "$URL"
       },
       "add": false
+    },
+    "guard": {
+      "note": "asks before every command by default; it has no rule that forces the question"
     }
   },
   "vibe": {
@@ -702,6 +778,9 @@
       ],
       "key": "mcp_servers",
       "toml": "array"
+    },
+    "guard": {
+      "note": "asks before every shell command by default"
     }
   }
 }
