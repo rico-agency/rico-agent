@@ -92,8 +92,13 @@ def is_generic(item, cfg):
 def drop_dead(cfg):
     """Remove Rico links whose target is gone (renamed or removed agent, skill or command)."""
     stale = [p for p in cfg.get("installed", []) if Path(p).is_symlink() and not Path(p).exists()]
-    for p in stale:
-        Path(p).unlink()
+    stops = (HOME.resolve(), Path(cfg["repo"]).resolve())
+    for p in map(Path, stale):
+        p.unlink()
+        parent = p.parent  # a folder left empty goes with its last link: `.cursor/agents` of a tool that is no longer supported
+        while parent.resolve() not in stops and parent != parent.parent and parent.is_dir() and not parent.is_symlink() and not any(parent.iterdir()):
+            parent.rmdir()
+            parent = parent.parent
     cfg["installed"] = [p for p in cfg.get("installed", []) if p not in stale]
     return stale
 

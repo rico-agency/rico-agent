@@ -37,13 +37,13 @@ class Agents(Sandbox):
         self.assertNotIn("permissions:", frontmatter(self.built("opencode/agents/rico-dev.md")[0]))
 
     def test_project_agent_is_built_for_every_chosen_tool(self):
-        self.init(tools="2,5,7")
+        self.init(tools="1,2,3")
         (self.data / "repo/agents").mkdir(exist_ok=True)
         (self.data / "repo/agents/dev-front.md").write_text(
             '---\nname: dev-front\ndescription: "Front-end code agent."\ntier: standard\nreadonly: false\n---\n\nYou code the front.\n')
         self.rico("update")
-        for d in (".claude/agents", ".cursor/agents", ".gemini/agents"):
-            self.assertTrue((self.repo / d / "rico-dev-front.md").exists(), d)
+        for path in (".claude/agents/rico-dev-front.md", ".opencode/agents/rico-dev-front.md", ".codex/agents/rico-dev-front.toml"):
+            self.assertTrue((self.repo / path).exists(), path)
 
     def test_every_agent_is_installed_whatever_an_old_choice_said(self):
         out = self.init(tools="2")

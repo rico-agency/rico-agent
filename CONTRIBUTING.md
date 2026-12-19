@@ -81,7 +81,7 @@ writes: [.rico/<folder>/**]
 
 **A command.** A skill in `src/skills/<name>/SKILL.md` holds the procedure; `src/commands/<name>.md` only loads it. Say which stops ask the user and with which options.
 
-**An AI tool.** Add an entry to `config/tools.json`, modeled on a tool of the same family, then its tiers in `config/models.json` if the tool lets an agent choose its model. Say in the pull request what you ran in the real tool and what you only read in its documentation.
+**An AI tool.** Rico keeps four tools on purpose (Claude Code, OpenCode, Codex, Antigravity), so that each one is really checked. To propose another, open an issue first. A tool is an entry of `config/tools.json`, its tiers in `config/models.json` if an agent can choose its model there, and the code that writes its agents in `rico_cli/build.py`. Say in the pull request what you ran in the real tool and what you only read in its documentation.
 
 ## Before you open a pull request
 

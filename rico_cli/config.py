@@ -2,7 +2,8 @@
 import json
 
 from . import core
-from .core import DATA, MODELS
+from .core import DATA, LABELS, MODELS, TOOLS
+from .ui import say
 
 
 def cfg_path(project):
@@ -16,7 +17,17 @@ def set_lang(cfg):
 
 def load_cfg(project):
     p = cfg_path(project)
-    return set_lang(json.loads(p.read_text())) if p.exists() else None
+    if not p.exists():
+        return None
+    cfg = set_lang(json.loads(p.read_text()))
+    gone = [h for h in cfg.get("harnesses", []) if h not in TOOLS]
+    if gone:  # an AI tool an earlier version supported: nothing is built for it anymore, and `rico update` takes back what was installed
+        cfg["harnesses"] = [h for h in cfg["harnesses"] if h in TOOLS]
+        cfg["retired"] = sorted({*cfg.get("retired", []), *gone})
+        say(f"  ⚠ {', '.join(gone)}: no longer supported. Rico now keeps {', '.join(LABELS.values())}. "
+            "`rico update` removes what Rico installed for it; `rico tool <tool>` moves the project to another one. "
+            "To stay on it: `npm install -g rico-agent@0.1.4`.")
+    return cfg
 
 
 def save_cfg(cfg):

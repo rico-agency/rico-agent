@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+Rico now keeps four AI tools instead of twenty-two. Before you update, if a project of yours uses another tool, read "Removed" below.
+
+### Removed
+
+- **Eighteen AI tools**: Cursor, Gemini CLI, GitHub Copilot, Devin / Windsurf, Kilo Code, JetBrains Junie, Kiro, Qwen Code, Factory Droid, Augment, Pi, Cline, Grok Build, Amp, Goose, Zed, Crush and Mistral Vibe. Rico keeps Claude Code, OpenCode, Codex and Antigravity, to check each of them properly: the others were written from their documentation and never run. A project installed for one of them is told so by every command; `rico update` then removes what Rico had installed for that tool (its links, the folders left empty, the rules of `rico guard`) and touches nothing of yours, and `rico tool <tool>` moves the project to one of the four. Your agents, rules, memory and tickets stay in `.rico/`. To stay on the old tool, keep the previous version: `npm install -g rico-agent@0.1.4`.
+
+### Changed
+
 - **An estimate before the plan**: `/rico-plan` and `/rico-build` now size the ticket before running any agent, from its text and a quick look at what it touches. Rico proposes the path that fits (the short path of `/rico-quick`, the full plan, or a refinement first) and the effort the agents will work with, and you choose. A small ticket no longer starts a full analysis by default.
 - **A medium effort by default**: every agent now asks for a medium reasoning effort, the designer excepted (high). The level of model does not change: the agents that frame, analyse and check stay on the strongest one. A project agent that plays a role takes the effort of its role. A project already installed keeps the efforts it recorded: `rico models choose` to change them.
 - **The plan is checked by an agent that did not write it**: in `/rico-plan` and `/rico-build`, the reviewer now checks the plan point by point before you validate it (every rule has a step, the order of the zones, the architecture decisions, the tests, the blind spots) and its verdict is shown with the plan. This check was done by the main session until now. What fails goes back to the analyst once; what still fails is shown to you.

@@ -40,21 +40,9 @@ def wanted(fmt, pairs):
     """The rules of one format: (key path, [items]) pairs; an item is a value to add to a list, or (key, value) for a map."""
     if fmt == "claude":
         return [(["permissions", "ask"], [f"Bash({c}{end})" for c in SHELL for end in ("", " *")] + [f"mcp__{s}__{t}" for s, t in pairs])]
-    if fmt == "qwen":  # its settings take one MCP rule per server only: left to the user
-        return [(["permissions", "ask"], [f"Bash({c}{end})" for c in SHELL for end in ("", " *")])]
-    if fmt == "devin":
-        return [(["permissions", "ask"], [f"Exec({c})" for c in SHELL] + [f"mcp__{s}__{t}" for s, t in pairs])]
     if fmt == "antigravity":
         return [(["permissions", "ask"], [f"command({c})" for c in SHELL] + [f"mcp({s}/{t})" for s, t in pairs])]
-    if fmt == "auggie":
-        return [(["toolPermissions"], [{"toolName": "bash", "shellInputRegex": "^" + c.replace(" ", r"\s+") + r"(\s|$)", "permission": {"type": "ask-user"}} for c in SHELL]
-                 + [{"toolName": f"{t}_{s}", "permission": {"type": "ask-user"}} for s, t in pairs])]
-    if fmt == "droid":
-        return [(["permissionRules", "rules"], [{"id": "rico/" + c.replace(" ", "-"), "decision": "ask", "match": {"prefix": c.split()}} for c in SHELL])]
-    if fmt == "junie":
-        return [(["rules", "executables", "rules"], [{"prefix": c, "action": "ask"} for c in SHELL]),
-                (["rules", "mcpTools", "rules"], [{"prefix": f"{s}:{t}", "action": "ask"} for s, t in pairs])]
-    if fmt == "map":  # Kilo Code, and OpenCode before its version 2: {"permission": {"bash": {pattern: decision}}}
+    if fmt == "map":  # OpenCode before its version 2: {"permission": {"bash": {pattern: decision}}}
         return [(["permission", "bash"], [(f"{c}{end}", "ask") for c in SHELL for end in ("", " *")]),
                 (["permission"], [(f"{s}_{t}", "ask") for s, t in pairs])]
     if fmt == "array":  # OpenCode 2: {"permissions": [{action, resource, effect}]}, the last matching rule wins
@@ -63,15 +51,8 @@ def wanted(fmt, pairs):
     raise ValueError(fmt)
 
 
-FIRST_MATCH_WINS = ("auggie", "junie")  # there, a rule of Rico must come before the user's broader ones
-
-
 def own_text(fmt, pairs):
     """The content of a file that belongs to Rico alone."""
-    if fmt == "gemini":  # a policy file of Gemini CLI
-        rules = [f'[[rule]]\ntoolName = "run_shell_command"\ncommandPrefix = "{c}"\ndecision = "ask_user"\npriority = 100\n' for c in SHELL]
-        rules += [f'[[rule]]\nmcpName = "{s}"\ntoolName = "{t}"\ndecision = "ask_user"\npriority = 100\n' for s, t in pairs]
-        return f"# {OWN_MARK}\n\n" + "\n".join(rules)
     if fmt == "codex":  # a rules file of Codex; its MCP approvals live in each server's table of config.toml, left to the user
         return f"# {OWN_MARK}\n\n" + "".join(f'prefix_rule(pattern={json.dumps(c.split())}, decision="prompt")\n' for c in SHELL)
     raise ValueError(fmt)
@@ -114,7 +95,7 @@ def plan(cfg):
             if f.exists() and OWN_MARK not in f.read_text(errors="ignore"):
                 e["why"] = f"{f} exists and is not Rico's"
             else:
-                e["todo"] = 0 if f.exists() and f.read_text() == text else text.count("\n[[rule]]") + text.count("prefix_rule(")
+                e["todo"] = 0 if f.exists() and f.read_text() == text else text.count("prefix_rule(")
         else:
             d = _json(f) if f.exists() else {}
             if d is None or not isinstance(d, dict):
@@ -205,14 +186,10 @@ def apply(cfg, e):
         box = _at(d, path, create=True, leaf={} if maps else [])
         if maps:
             box.update(dict(new))
-        elif e["fmt"] in FIRST_MATCH_WINS:
-            box[0:0] = new
         else:
             box.extend(new)
         record["rules"].append({"path": path, "items": [list(x) if maps else x for x in new]})
         added += len(new)
-    if e["fmt"] == "droid" and added:
-        d["permissionRules"].setdefault("version", 1)
     f.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
     return added
 
@@ -243,7 +220,7 @@ def remove(cfg, keep=()):
             elif isinstance(box, list):
                 box[:] = [x for x in box if x not in rule["items"]]
             _prune(d, rule["path"])
-        if r["fmt"] == "droid" and d.get("permissionRules") == {"version": 1}:
+        if r["fmt"] == "droid" and d.get("permissionRules") == {"version": 1}:  # a record of a tool Rico no longer supports
             del d["permissionRules"]
         if r["created"] and not d:
             f.unlink()

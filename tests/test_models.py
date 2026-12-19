@@ -58,27 +58,6 @@ class Models(Sandbox):
         self.rico("update", "repo")
         self.assertEqual(self.model("analyst", "claude"), "model: fable")
 
-    def test_copilot_asks_its_models_and_they_can_be_switched(self):
-        out = self.init(answers=AGENTIC, tools="8")
-        self.assertIn("Which models behind GitHub Copilot?", out)
-        self.assertIsNone(self.model("analyst", "copilot", ".agent.md"))      # nothing chosen: the model of the session
-        self.rico("models", "choose", stdin="claude\n")
-        self.assertEqual(self.model("analyst", "copilot", ".agent.md"), "model: claude-opus-5.5")
-        self.assertEqual(self.model("dev", "copilot", ".agent.md"), "model: claude-sonnet-5.5")
-        self.rico("models", "choose", stdin="gpt\n")                           # switch
-        self.assertEqual(self.model("analyst", "copilot", ".agent.md"), "model: gpt-6.3-astra")
-        self.assertEqual(sorted(m for f in MODELS["copilot"]["families"].values() for m in f["models"]), sorted(MODELS["copilot"]["models"]))
-
-    def test_kilo_asks_its_models_too(self):
-        number = str(list(json.loads((ROOT / "config/tools.json").read_text())).index("kilo") + 1)
-        out = self.init(answers=AGENTIC + "kilo-claude\n", tools=number)
-        self.assertIn("Which models behind Kilo Code?", out)
-        self.assertEqual(self.model("analyst", "kilo"), "model: kilo/anthropic/claude-opus-5.5")
-        self.rico("models", "choose", stdin="claude\n")                        # switch to one's own Anthropic key
-        self.assertEqual(self.model("analyst", "kilo"), "model: anthropic/claude-opus-5-5")
-        self.rico("models", "choose", stdin="-\n")
-        self.assertIsNone(self.model("analyst", "kilo"))
-
     def test_every_family_has_a_model_per_level(self):
         families = MODELS["opencode"]["families"]
         for key in ("claude", "gpt", "gemini", "copilot", "deepseek", "mistral", "grok", "openrouter"):

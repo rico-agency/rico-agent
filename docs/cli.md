@@ -15,7 +15,7 @@
 | `rico guard` | Makes your AI tools ask before a push, a pull request or a public comment. Asked at the end of `rico install` too. |
 | `rico extend <name>` | Adds your own rules to an agent or a command. |
 | `rico tool [tool]` | Switches the project to another AI tool: saves the project folder in a file, removes the links of the old tool, installs the new one. `--yes` asks nothing. |
-| `rico provider [provider]` | Changes whose models run the agents (`claude`, `gpt`, `gemini`…), for the tools that let you choose: OpenCode, Kilo Code, GitHub Copilot. |
+| `rico provider [provider]` | Changes whose models run the agents (`claude`, `gpt`, `gemini`…), for the tool that lets you choose: OpenCode. |
 | `rico model <level\|agent> <model>` | Changes the model of a level (`strong`, `standard`, `fast`) or of one agent, then rebuilds. A dash as model goes back to the default. Without arguments: same as `rico models choose`. |
 | `rico models [tool]` | Shows the models Rico knows for each AI tool. |
 | `rico models choose [project]` | Asks again the model and effort of the agents, then rebuilds. Without a name: the project of the current folder. |
@@ -37,7 +37,7 @@ Choices are lists you move in with the arrows. Where the terminal cannot draw th
 2. **Way of working**: Agentic workflow or Spec Driven Development.
 3. **Project**: Rico finds the repository and proposes a name. In Spec Driven Development, it also asks where the specs go in your repository.
 4. **AI tool**: a list where you pick one. The tool found on your machine is already selected: move with the arrows, confirm with Enter. Without a terminal to draw in (a script, a pipe), Rico shows numbers to type instead, and several tools can be given there.
-5. **Models**: OpenCode, Kilo Code and GitHub Copilot give access to the models of several makers, so Rico first asks which ones you use. For OpenCode it asks which ones are behind it: Claude, GPT, Gemini, GitHub Copilot, DeepSeek, Mistral, Grok, OpenRouter, or another provider. Pick one, or the model of your session. The model of each level of work is then proposed among those of that provider, and you keep it, pick another, or type one. Then, for each AI tool, a table of the agents with their model and effort. Enter keeps them all. To change some, check them with Space, then pick the model and the effort of each in a list where the recommended value is marked. You can also type the name of a model Rico does not know.
+5. **Models**: OpenCode gives access to the models of several makers, so Rico first asks which ones are behind it: Claude, GPT, Gemini, GitHub Copilot, DeepSeek, Mistral, Grok, OpenRouter, or another provider. Pick one, or the model of your session. The model of each level of work is then proposed among those of that provider, and you keep it, pick another, or type one. Then, for each AI tool, a table of the agents with their model and effort. Enter keeps them all. To change some, check them with Space, then pick the model and the effort of each in a list where the recommended value is marked. You can also type the name of a model Rico does not know.
 6. **Scope**: `project` installs in this repository only; `global` makes the agents available in all your projects.
 7. **Summary and confirmation.** Then Rico installs.
 8. **Worktrees**: Rico offers a git hook that links new worktrees on their own.
@@ -89,32 +89,11 @@ For each AI tool of the project, Rico shows the file and the number of rules, an
 | Claude Code | `.claude/settings.local.json` | this project, hidden from git |
 | Codex | `~/.codex/rules/rico.rules` | a file of Rico's own, all your projects |
 | Antigravity | `~/.gemini/antigravity-cli/settings.json` | all your projects |
-| Gemini CLI | `~/.gemini/policies/rico.toml` | a file of Rico's own, all your projects |
-| Devin / Windsurf | `.devin/config.local.json` | this project, hidden from git |
-| Kilo Code | `~/.config/kilo/kilo.json` | all your projects |
-| JetBrains Junie | `~/.junie/allowlist.json` | all your projects |
-| Qwen Code | `~/.qwen/settings.json` | all your projects |
-| Factory Droid | `.factory/settings.local.json` | this project, hidden from git |
-| Augment (Auggie) | `.augment/settings.local.json` | this project, hidden from git |
 
 - In a settings file of yours, Rico adds its rules next to yours, after a backup, and replaces none. The backup of a file of the repository goes to the project's folder in `~/.rico/`, so git sees nothing.
 - Rico leaves a file alone, and says so, when it has comments, cannot be read, is versioned in git, or sits in a tool folder that is a link to a folder shared with other projects.
 - A rule for this project only is offered by default. A rule that reaches all your projects is yours to open: Enter, and `--yes`, say no.
 - `rico uninstall` removes exactly the rules Rico added, and nothing of yours.
-
-Where Rico writes no rule:
-
-- **Cursor (Grok Build)** asks for every command that is not in its allowlist: keep `git push` out of it.
-- **Grok Build (terminal)** has such rules (`[permission]` in `~/.grok/config.toml`); Rico does not write them yet.
-- **GitHub Copilot** asks before a command that changes something, except in autopilot; it has no rule that forces the question.
-- **Kiro** has such rules (`~/.kiro/settings/permissions.yaml`); Rico does not write them yet.
-- **Cline** asks before a command unless auto-approve is on; it has no rule that forces the question.
-- **Amp** does not ask before running a command, and has no rule that forces the question.
-- **Pi** has no permission system.
-- **Goose** has no rule on a command: only its approve mode asks.
-- **Zed** has such rules (`agent.tool_permissions` in its settings); Rico does not write them yet.
-- **Crush** asks before every command by default; it has no rule that forces the question.
-- **Mistral Vibe** asks before every shell command by default.
 
 ## Add your own rules
 

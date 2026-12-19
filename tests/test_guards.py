@@ -106,10 +106,6 @@ class Guards(Sandbox):
         self.assertIn("Rico leaves it alone", out)
         self.assertEqual(f.read_text(), '{"permissions": {"ask": ["Bash(rm *)",],},}\n')
 
-    def test_a_tool_without_such_a_rule_is_named(self):
-        out = self.init(tools="8")                                       # GitHub Copilot
-        self.assertIn("GitHub Copilot asks before a command that changes something", out)
-
 
 if __name__ == "__main__":
     unittest.main()

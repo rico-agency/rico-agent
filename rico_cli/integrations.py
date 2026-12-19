@@ -31,14 +31,14 @@ def _json(path):
         return None  # not a file Rico can read: the caller goes on without it, and never writes into it
 
 
-def _servers(d):  # also accepts httpUrl (Gemini CLI, Qwen Code)
+def _servers(d):
     """Flatten {name: spec} where spec has url or command (one nested level allowed)."""
     out = {}
     for k, v in (d or {}).items():
-        if isinstance(v, dict) and any(x in v for x in ("url", "serverUrl", "httpUrl", "command")):
+        if isinstance(v, dict) and any(x in v for x in ("url", "serverUrl", "command")):
             out[k] = v
         elif isinstance(v, dict):
-            out.update({kk: vv for kk, vv in v.items() if isinstance(vv, dict) and any(x in vv for x in ("url", "serverUrl", "httpUrl", "command"))})
+            out.update({kk: vv for kk, vv in v.items() if isinstance(vv, dict) and any(x in vv for x in ("url", "serverUrl", "command"))})
     return out
 
 
@@ -64,10 +64,6 @@ def existing_mcps(repo):
                     servers = tomllib.loads(f.read_text()).get(m["key"], {})
                 except Exception:
                     continue
-                if isinstance(servers, list):  # [[mcp_servers]] with a name (Mistral Vibe)
-                    servers = {x.get("name", "?"): x for x in servers if isinstance(x, dict)}
-            elif m.get("yaml"):
-                servers = _yaml_children(f, m["key"])
             else:
                 d = _json(f)
                 if not d or not isinstance(d, dict):
@@ -82,34 +78,10 @@ def existing_mcps(repo):
     return found
 
 
-def _yaml_children(path, key):
-    """{name: {field: value}} for the two levels under a top-level key of a simple YAML file (Goose extensions)."""
-    out, inside, name = {}, False, None
-    try:
-        lines = path.read_text().splitlines()
-    except OSError:
-        return out
-    for line in lines:
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        indent = len(line) - len(line.lstrip())
-        if indent == 0:
-            inside = line.rstrip() == f"{key}:"
-        elif inside and indent == 2 and line.rstrip().endswith(":"):
-            name = line.strip()[:-1]
-            out[name] = {}
-        elif inside and indent == 4 and name and ":" in line:
-            k, v = line.strip().split(":", 1)
-            out[name][k] = v.strip().strip("\"'")
-    return {n: v for n, v in out.items() if v.get("uri") or v.get("cmd")}
-
-
 def normalize(spec):
-    url = spec.get("url") or spec.get("serverUrl") or spec.get("httpUrl") or spec.get("uri")
+    url = spec.get("url") or spec.get("serverUrl")
     if url:
         return {"url": url}
-    if spec.get("cmd"):
-        return {"command": [spec["cmd"]], "env": {}}
     cmd = spec.get("command")
     cmd = cmd if isinstance(cmd, list) else [cmd] + list(spec.get("args", []))
     return {"command": cmd, "env": spec.get("environment") or spec.get("env") or {}}
@@ -129,29 +101,6 @@ def add_mcp(h, name, spec):
         return "ok" if subprocess.run(args).returncode == 0 else "failed"
     m = TOOLS[h]["mcp"]
     f = mcp_target(h)
-    if m.get("add") is False:
-        return f"Rico does not write {f.name}: add it by hand"
-    if m.get("toml") == "array":
-        backup(f)
-        block = f'\n[[mcp_servers]]\nname = "{name}"\n' + (f'transport = "streamable-http"\nurl = "{url}"\n' if url else
-                f'transport = "stdio"\ncommand = "{cmd[0]}"\nargs = {json.dumps(cmd[1:])}\n')
-        f.parent.mkdir(parents=True, exist_ok=True)
-        with f.open("a") as fh:
-            fh.write(block)
-        return "ok"
-    if m.get("yaml"):
-        body = ([f"    type: streamable_http", f"    name: {name}", "    enabled: true", f'    uri: "{url}"'] if url else
-                ["    type: stdio", f"    name: {name}", "    enabled: true", f"    cmd: {cmd[0]}", f"    args: {json.dumps(cmd[1:])}"])
-        lines = f.read_text().splitlines() if f.exists() else []
-        backup(f)
-        if "extensions:" in lines:
-            i = lines.index("extensions:") + 1
-            lines[i:i] = [f"  {name}:"] + body
-        else:
-            lines += ["extensions:", f"  {name}:"] + body
-        f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text("\n".join(lines) + "\n")
-        return "ok"
     if m.get("toml"):
         backup(f)
         block = f'\n[mcp_servers.{name}]\n' + (f'url = "{url}"\n' if url else

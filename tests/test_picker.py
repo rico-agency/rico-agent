@@ -105,16 +105,6 @@ class Picker(unittest.TestCase):
         self.assertIn("rico models choose", out)
         self.assertRegex(out, r"analyst +\(session\)")
 
-    def test_copilot_is_a_single_choice_too(self):
-        script = MODELS_SCRIPT.replace('["claude"]', '["copilot"]')
-        # the cursor starts on "the model of your session", the last of five lines: three up is GPT
-        out, agents = self.run_keys([UP, UP, UP, ENTER, ENTER, ENTER, ENTER], script=script)
-        self.assertIn("( ) Claude", out)
-        self.assertNotIn("[ ] Claude", out)
-        self.assertNotIn("Check one or several", out)
-        self.assertIn("✓ GPT", out)
-        self.assertRegex(out, r"analyst +gpt-6.3-astra")
-
     def test_another_model_can_be_typed(self):
         # check analyst, go to "another model…" (after opus, sonnet, haiku), type a name, keep the effort
         out, agents = self.run_keys([" ", ENTER, DOWN, DOWN, DOWN, ENTER, "opus-next\n", ENTER], script=MODELS_SCRIPT)

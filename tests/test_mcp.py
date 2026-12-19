@@ -22,11 +22,10 @@ class Mcp(Sandbox):
         super().setUp()
         self._env = {k: os.environ.get(k) for k in ("HOME", "USERPROFILE", "RICO_HOME")}
         for rel, text in {
-            ".config/goose/config.yaml": 'GOOSE_MODEL: x\nextensions:\n  jira:\n    type: streamable_http\n    uri: "https://a/mcp"\nother: 1\n',
-            ".config/kilo/kilo.jsonc": '// mine\n{"mcp": {"gitlab": {"type": "remote", "url": "https://gl/mcp"}}}\n',
-            ".config/zed/settings.json": '{"theme": "x", "context_servers": {"figma": {"url": "https://f/mcp"}}}\n',
-            ".vibe/config.toml": 'x = 1\n[[mcp_servers]]\nname = "linear"\ntransport = "streamable-http"\nurl = "https://l/mcp"\n',
-            ".config/crush/crush.json": '{"mcp": {"notion": {"type": "http", "url": "https://n/mcp"}}}\n',
+            ".claude.json": '{"numStartups": 3, "mcpServers": {"jira": {"type": "http", "url": "https://a/mcp"}}}\n',
+            ".config/opencode/opencode.jsonc": '// mine\n{"mcp": {"gitlab": {"type": "remote", "url": "https://gl/mcp"}}}\n',
+            ".gemini/antigravity/mcp_config.json": '{"theme": "x", "mcpServers": {"figma": {"serverUrl": "https://f/mcp"}}}\n',
+            ".codex/config.toml": 'x = 1\n[mcp_servers.linear]\nurl = "https://l/mcp"\n',
         }.items():
             p = self.home / rel
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -42,22 +41,20 @@ class Mcp(Sandbox):
         return {(h, n) for h, n, _, _ in self.m.existing_mcps(self.repo)}
 
     def test_existing_servers_are_found(self):
-        self.assertEqual(self.found(), {("goose", "jira"), ("kilo", "gitlab"), ("zed", "figma"), ("vibe", "linear"), ("crush", "notion")})
+        self.assertEqual(self.found(), {("claude", "jira"), ("opencode", "gitlab"), ("antigravity", "figma"), ("codex", "linear")})
 
     def test_add_writes_a_valid_file_with_a_backup(self):
-        for h, rel in (("goose", ".config/goose/config.yaml"), ("vibe", ".vibe/config.toml"), ("zed", ".config/zed/settings.json")):
+        for h, rel in (("codex", ".codex/config.toml"), ("antigravity", ".gemini/antigravity/mcp_config.json")):
             self.assertEqual(self.m.add_mcp(h, "demo", {"url": "https://d/mcp"}), "ok", h)
             self.assertIn((h, "demo"), self.found())
             self.assertTrue(list((self.home / rel).parent.glob("*.rico-backup-*")), h)
-        tomllib.loads((self.home / ".vibe/config.toml").read_text())
-        self.assertEqual(json.loads((self.home / ".config/zed/settings.json").read_text())["theme"], "x")
-        self.assertIn("other: 1", (self.home / ".config/goose/config.yaml").read_text())
+        self.assertEqual(tomllib.loads((self.home / ".codex/config.toml").read_text())["x"], 1)
+        self.assertEqual(json.loads((self.home / ".gemini/antigravity/mcp_config.json").read_text())["theme"], "x")
 
-    def test_commented_or_unknown_formats_are_left_alone(self):
-        before = (self.home / ".config/kilo/kilo.jsonc").read_text()
-        self.assertNotEqual(self.m.add_mcp("kilo", "demo", {"url": "https://d/mcp"}), "ok")
-        self.assertEqual((self.home / ".config/kilo/kilo.jsonc").read_text(), before)
-        self.assertNotEqual(self.m.add_mcp("crush", "demo", {"url": "https://d/mcp"}), "ok")
+    def test_a_file_with_comments_is_left_alone(self):
+        before = (self.home / ".config/opencode/opencode.jsonc").read_text()
+        self.assertNotEqual(self.m.add_mcp("opencode", "demo", {"url": "https://d/mcp"}), "ok")
+        self.assertEqual((self.home / ".config/opencode/opencode.jsonc").read_text(), before)
 
     def test_every_remote_template_carries_the_url(self):
         for h, t in TOOLS.items():

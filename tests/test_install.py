@@ -16,7 +16,7 @@ class Install(Sandbox):
     def test_all_tools_every_link_resolves_inside_rico(self):
         self.init()
         links = self.links()
-        self.assertGreater(len(links), 300)
+        self.assertGreater(len(links), 100)
         for p in links:
             self.assertTrue(p.is_symlink(), p)
             self.assertTrue(p.exists(), f"dead link {p}")
@@ -33,7 +33,7 @@ class Install(Sandbox):
     def test_built_files_are_well_formed(self):
         self.init()
         mds = [p for p in self.built("**/*.md") if "/agents/" in p.as_posix() or p.name == "SKILL.md"]
-        self.assertGreater(len(mds), 100)
+        self.assertGreater(len(mds), 60)
         for p in mds:
             fm = frontmatter(p)
             self.assertIsNotNone(fm, f"no frontmatter: {p}")

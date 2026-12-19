@@ -7,7 +7,7 @@ Rico writes its agents and commands once, then installs them in the format of ea
 | Level | Tools | What it means |
 |---|---|---|
 | Reference | Claude Code, OpenCode, Codex | Rico is built and checked against these first. |
-| Not yet run | every other tool of the table below | Written from the tool's public documentation. Folders, file formats and model names have not been checked in the tool itself. |
+| Not yet run | Antigravity | Written from the tool's public documentation. Folders, file formats and model names have not been checked in the tool itself. |
 
 `rico install` tells you when you choose a tool that has not been run yet. Please [report](https://github.com/rico-agency/rico-agent/issues) what does not match: it is the fastest way to make a tool a reference one.
 
@@ -33,22 +33,8 @@ If point 1 or 2 fails while `rico status` shows the links, the tool does not fol
 | OpenCode | `.opencode/agents` | `.opencode/commands` | `.opencode/skills` |
 | Codex | `.codex/agents` (TOML) | → skills | `.agents/skills` |
 | Antigravity | → skills | → skills | `.agents/skills` |
-| Cursor | `.cursor/agents` | → skills | `.agents/skills` |
-| Gemini CLI | `.gemini/agents` | `.gemini/commands` (TOML) | `.agents/skills` |
-| GitHub Copilot | `.github/agents` | → skills | `.agents/skills` |
-| Devin / Windsurf | `.devin/agents` | `.devin/workflows` | `.agents/skills` |
-| Kilo Code | `.kilo/agents` | `.kilo/commands` | `.agents/skills` |
-| JetBrains Junie | `.junie/agents` | `.junie/commands` | `.agents/skills` |
-| Kiro | `.kiro/agents` | `.kiro/prompts` | `.kiro/skills` |
-| Qwen Code | `.qwen/agents` | `.qwen/commands` | `.agents/skills` |
-| Factory Droid | `.factory/droids` | `.factory/commands` | `.agents/skills` |
-| Augment (Auggie) | `.augment/agents` | `.augment/commands` | `.agents/skills` |
-| Pi | → skills | `.pi/prompts` | `.agents/skills` |
-| Cline | → skills | → skills | `.cline/skills` |
-| Grok Build (terminal) | → skills | → skills | `.grok/skills` |
-| Amp, Goose, Zed, Crush, Mistral Vibe | → skills | → skills | `.agents/skills` |
 
-Not supported: Aider and Continue (no documented skills or agents), Roo Code (discontinued).
+Rico supported about twenty tools until version 0.1.4. It now keeps these four, to check each of them properly. A project installed for another tool is told so by `rico update`, which removes what Rico had installed for it; `rico tool` moves the project to one of the four. To stay on the old tool, keep version 0.1.4: `npm install -g rico-agent@0.1.4`.
 
 ## Models
 
@@ -71,15 +57,11 @@ rico provider gpt        # change whose models run the agents: claude, gpt, gemi
 
 `rico tool` first saves the project folder in `~/rico-backup-<project>-<old tool>-<date>.tgz`, then removes the links of the old tool from the repository, asks the models of the new one and installs it. Your agents, rules, memory and tickets do not move: they are in `.rico/`, shared by every tool. The models you chose for the old tool stay saved, so switching back finds them. Your own files in the old tool's folder are never touched. Run `rico connect` afterwards if your code host, tickets or design tool go through MCP servers: they are set per tool.
 
-`rico provider` is for the tools whose models come from your own providers (OpenCode, Kilo Code, GitHub Copilot): it sets the three levels to the models of that provider, and every agent follows. A tool with its own models, such as Claude Code or Codex, has no provider to choose: change the tool instead.
+`rico provider` is for the tool whose models come from your own providers, OpenCode: it sets the three levels to the models of that provider, and every agent follows. A tool with its own models, such as Claude Code or Codex, has no provider to choose: change the tool instead.
 
-Rico has a model list for Claude Code, Codex, Cursor, Gemini CLI, Devin, Junie, Qwen Code, Factory Droid and Augment. In the other tools, agents use the model of your session unless you name one with `rico set`.
+Rico has a model list for Claude Code and Codex. In Antigravity, each role is a skill and uses the model of your session.
 
-**GitHub Copilot** gives access to models of several makers, so `rico install` asks which ones your agents use: Claude, GPT, Gemini, or Grok, Kimi and MAI Code. Pick one, then keep or change the model proposed for each level of work. Or keep the model of your session. Switch at any time with `rico models choose`.
-
-**Kilo Code** works like OpenCode, with one more choice: the models of the Kilo Gateway, or those of a provider you hold a key for.
-
-**OpenCode** is a case apart too: its models come from the providers you set up, so `rico install` asks which ones are behind it.
+**OpenCode** is a case apart: its models come from the providers you set up, so `rico install` asks which ones are behind it.
 
 | Answer | What the agents use |
 |---|---|
@@ -93,15 +75,11 @@ Some agents, such as the reviewer, must never modify your code. How strongly tha
 
 | Enforced by | Tools |
 |---|---|
-| A real switch of the tool | Cursor, Factory Droid, OpenCode (permissions) |
-| The file writing tools are removed | Claude Code, Kilo Code, Junie, Qwen Code, Augment, Gemini CLI |
-| An instruction in the prompt only | Codex, Copilot, Devin, Kiro, and the tools where agents are skills |
+| A real switch of the tool | OpenCode (permissions) |
+| The file writing tools are removed | Claude Code |
+| An instruction in the prompt only | Codex, and Antigravity, where agents are skills |
 
 In the last group, keep your tool's own confirmation prompts on.
-
-## Adding a tool
-
-A tool is one entry of `config/tools.json`. When it reads Markdown agents with a YAML header, adding it needs no code: see [CONTRIBUTING](../CONTRIBUTING.md).
 
 ---
 

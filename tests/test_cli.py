@@ -25,8 +25,8 @@ class Cli(Sandbox):
             self.assertTrue((r.stderr + r.stdout).strip(), args)
 
     def test_docs_only_tools_are_announced(self):
-        out = self.rico("install", str(self.repo), stdin=AGENTIC.format(tools="2,5"))
-        self.assertRegex(out, r"Cursor.*not yet run")
+        out = self.rico("install", str(self.repo), stdin=AGENTIC.format(tools="2,4"))
+        self.assertRegex(out, r"Antigravity.*not yet run")
         self.assertNotRegex(out, r"Claude Code[^\n]*not yet run")
 
 

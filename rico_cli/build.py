@@ -263,15 +263,6 @@ def build_files(cfg, roots, out):
                 text = (body + readonly_note(meta)).replace('"""', "'''").strip()
                 toml.append(f'developer_instructions = """\n{text}\n"""')
                 write(out / "codex/agents" / f"{pname}.toml", "\n".join(toml) + "\n")
-            elif (TOOLS[h].get("agents") or {}).get("format") == "md":
-                a = TOOLS[h]["agents"]
-                fm = ["---"] + ([f"name: {pname}"] if a.get("name", True) else []) + [f"description: {q(desc)}"]
-                if model:
-                    fm.append(f"model: {model}[effort={effort}]" if effort and a.get("model") == "bracket" else f"model: {model}")
-                if effort and a.get("effort") and (model or not a.get("effort_needs_model")):
-                    fm.append(f"{a['effort']}: {effort}")
-                fm += a.get("extra", []) + (a.get("readonly", []) if meta.get("readonly") and not meta.get("writes") else [])
-                write(out / h / "agents" / f"{pname}{a.get('ext', '.md')}", "\n".join(fm + ["---", ""]) + body + readonly_note(meta))
             if "agents" not in TOOLS[h] or TOOLS[h].get("roles"):
                 role = f"{prefix}role-{name}"
                 write(out / "agents/skills" / role / "SKILL.md",
@@ -297,12 +288,7 @@ def build_files(cfg, roots, out):
             c = TOOLS[h].get("commands")
             if c:
                 text = body.replace("$ARGUMENTS", c.get("args") or "the user request")
-                if c["format"] == "toml":
-                    write(out / h / "commands" / f"{pname}.toml", f"description = {q(desc)}\nprompt = {json.dumps(text.strip(), ensure_ascii=False)}\n")
-                elif c.get("frontmatter", True):
-                    write(out / h / "commands" / f"{pname}.md", "\n".join(["---", f"description: {q(desc)}"] + c.get("extra", []) + ["---"]) + "\n" + text)
-                else:
-                    write(out / h / "commands" / f"{pname}.md", f"{desc}\n{text}")
+                write(out / h / "commands" / f"{pname}.md", "\n".join(["---", f"description: {q(desc)}", "---"]) + "\n" + text)
             elif "agent" in meta:
                 write(out / "agents/skills" / pname / "SKILL.md",
                       f"---\nname: {pname}\ndescription: {q(desc)}\n---\n{body.replace('$ARGUMENTS', 'the user request')}")

@@ -406,11 +406,15 @@ def update_project(project):
     for old in ("generic_agents", "known_agents", "prefix"):  # choices of earlier versions: every agent, always rico-<name>
         cfg.pop(old, None)
     build(cfg, [RICO / "src", home], home / "dist")
+    for f in guards.remove(cfg, keep=cfg["harnesses"]):  # the rules written for a tool that is no longer supported
+        say(f"  - Rico's rules removed from {f}")
     stale = drop_dead(cfg)
     actions, skipped = plan_install(cfg)
     apply_install(cfg, actions, prune=True)
     save_cfg(cfg)
     say(f"{project}: rebuilt, {len(actions)} new links, {len(stale)} dead links removed.")
+    if not cfg["harnesses"]:
+        say(f"  ➜ No AI tool left for this project: `rico tool <tool>` installs one ({', '.join(HARNESSES)}).")
     hide_guards(cfg)  # the rebuild rewrote Rico's block of .git/info/exclude
     if say_skipped(cfg, skipped):
         say("  ℹ To add them: `rico install`, which asks before writing into a shared folder.")
