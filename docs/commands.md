@@ -130,7 +130,11 @@ Records an architecture decision, or revises one. A replaced decision is marked,
 
 ### `/rico-retro`
 
-After a ticket: what went well, what did not, what to remember. You choose which notes are kept. The next tickets read them.
+After a ticket: what went well, what did not, what to remember. You choose what is kept. The next tickets read it.
+
+- **It works on facts.** It compares the files the plan named with the files really changed, reads what the review and the tests caught, and drops what it cannot back with a line of the ticket, a commit or a thread.
+- **It checks what was already written.** For each note, rule and decision that applied to the ticket: followed, not followed, or wrong. A note that did not prevent the problem is reworded or moved, not repeated.
+- **Each lesson goes where it will be read.** A rule of one part of the code goes to the rules of that part, a habit of one agent to its extension, a fact of the project to the project sheet, a change of architecture to a decision, and the rest to a memory note that says when it applies.
 
 ### `/rico-status`
 
