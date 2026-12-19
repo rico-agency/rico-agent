@@ -735,8 +735,29 @@ def ensure_team(cfg):
         elif not sdd and shared.exists() and not kept.exists():
             shutil.copytree(shared, kept) if shared.is_dir() else shutil.copy(shared, kept)
             say(f"  + .rico/{name}: back in the project folder, outside git. The copy of the repository is left as it is.")
+        elif kept.exists() and shared.exists() and content(kept) != content(shared):
+            # a round trip between the two ways of working leaves two copies; one changed since: say it, overwrite none
+            read, other = (shared, kept) if sdd else (kept, shared)
+            newer = "the one the agents read" if changed(read) >= changed(other) else "the other one"
+            say(f"  ⚠ {name} exists twice and the two differ. The agents read {read} and no longer {other}. "
+                f"The most recent is {newer} ({time.strftime('%Y-%m-%d %H:%M', time.localtime(max(changed(read), changed(other))))}). "
+                "Rico overwrites neither: copy what you want to keep into the one the agents read.")
     if sdd:
         ensure_specs(cfg)
+
+
+def files_of(path):
+    return [path] if path.is_file() else sorted(p for p in path.rglob("*") if p.is_file())
+
+
+def content(path):
+    """What a file or a folder holds, to compare two copies."""
+    return [(p.relative_to(path).as_posix(), p.read_bytes()) for p in files_of(path)]
+
+
+def changed(path):
+    """When a file, or the most recent file of a folder, was last changed."""
+    return max((p.stat().st_mtime for p in files_of(path)), default=0)
 
 
 def ensure_specs(cfg):

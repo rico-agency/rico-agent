@@ -47,6 +47,21 @@ class Modes(Sandbox):
         self.assertTrue(shared.exists())
         self.assertIn(".rico/ARCHITECTURE.md", self.built("claude/agents/rico-architect.md")[0].read_text())
 
+    def test_two_copies_that_differ_after_a_round_trip_are_said_and_none_is_overwritten(self):
+        self.init()
+        kept, shared = self.data / "repo/ARCHITECTURE.md", self.repo / "_rico/ARCHITECTURE.md"
+        self.rico("mode", "sdd", stdin="\n")
+        self.assertNotIn("exists twice", self.rico("mode", "agentic"))                # copied back: the two are the same
+        kept.write_text("changed while working in Agentic workflow\n")
+        out = self.rico("mode", "sdd", stdin="\n")
+        self.assertIn("ARCHITECTURE.md exists twice and the two differ", out)
+        self.assertIn(f"The agents read {shared}", out)
+        self.assertIn("The most recent is the other one", out)
+        self.assertEqual(kept.read_text(), "changed while working in Agentic workflow\n")
+        self.assertNotEqual(shared.read_text(), kept.read_text())                     # neither was overwritten
+        shared.write_text(kept.read_text())
+        self.assertNotIn("exists twice", self.rico("mode", "sdd", stdin="\n"))       # merged: nothing left to say
+
     def test_sdd_shares_the_rules_but_not_the_agents(self):
         self.init(tools="2")
         kept, shared = self.data / "repo/rules", self.repo / "_rico/rules"
