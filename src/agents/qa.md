@@ -4,7 +4,7 @@ description: "Acceptance testing of a ticket — lists the journeys in scope, th
 icon: 🧪
 color: orange
 tier: strong
-effort: high
+effort: medium
 readonly: false
 ---
 

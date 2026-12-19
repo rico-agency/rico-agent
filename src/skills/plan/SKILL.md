@@ -22,7 +22,22 @@ Working folder: `.rico/tickets/<KEY>/` (`REFINEMENT.md`, `ANALYSIS.md`, `PLAN.md
 - The starting point is the validated `.rico/specs/<feature>/SPEC.md`, not the refinement. No validated spec for the ticket: say so and propose `/spec <KEY>` first. Each plan step cites the `R-n` it implements, and every `R-n` of the change has a step.
 <!-- /sdd -->
 - If `REFINEMENT.md` exists: list the questions still `open` or `deferred`, with the chosen assumption and the affected step. If the ticket was sliced into several stories, ask which one to build and respect its order (`after: …`): a sequential story whose previous one is not done is flagged before continuing.
-- If `REFINEMENT.md` does not exist (and no `PLAN.md`): say so, then single question "No refinement for this ticket": "Do the refinement first" (run the `refinement` skill, steps 1 to 4, then come back here with the chosen story), "Analyze directly" (step 2 below), "Stop". Recommend the refinement if the ticket looks big, vague or multi-zone.
+- If `PLAN.md` does not exist: estimate the ticket before running any agent (below), then ask.
+
+**Estimate** (no `PLAN.md` yet). It is cheap on purpose: do it yourself, here, without an agent. Read the ticket (and `REFINEMENT.md` if it exists), then look only at which zones and roughly how many files it touches: a search, not a reading of the code. Give a size and its reason in two lines:
+
+| Size | The ticket | Recommended path | Effort of the agents |
+|---|---|---|---|
+| `S` | one obvious place, one zone, a clear criterion; no shared contract, no `D-n` decision, no mockup to interpret | the short path: the `quick` skill | low |
+| `M` | one zone, a few files, the rules are stated | the full plan (step 2 below) | medium |
+| `L` | several zones, or a shared contract, a decision, a migration | the full plan (step 2 below) | high |
+| `XL` | vague, or more than one deliverable | the refinement first: the `refinement` skill, steps 1 to 4, then back here with the chosen story | high |
+
+A ticket already refined is not sent back to the refinement: its story is `S`, `M` or `L`.
+
+**Stop**: show the size, the reason, the recommended path and the effort. Single question "This ticket looks <size>: <path>, with a <effort> effort?": "Validate", "Correct" (another path among the three, or another effort), "Stop". Never choose for the user, and never run an agent before the answer. The estimate is a guess made without reading the code: say so, and the `analyst` can still contradict it.
+
+The effort chosen holds for the agents of this ticket. If the tool lets you set the effort of an agent when you run it, pass it at each run. Otherwise run the agents as they are set up and say it in one line, with the command that changes it: `rico set <project> <agent> <tool> - <effort>`.
 - If `PLAN.md` exists: show it and propose to resume at the first step not done, without rerunning the framing.
 
 ## 2. Framing and plan
@@ -32,9 +47,10 @@ If the ticket falls into a "stronger model" case of the sheet, propose it in one
 Run `analyst` in "build" mode with the ticket, the chosen story if there is a slicing, and the mockup link if given. Without refinement, it does the full analysis: ticket, mockup, code, business rules, questions and "Blind spots" section (not covered, edge cases, side effects, memory pitfalls, not checked), then the plan. With refinement, it starts from `REFINEMENT.md` and `REFINEMENT-ANALYSIS.md` and only redoes what is missing for the plan.
 
 - If it returns a question or "Link … missing from the ticket": ask the user , then rerun the same agent with its `sessionID`.
-- Check `ANALYSIS.md` and `PLAN.md`: each business rule covered by a step, order of the zones of the sheet and of the architecture respected, `D-n` decisions cited by each step concerned, no decision contradicted without a question, tests planned, blind spots sent to a step or accepted; in `TRACE.md`, one line per business rule and criterion<!-- sdd --> (per `R-n` when the change has a spec)<!-- /sdd --> and none with `none` as plan step unless it is shown as a question.
+- Have the plan checked by someone who did not write it: run `reviewer` in "plan check" mode on the ticket folder. Do not do this check yourself. It returns one verdict per point: coverage of the rules, order of the zones, `D-n` decisions, tests, blind spots, steps.
+- A point `not ok`: rerun the same `analyst` (same session) with these points only, then the same `reviewer` on them. Once; what is still `not ok` after that is shown to the user as it is, not hidden.
 
-**Stop**: show the scope, the open questions, the plan table and its blind spots. Question "Is the plan OK?": "Validate", "Correct" (the agent corrects `PLAN.md`), "Stop".
+**Stop**: show the scope, the open questions, the plan table and its blind spots, then the verdict of the check, point by point, with what it could not check. Question "Is the plan OK?": "Validate", "Correct" (the agent corrects `PLAN.md`), "Stop".
 
 **Code agents**: for each zone of the plan, take the dev agent given in the zones table of the sheet, if installed (project agent, created by `/rico-init`). Otherwise, use the generic `dev` agent, giving it the zone. Show this mapping with the plan ("FRONT → dev-front, BACK → dev (no dedicated agent)") and propose `/rico-init` to create the missing agents, without blocking.
 

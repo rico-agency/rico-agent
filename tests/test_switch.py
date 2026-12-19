@@ -45,11 +45,11 @@ class Switch(Sandbox):
     def test_provider_switch_reaches_every_agent(self):
         self.init(answers=AGENTIC + "claude\n", tools="1")               # OpenCode on Anthropic models
         self.rico("model", "dev", "acme/coder")
-        self.assertEqual(self.model("dev", "opencode"), "model: acme/coder")
+        self.assertEqual(self.model("dev", "opencode"), "model: acme/coder#medium")
         out = self.rico("provider", "gemini")
         self.assertIn("1 agents had a model of their own", out)
-        self.assertEqual(self.model("analyst", "opencode"), "model: google/gemini-4-neon#high")
-        self.assertEqual(self.model("dev", "opencode"), "model: google/gemini-4-hydrogen")
+        self.assertEqual(self.model("analyst", "opencode"), "model: google/gemini-4-neon#medium")
+        self.assertEqual(self.model("dev", "opencode"), "model: google/gemini-4-hydrogen#medium")
         self.assertEqual(self.cfg()["family"], {"opencode": ["gemini"]})
         self.assertIn("no provider named nope", self.rico("provider", "nope", "repo") + self.rico("provider", "nope"))
 

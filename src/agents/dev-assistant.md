@@ -5,7 +5,7 @@ description: "Guides the user to code a task themselves (ticket, fix, review fee
 icon: 🤝
 color: green
 tier: strong
-effort: high
+effort: medium
 readonly: true
 ---
 

@@ -32,7 +32,7 @@ Question "Resume at <stage>?": "Validate", "Correct" (another stage), "Stop".
 
 ## 1. Plan
 
-No plan yet and the ticket looks small (a bug fix, a wording, one obvious place in the code): say so in one line and propose `/quick <KEY>` instead, without insisting — the user's answer decides. A `PLAN.md` that carries `quick: true` and was sent back here is resumed as it is: the same `analyst` completes `ANALYSIS.md` and writes `TRACE.md` before the readiness gate.
+No plan yet: the `plan` skill starts with an estimate of the ticket, and asks the user which path to take (the short path of `/quick`, the full plan, or the refinement first) and with which effort; do not ask it twice. A `PLAN.md` that carries `quick: true` and was sent back here is resumed as it is: the same `analyst` completes `ANALYSIS.md` and writes `TRACE.md` before the readiness gate.
 
 Run the `plan` skill. After plan validation, continue (no need to rerun `/do`).
 

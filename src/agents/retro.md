@@ -4,6 +4,7 @@ description: "Retrospective of a delivered ticket — compares the plan to what 
 icon: 🔁
 color: purple
 tier: standard
+effort: medium
 readonly: true
 ---
 

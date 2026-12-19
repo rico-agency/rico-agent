@@ -4,7 +4,7 @@ description: "Product owner: frames a need or an epic, then slices it into funct
 icon: 📋
 color: blue
 tier: strong
-effort: high
+effort: medium
 readonly: true
 writes: [.rico/tickets/**, .rico/specs/**, .rico/discovery/**]
 ---

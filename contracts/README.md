@@ -10,8 +10,8 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 
 | File | Written by | Then filled by | Read by | Kept for |
 |---|---|---|---|---|
-| `PROJECT.md` | session | — | analyst, architect, designer, dev-assistant, dev, pm, po, publisher, qa, retro | the project |
-| `ARCHITECTURE.md` | architect | — | analyst, dev-assistant, dev, pm, publisher, qa, retro | the project |
+| `PROJECT.md` | session | — | analyst, architect, designer, dev-assistant, dev, pm, po, publisher, qa, retro, reviewer | the project |
+| `ARCHITECTURE.md` | architect | — | analyst, dev-assistant, dev, pm, publisher, qa, retro, reviewer | the project |
 | `ARCHITECTURE-DRAFT.md` | architect | — | — | until validated |
 | `AGENTS.md` | user | — | analyst, architect, dev-assistant, dev, publisher, qa | the project |
 | `INTEGRATIONS.md` | rico | — | designer | the project |
@@ -47,10 +47,10 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 |---|---|---|---|---|
 | `tickets/<KEY>/FRAMING.md` | po | — | analyst, pm, retro | the ticket |
 | `tickets/<KEY>/REFINEMENT-ANALYSIS.md` | analyst | — | po, retro | the ticket |
-| `tickets/<KEY>/REFINEMENT.md` | po | — | analyst, publisher, qa, retro | the ticket |
-| `tickets/<KEY>/ANALYSIS.md` | analyst | — | dev, pm, po, publisher, qa, retro | the ticket |
-| `tickets/<KEY>/PLAN.md` | analyst | session | dev, publisher, qa, retro | the ticket |
-| `tickets/<KEY>/TRACE.md` | analyst | dev, session, qa | publisher, retro | the ticket |
+| `tickets/<KEY>/REFINEMENT.md` | po | — | analyst, publisher, qa, retro, reviewer | the ticket |
+| `tickets/<KEY>/ANALYSIS.md` | analyst | — | dev, pm, po, publisher, qa, retro, reviewer | the ticket |
+| `tickets/<KEY>/PLAN.md` | analyst | session | dev, publisher, qa, retro, reviewer | the ticket |
+| `tickets/<KEY>/TRACE.md` | analyst | dev, session, qa | publisher, retro, reviewer | the ticket |
 | `tickets/<KEY>/UX.md` | designer | — | analyst, pm, po | the ticket |
 | `qa/<KEY>/TEST-CASES.md` | qa | — | — | the ticket |
 | `qa/<KEY>/REPORT.md` | qa | — | publisher | the ticket |

@@ -4,6 +4,7 @@ description: "Publishes on the PR / MR — for the user's work (conventions, des
 icon: 📣
 color: blue
 tier: standard
+effort: medium
 readonly: true
 writes: [.rico/pr/**, .rico/templates/**]
 ---

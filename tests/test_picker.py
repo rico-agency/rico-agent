@@ -76,15 +76,15 @@ class Picker(unittest.TestCase):
     def test_models_are_a_table_and_only_checked_agents_change(self):
         out, agents = self.run_keys([ENTER], script=MODELS_SCRIPT)          # nothing checked: all kept
         self.assertRegex(out, r"Agent +Model +Effort")
-        self.assertRegex(out, r"\[ \] analyst +opus +high")
+        self.assertRegex(out, r"\[ \] analyst +opus +medium")
         self.assertIn("✓ all kept", out)
-        self.assertEqual(agents["architect"]["claude"], {"model": "opus", "effort": "high"})
-        # check architect, then sonnet in the list of models, then medium in the list of efforts
-        out, agents = self.run_keys([DOWN, " ", ENTER, DOWN, ENTER, UP, ENTER], script=MODELS_SCRIPT)
+        self.assertEqual(agents["architect"]["claude"], {"model": "opus", "effort": "medium"})
+        # check architect, then sonnet in the list of models, then high in the list of efforts
+        out, agents = self.run_keys([DOWN, " ", ENTER, DOWN, ENTER, DOWN, ENTER], script=MODELS_SCRIPT)
         self.assertIn("opus  (recommended)", out)
-        self.assertEqual(agents["architect"]["claude"], {"model": "sonnet", "effort": "medium"})
-        self.assertEqual(agents["analyst"]["claude"], {"model": "opus", "effort": "high"})
-        self.assertRegex(out, r"→ architect +sonnet +medium")
+        self.assertEqual(agents["architect"]["claude"], {"model": "sonnet", "effort": "high"})
+        self.assertEqual(agents["analyst"]["claude"], {"model": "opus", "effort": "medium"})
+        self.assertRegex(out, r"→ architect +sonnet +high")
 
     def test_opencode_asks_the_family_then_each_level(self):
         script = MODELS_SCRIPT.replace('["claude"]', '["opencode"]')
@@ -95,9 +95,9 @@ class Picker(unittest.TestCase):
         for family in ("Claude (Anthropic)", "DeepSeek", "Mistral", "GitHub Copilot", "OpenRouter"):
             self.assertIn(family, out)
         self.assertIn("✓ DeepSeek", out)
-        self.assertRegex(out, r"analyst +deepseek/deepseek-v4-pro +high")
+        self.assertRegex(out, r"analyst +deepseek/deepseek-v4-pro +medium")
         self.assertRegex(out, r"dev +deepseek/deepseek-v4-pro")  # the level was changed in its list
-        self.assertEqual(agents["dev"]["opencode"], {})          # follows its level
+        self.assertNotIn("model", agents["dev"]["opencode"])  # follows its level
         self.assertIn("( ) Claude (Anthropic)", out)             # one maker: round marks, no checkbox
         self.assertNotIn("[ ] Claude (Anthropic)", out)
         out, _ = self.run_keys([ENTER, ENTER], script=script)    # Enter: the model of the session
@@ -118,7 +118,7 @@ class Picker(unittest.TestCase):
     def test_another_model_can_be_typed(self):
         # check analyst, go to "another model…" (after opus, sonnet, haiku), type a name, keep the effort
         out, agents = self.run_keys([" ", ENTER, DOWN, DOWN, DOWN, ENTER, "opus-next\n", ENTER], script=MODELS_SCRIPT)
-        self.assertEqual(agents["analyst"]["claude"], {"model": "opus-next", "effort": "high"})
+        self.assertEqual(agents["analyst"]["claude"], {"model": "opus-next", "effort": "medium"})
         self.assertIn("is not in the known list", out)
 
     def test_defaults_are_checked_and_enter_keeps_them(self):

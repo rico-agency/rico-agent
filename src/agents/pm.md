@@ -4,7 +4,7 @@ description: "Product manager, before any ticket or spec: from an idea, a proble
 icon: 🧭
 color: purple
 tier: strong
-effort: high
+effort: medium
 readonly: true
 writes: [.rico/discovery/**, .rico/tickets/**]
 ---

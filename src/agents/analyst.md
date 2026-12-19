@@ -4,7 +4,7 @@ description: "Analysis of a ticket before development: business rules, mockup, a
 icon: 🔍
 color: yellow
 tier: strong
-effort: high
+effort: medium
 readonly: true
 writes: [.rico/tickets/**, .rico/pr/**, .rico/specs/**, .rico/audits/**, .rico/discovery/**]
 ---
@@ -54,6 +54,7 @@ Then `.rico/tickets/<KEY>/PLAN.md`, a table of commit-sized steps, in the order 
 
 - No., short title, zone, status (`to do`).
 - Touched files and what changes in each.
+- The file to imitate: one neighbor of the same type and its test (`path`), among those you read. The code agent reads it instead of searching for one.
 - Tests to add or adapt.
 - Verifiable completion criterion.
 - Decisions involved (`D-n`) and contracts touched.

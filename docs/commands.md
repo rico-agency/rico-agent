@@ -18,7 +18,8 @@ A `<ticket>` is a key from your ticket tool (`PROJ-123`) or a sentence.
 
 The full path, from the ticket to the pull request.
 
-1. **Analysis and plan.** The analyst reads the ticket and the code, then writes the plan: small steps, one commit each. **Stop: you validate the plan.**
+0. **Estimate.** Before any agent runs, Rico sizes the ticket from its text and a quick look at what it touches, then proposes a path (`/rico-quick` for a small one, the full plan, or a refinement first for a big or vague one) and the effort the agents will work with. **Stop: you choose.**
+1. **Analysis and plan.** The analyst reads the ticket and the code, then writes the plan: small steps, one commit each. The reviewer, who did not write it, checks it point by point: every rule has a step, the order holds, the architecture decisions are respected, the tests are planned. **Stop: you validate the plan, with that verdict in front of you.**
 2. **Code.** You choose how:
    - `step`: one step at a time. **Stop after each step: you validate the commit.**
    - `auto`: all the steps in a row, with local commits. It stops at the first problem and never pushes.
@@ -43,7 +44,7 @@ If the fix grows (a file outside the plan, a second part of the code, a behavior
 
 The two halves of `/rico-build`, when you want them apart.
 
-- `/rico-plan` writes the analysis and the plan. Nothing is coded.
+- `/rico-plan` writes the analysis and the plan, and has the plan checked by the reviewer. Nothing is coded.
 - `/rico-do` codes a validated plan, and resumes at the first step that is not done. Without a plan, it offers to make one. On the main branch, it proposes the branch of the ticket first.
 
 ## Before the code

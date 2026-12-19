@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **An estimate before the plan**: `/rico-plan` and `/rico-build` now size the ticket before running any agent, from its text and a quick look at what it touches. Rico proposes the path that fits (the short path of `/rico-quick`, the full plan, or a refinement first) and the effort the agents will work with, and you choose. A small ticket no longer starts a full analysis by default.
+- **A medium effort by default**: every agent now asks for a medium reasoning effort, the designer excepted (high). The level of model does not change: the agents that frame, analyse and check stay on the strongest one. A project agent that plays a role takes the effort of its role. A project already installed keeps the efforts it recorded: `rico models choose` to change them.
+- **The plan is checked by an agent that did not write it**: in `/rico-plan` and `/rico-build`, the reviewer now checks the plan point by point before you validate it (every rule has a step, the order of the zones, the architecture decisions, the tests, the blind spots) and its verdict is shown with the plan. This check was done by the main session until now. What fails goes back to the analyst once; what still fails is shown to you.
+- **Less code read at each step**: each step of the plan now names the file to imitate, which the analyst already read, and the dev reads that one instead of searching for an example.
+
 ## 0.1.4 — 2026-12-19
 
 The agents that check the work get stronger, and your own agents now follow the workflow. To get it: `npm update -g rico-agent`, then `rico update` in each project. If `/rico-init` already wrote dev agents for your project, `rico update` tells you to add `role: dev` to their header: do it, and remove from their text the paragraph that sums up the rules of the workflow, which Rico now adds itself.

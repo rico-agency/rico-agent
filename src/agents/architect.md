@@ -4,7 +4,7 @@ description: "Architect: writes and maintains .rico/ARCHITECTURE.md, the project
 icon: 📐
 color: cyan
 tier: strong
-effort: high
+effort: medium
 readonly: true
 writes: [.rico/ARCHITECTURE.md, .rico/ARCHITECTURE-DRAFT.md]
 ---
