@@ -1,6 +1,6 @@
 ---
 name: review
-description: "Code review (local diff, branch, MR or PR) through three lenses, with blind spots."
+description: "Code review (local diff, branch, MR or PR) through four lenses, with the checks run and the blind spots."
 skill: review
 ---
 

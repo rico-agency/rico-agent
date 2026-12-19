@@ -15,6 +15,6 @@ Load the `review` skill and follow its procedure to the letter, steps 1 to 4, st
 Constraints:
 
 - Read-only: no file modification, no commit, no push, nothing posted.
-- The shell is used only to read: `git diff`, `git log`, `git show`, the sheet's MR tool via GET.
+- The shell is used to read (`git diff`, `git log`, `git show`, the sheet's MR tool via GET) and to run the checks of step 3 (format check, static analysis, tests). Nothing that rewrites a versioned file, installs, migrates, deploys or publishes.
 - The MCPs (tickets, mockups) are used only to read.
 - You cannot ask a question: write it at the top of the output.

@@ -25,18 +25,33 @@ Follow these steps in order, without returning any finding before the end of ste
 
 ## 3. Check
 
-Run the diff through three lenses, each separately and in this order:
+Run the diff through four lenses, each separately and in this order:
 
 1. **Edge cases**: empty, null, errors, permissions, concurrency, old data, i18n, plus the project-specific cases listed in the sheet.
 2. **Verification gaps**: each business rule of the ticket has a test that would fail without the code (with `.rico/tickets/<KEY>/TRACE.md`, go line by line: the code and the test named there exist and do what the item says); regressions compared to the target branch; each blind spot of `PLAN.md` handled or accepted.
 3. **Compliance**: first each `D-n` decision of `.rico/ARCHITECTURE.md` that concerns the affected zones, checked as its "Checkable by" line says (a finding cites the decision: "violates D-1"); the modified contracts of the index and their consumers; then rules and references of each zone, team rules of `.rico/AGENTS.md`.
+4. **Security**, on what the diff touches only: a value that comes from outside (a request, a file, the environment, another service) and reaches a query, a shell command, a file path, a template or a deserializer without being checked; an entry point added or changed without the access check its neighbors have; a secret, a token or personal data written in the code, a log, an error message or a test fixture; a dependency added or upgraded (name it, and say its content was not read); a default that opens (debug on, any origin accepted, a certificate check turned off).
 
 UI: compare to the mockup format by format, as the sheet describes. If the MR is not the user's, only report on the code.
+
+**Run what can be run.** Reading a test is not seeing it pass. For each affected zone, run the format check, the static analysis and the tests the sheet gives, on the code under review (in the worktree for a branch other than the current one). A check that fails is a finding, with the command and the lines that say why.
+
+- Run only what checks. Nothing that rewrites a versioned file (a formatter in write mode, a snapshot update), installs, migrates, deploys, or reaches a service otherwise than to read it.
+- Note `git status --short` before and after: if a run changed it, say so at the top of the output, with the files.
+- A check you did not run goes to the blind spots, with the reason: "tests of <zone> not run: <no command in the sheet, the tool gives no shell, the environment is missing, it would write>". Never write that tests pass without having run them.
+
+**Challenge each finding** before returning it. Read the code around it again, beyond the diff (the caller, a check made upstream, the type, an existing test), and try to prove it wrong:
+
+- Proved wrong (the scenario cannot happen, the case is handled elsewhere): drop it.
+- Already there before the change, and the change does not make it worse: it is not a finding on this change. Keep it for "Already there".
+- Otherwise keep it, marked `confirmed` (you followed the path from the entry to the fault, or a command you ran shows it) or `to check` (plausible; say what you could not see that would settle it).
 
 ## 4. Return the review
 
 - The list of references read.
-- The findings from most to least severe, each with file, line, problem and concrete scenario that triggers it. No finding without a scenario.
+- The checks run: each command and its result, in one line.
+- The findings from most to least severe, each with file, line, problem, concrete scenario that triggers it, and `confirmed` or `to check`. No finding without a scenario. Then one line: how many were kept, and how many dropped after the challenge.
+- "Already there": at most five problems the change did not create, one line each. "None" if none.
 - Architecture: table of the `D-n` decisions concerned, respected / violated / not checkable.
 - Traceability, if `TRACE.md` exists: per item, `covered`, `code missing`, `test missing`, `wrong` (cite the finding) or `not checkable`. The reviewer writes nothing: the main session copies these verdicts in the Review column of `TRACE.md`, dated, and updates them after each re-review.
 - UI: table format per element (present, compliant, gap).

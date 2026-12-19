@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **A stronger review**: the reviewer now runs the format check, the static analysis and the tests of the parts touched, instead of only reading them, and says what it could not run. It adds a security lens on what the change touches (unchecked input, missing access check, secrets, new dependencies, open defaults). And it challenges each finding before showing it: one it can prove wrong is dropped, each one kept is marked `confirmed` or `to check`, and a problem that was already there before the change is listed apart.
+
 ## 0.1.3 — 2026-12-18
 
 A fix for `rico install`, which could stop with a Python error at its last step. To get it: `npm update -g rico-agent`. If your install stopped there, run `rico install` again in the project: it picks up where your choices were.

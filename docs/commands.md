@@ -94,6 +94,10 @@ For a ticket that is big or vague.
 
 Reviews a local diff, a branch or a pull request. The reviewer never modifies the code. After fixes, it reviews again.
 
+- **Four lenses**, one after the other: edge cases, what no test would catch, the rules and architecture decisions of your project, and security on what the change touches.
+- **It runs the checks**: the format check, the static analysis and the tests of the parts touched. What it could not run is written in the blind spots; it never says tests pass without having run them.
+- **It challenges its own findings** before showing them. One it can prove wrong is dropped; each one kept says `confirmed` or `to check`. A problem that was already there before the change is listed apart.
+
 ### `/rico-acceptance-testing`
 
 Tests what was built against the ticket. The qa proposes the cases, then you choose who plays them: the qa, you with written test cases, or both. You get a report with the evidence.
