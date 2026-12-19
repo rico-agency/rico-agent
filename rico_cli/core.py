@@ -21,7 +21,7 @@ def tpath(path, repo=None):
     return HOME / path[2:] if path.startswith("~/") else (repo or Path(".")) / path
 
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 # formats written and read back against a real install; the others come from each tool's documentation only
 REFERENCE_TOOLS = ("opencode", "claude", "codex")
 # every agent, skill and command is installed under this prefix, so none takes the name of a command an AI tool ships (/plan, /review…)

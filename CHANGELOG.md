@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-19
+
+To get it: `npm update -g rico-agent`, then `rico update` in each project.
 
 ### Changed
 
