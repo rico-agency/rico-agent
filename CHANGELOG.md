@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-19
 
-Rico now keeps four AI tools instead of twenty-two. Before you update, if a project of yours uses another tool, read "Removed" below.
+Rico now keeps four AI tools instead of twenty-two, and sizes each ticket before it plans. If a project of yours uses another tool, read "Removed" below before you update. To get it: `npm update -g rico-agent`, then `rico update` in each project.
 
 ### Removed
 
