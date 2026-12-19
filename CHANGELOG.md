@@ -1,11 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 — 2026-12-19
 
+The agents that check the work get stronger, and your own agents now follow the workflow. To get it: `npm update -g rico-agent`, then `rico update` in each project. If `/rico-init` already wrote dev agents for your project, `rico update` tells you to add `role: dev` to their header: do it, and remove from their text the paragraph that sums up the rules of the workflow, which Rico now adds itself.
+
+### Added
+
+- **Your own agents follow the workflow**: an agent of the project declares a role (`role: dev` for a dev of one part of the code) and holds only what is specific to it. Rico adds the rules of that role at each build, so your agents get every later change of the workflow with `rico update`, and one that plays a read-only role is read-only. `/rico-init` now writes its dev agents this way. `rico install` and `rico update` also check your agents and say what is wrong (unreadable header, unknown role, a `dev-<zone>` without a role, a dev agent the project sheet never names), without stopping.
+
+### Changed
+
+- **A stronger review**: the reviewer now runs the format check, the static analysis and the tests of the parts touched, instead of only reading them, and says what it could not run. It adds a security lens on what the change touches (unchecked input, missing access check, secrets, new dependencies, open defaults). And it challenges each finding before showing it: one it can prove wrong is dropped, each one kept is marked `confirmed` or `to check`, and a problem that was already there before the change is listed apart.
 - **A retrospective that changes the next ticket**: `/rico-retro` now works on facts (the files the plan named against the files really changed, what the review and the tests caught, the steps done twice) and drops what it cannot back. It says whether the notes, rules and decisions that applied were followed, and whether a remark was already seen on another ticket. Each lesson goes to the one place where the agent that needs it reads it: the rules of a part of the code, the extension of an agent, the project sheet, an architecture decision, or a memory note that says when it applies. Nothing is written before you choose.
 - **Two copies after a change of way of working are said**: going back and forth between Agentic workflow and Spec Driven Development can leave the architecture, the design system or the rules in two places, one of them no longer read. `rico mode` and `rico install` now say so when the two differ, which one the agents read and which is the most recent. Nothing is overwritten.
-- **Your own agents follow the workflow**: an agent of the project declares a role (`role: dev` for a dev of one part of the code) and holds only what is specific to it. Rico adds the rules of that role at each build, so your agents get every later change of the workflow with `rico update`, and one that plays a read-only role is read-only. `/rico-init` now writes its dev agents this way. `rico install` and `rico update` also check your agents and say what is wrong (unreadable header, unknown role, a `dev-<zone>` without a role, a dev agent the project sheet never names), without stopping.
-- **A stronger review**: the reviewer now runs the format check, the static analysis and the tests of the parts touched, instead of only reading them, and says what it could not run. It adds a security lens on what the change touches (unchecked input, missing access check, secrets, new dependencies, open defaults). And it challenges each finding before showing it: one it can prove wrong is dropped, each one kept is marked `confirmed` or `to check`, and a problem that was already there before the change is listed apart.
 
 ## 0.1.3 — 2026-12-18
 
