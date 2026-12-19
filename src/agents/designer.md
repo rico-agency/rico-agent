@@ -4,7 +4,7 @@ description: "UX/UI designer: before the spec, writes the user journeys, the scr
 icon: 🎨
 color: pink
 tier: standard
-effort: high
+effort: medium
 readonly: true
 writes: [.rico/discovery/**, .rico/tickets/**, .rico/specs/**, .rico/DESIGN.md]
 ---

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **The designer works with a medium effort too**, like every other agent. A project already installed keeps the effort it recorded: `rico models choose` to change it.
+
 ## 0.2.0 — 2026-12-19
 
 Rico now keeps four AI tools instead of twenty-two, and sizes each ticket before it plans. If a project of yours uses another tool, read "Removed" below before you update. To get it: `npm update -g rico-agent`, then `rico update` in each project.
