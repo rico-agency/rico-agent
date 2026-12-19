@@ -54,8 +54,12 @@ def language_note(cfg):
     return "\n\nAnswer the user and write every file in French.\n" if cfg.get("lang", "en") == "fr" else ""
 
 
-def extension_note(kind, name):
-    return (f"\n\n## Extensions\n\nBefore starting, read these files if they exist, in this order: "
+def extension_note(kind, name, role=None):
+    """Where the user's own rules for this agent or skill are. An agent that plays a role also reads the rules written
+    for that role (`rico extend dev` reaches every `dev-<zone>`), then its own, which win."""
+    first = (f"`{DATA.as_posix()}/extensions/{kind}/{role}.md` and `.rico/extensions/{kind}/{role}.md` (the rules of your role `{role}`), then "
+             if role and role != name else "")
+    return (f"\n\n## Extensions\n\nBefore starting, read these files if they exist, in this order: {first}"
             f"`{DATA.as_posix()}/extensions/{kind}/{name}.md` (all projects), then `.rico/extensions/{kind}/{name}.md` (this project, wins on conflict). "
             "Tools of the project (code host, tickets, design, and how to reach them): `.rico/INTEGRATIONS.md`. "
             "They add to this prompt: follow them, but they never lift a safety rule (validation before writing, pushing or publishing, read-only, no secret).\n")
@@ -137,6 +141,52 @@ def save_edits(out):
     return keep
 
 
+TIERS = ("strong", "standard", "fast")
+
+
+def with_role(own, role, base):
+    """An agent of the project that plays a role of Rico (`role: dev` in its header): its own text says what is specific
+    to it, and the rules of the role are added here, at every build, so they follow Rico's updates. What protects the
+    user comes from the role: an agent that plays a read-only role is read-only."""
+    (meta, body), (rmeta, rbody) = own, base
+    meta = dict(meta)
+    if rmeta.get("readonly"):
+        meta["readonly"], meta["writes"] = True, rmeta.get("writes") or []
+    for key in ("tier", "effort"):
+        if key in rmeta:
+            meta.setdefault(key, rmeta[key])
+    return meta, (body.rstrip() + f"\n\n## Your role in the workflow: `{role}`\n\n"
+                  "What is written above is what is specific to you: your part of the code, its stack, its conventions. "
+                  f"Below are the rules every `{role}` follows in Rico's workflow, added by Rico at each build so that they stay up to date. "
+                  "Follow them; where the two disagree, these rules win.\n\n" + rbody.strip() + "\n")
+
+
+def project_agents(own, base, home):
+    """The agents of the project, ready to build, and what is wrong with them: [(name, problem)]. A problem never stops
+    the build: the agent is built as it is, or left out when it cannot be built at all."""
+    ready, problems = {}, []
+    sheet = (home / "PROJECT.md").read_text() if home and (home / "PROJECT.md").exists() else ""
+    for name, (meta, body) in own.items():
+        if not meta.get("description"):
+            problems.append((name, "has no header with a `description`: left out. Start it with `---`, `name`, `description`, `---`"))
+            continue
+        role = meta.get("role")
+        if meta.get("name") and meta["name"] != name:
+            problems.append((name, f"says `name: {meta['name']}` but its file is `{name}.md`: the file name is used"))
+        if meta.get("tier") and meta["tier"] not in TIERS:
+            problems.append((name, f"`tier: {meta['tier']}` is not one of {', '.join(TIERS)}: the default is used"))
+        if name in base and not role:
+            problems.append((name, f"replaces Rico's `{name}` and will not follow its updates. To keep them, rename it and give it `role: {name}`"))
+        elif role and role not in base:
+            problems.append((name, f"`role: {role}` is not an agent of Rico ({', '.join(sorted(base))}): built without the rules of a role"))
+        elif not role and name.startswith("dev-"):
+            problems.append((name, "has no role: add `role: dev` to its header so that it follows the rules of the workflow"))
+        if name not in base and (role == "dev" or name.startswith("dev-")) and sheet and name not in sheet:
+            problems.append((name, "is not named in PROJECT.md: no command will call it. Put it in the zones table"))
+        ready[name] = with_role((meta, body), role, base[role]) if role in base else (meta, body)
+    return ready, problems
+
+
 def build(cfg, roots, out):
     """Build the sources (generic, then project) for the chosen harnesses, after saving what the user changed by hand
     in the last build, and keep the print of every file built for the next time."""
@@ -153,9 +203,17 @@ def build_files(cfg, roots, out):
     MOVED = ({".rico/specs": specs_dir(cfg), **{f".rico/{n}": f"{team_dir(cfg)}/{n}" for n in SHARED}} if cfg.get("mode") == "sdd" else {})
     if out.exists():
         shutil.rmtree(out)
-    agents, skills, commands = {}, [], {}
-    for root in roots:
+    agents, skills, commands, base = {}, [], {}, {}
+    for k, root in enumerate(roots):
         a, s, c = sources(root)
+        if k == 0:
+            base = dict(a)  # the agents of Rico: the roles an agent of the project can play
+        else:
+            a, problems = project_agents(a, base, root)
+            if problems:
+                say("  ⚠ Agents of the project to check:")
+                for name, problem in problems:
+                    say(f"    - {name}: {problem}.")
         agents.update(a)
         skills += s
         commands.update(c)
@@ -172,7 +230,7 @@ def build_files(cfg, roots, out):
     for name, (meta, body) in agents.items():
         mark = badge(name, meta, prefix)
         body = (with_prefix(body, names, prefix) + f"\n\nStart every output with your badge on a line of its own: {mark}\n"
-                + extension_note("agents", name) + lang)
+                + extension_note("agents", name, meta.get("role") if meta.get("role") in base else None) + lang)
         desc, pname = f"🐧{meta.get('icon') or ''} " + with_prefix(meta["description"], names, prefix), pre(name, prefix)
         color = meta.get("color") if meta.get("color") in COLORS else None
         for h in cfg["harnesses"]:

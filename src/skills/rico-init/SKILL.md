@@ -46,17 +46,22 @@ Propose one dev agent per detected zone, named `dev-<zone>`, with one sentence o
 
 The user keeps, renames or removes each proposal. A zone without a dedicated agent is coded by the generic `dev` agent (already installed, with the model chosen at `rico install`): say so. After creation, put the agent name in the zones table of `PROJECT.md`.
 
-For each kept agent, write `.rico/agents/<name>.md` in the neutral format:
+For each kept agent, write `.rico/agents/<name>.md` in the neutral format. A dev agent declares `role: dev`: Rico then adds the rules every dev follows in the workflow (read the sheet and the plan, touch only the planned files, stop on a behavior nobody described, run the checks, never commit) at each build, so they stay up to date. Do not copy those rules in the agent: write only what is specific to its zone.
 
 ```markdown
 ---
 name: dev-front
 description: "Implements a step of PLAN.md in the FRONT zone (…stack…), only on explicit request to code."
+role: dev
 tier: standard
-readonly: false
 ---
-Prompt: read `.rico/PROJECT.md`, `.rico/ARCHITECTURE.md` (respect the zone's `D-n` decisions, cited in the prompt), `.rico/rules/<zone>.md` and its references, `ANALYSIS.md` and the step; imitate the neighbors; touch only the planned files; run the zone's format, analysis and tests; do not commit; return files, commands, results, doubts.
+You are the dev of the FRONT zone: `<folder>`, <stack and versions>.
+
+- What this zone has of its own: its structure, the conventions seen in its code (naming, state, errors, tests), the generated files never to edit by hand, the `D-n` decisions of `.rico/ARCHITECTURE.md` that concern it.
+- The pitfalls found during the scan.
 ```
+
+For another role (`role: qa`, `role: reviewer`…), the same holds: the agent says what is specific to the project, Rico adds the rules of the role, and a read-only role stays read-only. An agent that plays no role of Rico (a `ci` agent) has no `role` line and carries its whole prompt.
 
 ## 5. Model and effort of each created agent
 

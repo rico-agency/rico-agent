@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Your own agents follow the workflow**: an agent of the project declares a role (`role: dev` for a dev of one part of the code) and holds only what is specific to it. Rico adds the rules of that role at each build, so your agents get every later change of the workflow with `rico update`, and one that plays a read-only role is read-only. `/rico-init` now writes its dev agents this way. `rico install` and `rico update` also check your agents and say what is wrong (unreadable header, unknown role, a `dev-<zone>` without a role, a dev agent the project sheet never names), without stopping.
 - **A stronger review**: the reviewer now runs the format check, the static analysis and the tests of the parts touched, instead of only reading them, and says what it could not run. It adds a security lens on what the change touches (unchecked input, missing access check, secrets, new dependencies, open defaults). And it challenges each finding before showing it: one it can prove wrong is dropped, each one kept is marked `confirmed` or `to check`, and a problem that was already there before the change is listed apart.
 
 ## 0.1.3 — 2026-12-18

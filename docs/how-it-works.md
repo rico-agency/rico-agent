@@ -72,6 +72,24 @@ From this one file Rico builds the agent for every AI tool you chose: the right 
 
 Your own agents use the same format, in `~/.rico/<project>/agents/`. When an agent of yours covers a part of the code, it is the one that codes there instead of the general `dev`.
 
+### An agent of yours that follows the workflow
+
+Give it a role, and write only what is specific to it:
+
+```markdown
+---
+name: dev-front
+description: "Codes a step of the plan in the front end (React, TypeScript)."
+role: dev
+---
+You are the dev of the front end: `apps/web`, React 19 and TypeScript.
+State lives in the stores of `src/stores`; never edit `src/api/generated`.
+```
+
+At each build, Rico adds to this agent the rules every `dev` follows: read the project sheet and the plan, touch only the planned files, stop on a behavior nobody described, run the checks, never commit. When these rules change in a new version of Rico, `rico update` brings them to your agent too. The rules you wrote for the role with `rico extend dev` reach it too, before its own (`rico extend dev-front`), which win. A role can be any agent of Rico (`dev`, `reviewer`, `qa`…), and an agent that plays a read-only role is read-only, whatever its own header says.
+
+`rico install` and `rico update` also check your agents and say what is wrong, without stopping: a header that cannot be read, a role that does not exist, a `dev-<zone>` agent without a role, a dev agent the project sheet never names (no command would call it), or an agent that takes the name of one of Rico's and so stops following its updates.
+
 ## Badges
 
 Each agent has a badge: the penguin and its accessory, for example `🐧🔍 rico-analyst`. The session shows it before running an agent and the agent starts its answer with it, so you always see who is working. Claude Code and OpenCode also show the agent's color.
