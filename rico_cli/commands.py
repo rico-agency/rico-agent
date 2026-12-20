@@ -252,6 +252,22 @@ def hook_text(cfg):
             "fi\nexit 0\n")
 
 
+HOOK_QUESTION = "Link every new worktree automatically (git post-checkout hook)?"
+
+
+def offer_hook(cfg):
+    """`rico update` offers the hook to a project that was never asked (installed before the question, or by an older version).
+    Only in a terminal, where someone can answer; never over a hook of the user's; never again after a no."""
+    g = git_dir(Path(cfg["repo"]))
+    if cfg.get("hook") is not None or core.YES or not sys.stdin.isatty() or not g or (g / "hooks/post-checkout").exists():
+        return
+    if confirm(HOOK_QUESTION):
+        install_hook(cfg)
+    else:
+        cfg["hook"] = False
+        say(f"  ℹ No hook. To link a worktree yourself: `rico link {cfg['project']} <folder>`.")
+
+
 def install_hook(cfg, quiet=False):
     g = git_dir(Path(cfg["repo"]))
     if not g:
@@ -388,8 +404,10 @@ def cmd_install(args):
     created = link_rico(project, repo)
     drop_dead(cfg)
     apply_install(cfg, actions, prune=True)
-    if confirm("Link every new worktree automatically (git post-checkout hook)?"):
+    if confirm(HOOK_QUESTION):
         install_hook(cfg)
+    else:
+        cfg["hook"] = False  # a no is kept: `rico update` does not ask again
     save_cfg(cfg)
     say(f"  {'+ ' + str(repo / '.rico') if created else '.rico already present'} · {len(actions)} links · excluded from git")
 
@@ -423,6 +441,8 @@ def update_project(project):
         say(f"  - Rico's rules removed from {f}")
     if cfg.get("hook"):
         install_hook(cfg, quiet=True)  # a hook Rico wrote earlier gets the current text
+    else:
+        offer_hook(cfg)
     stale = drop_dead(cfg)
     actions, skipped = plan_install(cfg)
     apply_install(cfg, actions, prune=True)

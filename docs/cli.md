@@ -40,7 +40,7 @@ Choices are lists you move in with the arrows. Where the terminal cannot draw th
 5. **Models**: OpenCode gives access to the models of several makers, so Rico first asks which ones are behind it: Claude, GPT, Gemini, GitHub Copilot, DeepSeek, Mistral, Grok, OpenRouter, or another provider. Pick one, or the model of your session. The model of each level of work is then proposed among those of that provider, and you keep it, pick another, or type one. Then, for each AI tool, a table of the agents with their model and effort. Enter keeps them all. To change some, check them with Space, then pick the model and the effort of each in a list where the recommended value is marked. You can also type the name of a model Rico does not know.
 6. **Scope**: `project` installs in this repository only; `global` makes the agents available in all your projects.
 7. **Summary and confirmation.** Then Rico installs.
-8. **Worktrees**: Rico offers a git hook that links new worktrees on their own.
+8. **Worktrees**: Rico offers a git hook that links new worktrees on their own. A project that was never asked, installed before this question, gets it at its next `rico update` in a terminal; a no is not asked again.
 9. **Your tools**: code host, ticket tool, design tool. See "Connect your tools" below.
 
 `rico install` does not read your code: that needs your AI tool. So it ends by telling you the next step, the architecture scan. Open your AI tool in the project and run `/rico-init` once. It reads your code and proposes, for your approval:

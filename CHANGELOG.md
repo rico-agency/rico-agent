@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **`rico update` offers the worktree hook** to a project that has none and was never asked, for example one installed before the question existed. Only in a terminal, never over a hook of yours, and once: a no, at install or here, is kept.
+
 ## 0.2.2 — 2026-12-20
 
 One command around a pull request. To get it: `npm update -g rico-agent`, then `rico update` in each project.

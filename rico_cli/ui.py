@@ -170,7 +170,8 @@ FR = [
     (": no provider named ", " : aucun fournisseur nommé "), (". One of: ", ". Au choix : "), ("the model of your session", "le modèle de ta session"),
     (" agents had a model of their own: they follow their level again (", " agents avaient leur propre modèle : ils suivent de nouveau leur niveau ("),
     (": neither a level (", " : ni un niveau ("), (") nor an agent (", ") ni un agent ("), ("the default", "la valeur par défaut"),
-    ("hook not installed. Link a worktree with", "hook non installé. Relier un worktree avec"), ("<folder>", "<dossier>"),
+    ("hook not installed. Link a worktree with", "hook non installé. Relier un worktree avec"),
+    ("No hook. To link a worktree yourself:", "Pas de hook. Pour relier un worktree vous-même :"), ("<folder>", "<dossier>"),
 ]
 FR.sort(key=lambda p: -len(p[0]))
 

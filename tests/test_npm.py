@@ -2,10 +2,18 @@
 import json
 import os
 import shutil
+import select
 import subprocess
+import sys
+import time
 import unittest
 
-from support import ROOT, Sandbox, home_env
+from support import AGENTIC, RICO, ROOT, Sandbox, home_env
+
+try:
+    import pty
+except ImportError:  # no pty outside macOS and Linux
+    pty = None
 
 
 class Npm(Sandbox):
@@ -67,6 +75,61 @@ class Npm(Sandbox):
         hook.write_text(mine)  # a hook of the user's is never touched
         self.rico("update")
         self.assertEqual(hook.read_text(), mine)
+
+
+    def rico_in_terminal(self, *args, answer="\n"):
+        """Rico with a real terminal as its input, the way someone runs `rico update`: the answer is typed once the question shows."""
+        master, slave = pty.openpty()
+        env = home_env(self.home, RICO_HOME=str(self.data))
+        proc = subprocess.Popen([sys.executable, "-B", str(RICO), *args], stdin=slave, stdout=slave, stderr=slave, env=env, cwd=str(self.repo))
+        os.close(slave)
+        out, deadline = "", time.time() + 60
+        try:
+            while time.time() < deadline:
+                if select.select([master], [], [], 0.2)[0]:
+                    try:
+                        chunk = os.read(master, 4096)
+                    except OSError:
+                        break
+                    if not chunk:
+                        break
+                    out += chunk.decode("utf-8", "replace")
+                    if answer and "(y/n)" in out:
+                        os.write(master, answer.encode())
+                        answer = ""
+                elif proc.poll() is not None:
+                    break
+        finally:
+            proc.kill() if proc.poll() is None else None
+            proc.wait()
+            os.close(master)
+        self.assertNotIn("Traceback", out, out[-2000:])
+        return out
+
+    @unittest.skipUnless(pty, "no pty on this system")
+    def test_update_offers_the_hook_once_to_a_project_without_one(self):
+        self.init(answers=AGENTIC + "\n\n\nn\n", tools="2")  # models, scope and install by default, then no to the hook
+        hook = self.repo / ".git/hooks/post-checkout"
+        self.assertFalse(hook.exists())
+        self.assertIs(self.cfg()["hook"], False)
+        self.assertNotIn("post-checkout", self.rico_in_terminal("update"))  # a no at install is kept
+        cfg = self.cfg()
+        cfg["hook"] = None  # a project installed before the question
+        (self.data / "repo/rico.json").write_text(json.dumps(cfg))
+        self.rico("update")  # no terminal (a script, an agent): nothing asked, nothing written
+        self.assertFalse(hook.exists())
+        self.assertIsNone(self.cfg()["hook"])
+        out = self.rico_in_terminal("update", answer="n\n")
+        self.assertIn("post-checkout", out)
+        self.assertIn("rico link repo", out)
+        self.assertIs(self.cfg()["hook"], False)
+        self.assertNotIn("post-checkout", self.rico_in_terminal("update"))  # asked once
+        cfg = self.cfg()
+        cfg["hook"] = None
+        (self.data / "repo/rico.json").write_text(json.dumps(cfg))
+        self.rico_in_terminal("update")  # Enter: yes
+        self.assertIn("# Rico: link every new worktree", hook.read_text())
+        self.assertEqual(self.cfg()["hook"], str(hook))
 
 
 if __name__ == "__main__":
