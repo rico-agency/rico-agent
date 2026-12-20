@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.4 — 2026-12-21
+
+Tests that say what the code must do, written and locked before the code, and a cleanup of finished tickets. To get it: `npm update -g rico-agent`, then `rico update` in each project.
 
 ### Added
 
@@ -9,7 +11,7 @@
 - **Claude Code writes in the project folder without a question per file**: `rico install` offers the rules that allow it, in `.claude/settings.local.json`, for that folder only; `rico update` offers them once to a project installed earlier. Without them, Claude Code asks before every plan, analysis or note Rico writes, because `.rico` is a link out of the repository.
 - **`rico expect lock` and `rico expect check`**: lock the expected tests of a ticket, then check that none changed. A fingerprint per file, outside git; the check exits 1 with the diff of each changed file.
 - **`rico expect selftest`**: once the code passes, puts fake mistakes in it, one at a time (each a small text replacement in `.rico/tickets/<KEY>/fakes/`), and runs the tests: a fake they do not catch is a missing test. The code comes back byte for byte. `/rico-build` runs it after the review: the qa agent writes the fakes, and a mistake the tests let through becomes a scenario to add, on your yes.
-- **Expected tests before the code**: once the plan is validated, `/rico-plan` (and `/rico-build`) offers them. The qa agent writes the tests, their scenarios as a table of values; the reviewer checks that nothing is missing and that they fail without the code; you validate the table, then Rico commits and locks them. 
+- **Expected tests before the code**: once the plan is validated, `/rico-plan` (and `/rico-build`) offers them. The qa agent writes the tests, following the rules of each zone and the tests already there; it shows the scenarios grouped by criterion, each as given, when, then. The reviewer checks that nothing is missing and that they fail without the code; you validate the scenarios, then Rico commits and locks them. 
 - **The lock is checked while coding**: before each commit, `/rico-do` runs `rico expect check`. A locked test changed stops the work, even in autonomous mode: you bring the locked version back, or accept the change with a reason. The review runs the check too, and the pull request lists each change of the lock.
 
 ### Fixed
