@@ -94,7 +94,17 @@ Return, in this order:
 
 - **Questions**, at the top: a value the ticket does not give (an amount, a rounding, a message) is asked, never invented; the scenario that needs it is marked `pending`. A zone with no test to imitate: the framework you propose.
 - **Files written**: test files, fixtures, mocks, reference images. These are the files to lock.
-- **Scenarios**: table `| # | Item | Scenario | Input | Expected | File:line |`, one row per entry, with the entry itself quoted as it is in the file below the table.
+- **Scenarios**: no table. One heading per item of `TRACE.md`, with what it says (`**Criterion C-1: free delivery from 50 €**`), then its scenarios, numbered across the whole list, one entry each, in this shape:
+
+  ```
+  1. **Just at the threshold**
+     Given a cart of **50.00 €**
+     when I check out
+     then delivery is **free**
+     `tests/test_delivery.py:8`
+  ```
+
+  Given, when, then: short sentences in the words of the ticket, never code (`a cart of 50.00 €`, not `Cart(lines=[...])`). The values the user must check are in bold. Written in the language of the project's choices.
 - **Run**: the command, then failing as expected, or already passing (which ones, why).
 - **Not covered**: the items no automated test can check, and why (they go to acceptance testing).
 

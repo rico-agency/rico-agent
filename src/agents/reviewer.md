@@ -40,13 +40,13 @@ Then, in three lines at most, what you could not check and why. No rewriting of 
 
 Launched by the `plan` skill on the expected tests the `qa` wrote, before the user sees them. You did not write them: you say whether they are ready, point by point. Do not load the `review` skill. The only command you run is the zone's test command from the sheet, on these files.
 
-Read `ANALYSIS.md`, `PLAN.md` and `TRACE.md` of `.rico/tickets/<KEY>/`, the output of the `qa` (its files and its table), then each test file in full.
+Read `ANALYSIS.md`, `PLAN.md` and `TRACE.md` of `.rico/tickets/<KEY>/`, the output of the `qa` (its files and its scenarios), then each test file in full.
 
 Return one line per point, `ok` or `not ok` with what is wrong (the item, the scenario number, `file:line`):
 
 1. **Coverage**: each item of `TRACE.md` that a test can check has at least one scenario; the others are listed by the `qa` as not covered, with a reason.
 2. **Limits**: each threshold, list or optional value has its limit, empty and error scenarios.
-3. **Faithful**: each row of the table matches the entry in the file, and the code runs every entry and compares the result with its expected value. A test that asserts nothing, catches every error, or always passes is `not ok`.
+3. **Faithful**: each scenario of the list (its given, when and then) matches the entry in the file, and the code runs every entry and compares the result with its expected value. A test that asserts nothing, catches every error, or always passes is `not ok`.
 4. **Behavior**: the tests check what the user or a caller sees, not how the code is written (no private function, no count of internal calls unless the ticket asks for it).
 5. **Values**: each expected value comes from the ticket, the analysis or the mockup; an invented one is `not ok`, with where it should come from.
 6. **Scope**: only new test files, fixtures, mocks or reference images; no production code, no existing test changed.

@@ -67,7 +67,7 @@ Question "Write the expected tests before the code?": "Validate", "Stop" (write 
 3. Have them checked by someone who did not write them: run `reviewer` in "expected check" mode with the output of the `qa`. A point `not ok`: rerun the same `qa` (same session) with these points only, then the same `reviewer` on them. Once; what is still `not ok` is shown as it is.
 4. Check here, without taking the agents at their word: `git status --short` shows only new test files, fixtures, mocks or reference images; run the zone's test command of the sheet on them: they fail.
 
-**Stop**: show the scenarios table, the entries as they are in the files, the files to lock, the items not covered and why, the run (already passing tests named), then the verdict of the check, point by point. Question "Do these tests say what the code must do?": "Validate", "Correct" (the user says which scenario or value; rerun the same `qa`, then the same `reviewer` on what changed), "Stop" (nothing is locked; the files stay uncommitted for the user to keep or delete).
+**Stop**: show the scenarios as the `qa` wrote them, one heading per item, each scenario in given, when and then, with its number; then the files to lock, the items not covered and why, the run (already passing tests named), then the verdict of the check, point by point. Question "Do these tests say what the code must do?": "Validate", "Correct" (the user says which scenario or value; rerun the same `qa`, then the same `reviewer` on what changed), "Stop" (nothing is locked; the files stay uncommitted for the user to keep or delete), plus "See the files" (each test file in a code block, then the same question).
 
 After "Validate":
 
