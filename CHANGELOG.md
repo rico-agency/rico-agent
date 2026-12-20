@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.3 — 2026-12-20
+
+Check that the architecture still matches the code. To get it: `npm update -g rico-agent`, then `rico update` in each project.
 
 ### Added
 
