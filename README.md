@@ -4,6 +4,8 @@
 
 <p align="center"><a href="https://www.npmjs.com/package/rico-agent"><img src="https://img.shields.io/npm/v/rico-agent?label=npm&color=cb3837" alt="npm version"></a> <a href="LICENSE"><img src="https://img.shields.io/npm/l/rico-agent?color=blue" alt="MIT license"></a></p>
 
+<p align="center"><b>English</b> · <a href="README.fr.md">Français</a></p>
+
 **A team of AI agents for your tickets, in the AI tool you already use.**
 
 You give a ticket. Rico's agents analyze it, write a plan, code it step by step, review the code, test it and prepare the pull request. You validate at each stop: nothing is committed, pushed or published without your yes.
@@ -134,9 +136,9 @@ Update Rico itself with `npm update -g rico-agent`, then `rico update` (or `rico
 
 ## Status
 
-**Version 0.1.0, early.** The `rico` command is covered by automated tests. The agents have not yet run on enough real tickets to call their behavior proven: expect rough edges, and please [report them](https://github.com/rico-agency/rico-agent/issues).
+**Early days.** The `rico` command is covered by automated tests. The agents have not yet run on enough real tickets to call their behavior proven: expect rough edges, and please [report them](https://github.com/rico-agency/rico-agent/issues).
 
-Claude Code, OpenCode and Codex are the reference tools. The others are written from their documentation and not yet run: the first time, follow the short checklist in [docs/ai-tools.md](docs/ai-tools.md).
+Claude Code, OpenCode and Codex are the reference tools. Antigravity is written from its documentation and not yet run: the first time, follow the short checklist in [docs/ai-tools.md](docs/ai-tools.md).
 
 ## Learn more
 

@@ -85,7 +85,7 @@ def check_english():
             start, end = text.index("FR = ["), text.index("\n]\n", text.index("FR = ["))
             text = text[:start] + text[end:]
         for n, line in enumerate(text.splitlines(), 1):
-            if FRENCH.search(line):
+            if FRENCH.search(line) and "README.fr.md" not in line:  # the link to the French README is named in French
                 errors.append(f"{f.relative_to(ROOT)}:{n}: French text in a source: {line.strip()[:70]}")
     return errors
 
@@ -192,7 +192,7 @@ def check_docs():
     """Every link of the README and the docs resolves, every command and agent they name exists, and the README names every agent."""
     errors = []
     known = {p.stem for p in (ROOT / "src/commands").glob("*.md")} | {p.parent.name for p in (ROOT / "src/skills").glob("*/SKILL.md")}
-    pages = [ROOT / "README.md", ROOT / "CONTRIBUTING.md", ROOT / "SECURITY.md", *sorted((ROOT / "docs").glob("*.md")), ROOT / "contracts/README.md"]
+    pages = [ROOT / "README.md", ROOT / "README.fr.md", ROOT / "CONTRIBUTING.md", ROOT / "SECURITY.md", *sorted((ROOT / "docs").glob("*.md")), ROOT / "contracts/README.md"]
     for f in (p for p in pages if p.exists()):
         text = f.read_text()
         for target in re.findall(r"\]\(([^)#]+)\)", text):
