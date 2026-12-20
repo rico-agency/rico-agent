@@ -43,6 +43,31 @@ class Npm(Sandbox):
         self.assertIn("command -v rico", hook)
         self.assertIn("# Rico: link every new worktree", hook)
 
+    @unittest.skipIf(os.name == "nt", "a shell hook")
+    def test_worktree_hook_falls_back_on_the_copy_npx_keeps(self):
+        self.init(tools="2")
+        hook = self.repo / ".git/hooks/post-checkout"
+        hook.write_text(hook.read_text().replace(str(ROOT), str(self.home / "gone")))  # the npx cache that wrote it was emptied
+        bin_ = self.home / "bin"
+        bin_.mkdir()
+        (bin_ / "npx").write_text(f'#!/bin/sh\necho "$@" > "{self.home}/npx-args"\n')
+        (bin_ / "npx").chmod(0o755)
+        tree = self.home / "tree"
+        tree.mkdir()
+        subprocess.run(["/bin/sh", str(hook)], cwd=str(tree), env={"PATH": f"{bin_}:/usr/bin:/bin"}, check=True)
+        self.assertEqual((self.home / "npx-args").read_text().split(), ["--no", "rico-agent", "link", "repo", str(tree)])
+
+    def test_an_older_hook_of_rico_is_brought_up_to_date(self):
+        self.init(tools="2")
+        hook = self.repo / ".git/hooks/post-checkout"
+        hook.write_text("#!/bin/sh\n# Rico: link every new worktree\nexit 0\n")
+        self.rico("update")
+        self.assertIn("npx --no rico-agent", hook.read_text())
+        mine = "#!/bin/sh\necho mine\n"
+        hook.write_text(mine)  # a hook of the user's is never touched
+        self.rico("update")
+        self.assertEqual(hook.read_text(), mine)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

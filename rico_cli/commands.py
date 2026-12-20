@@ -241,21 +241,34 @@ def cmd_guard(args):
     guard(cfg)
 
 
-def install_hook(cfg):
+def hook_text(cfg):
+    """The post-checkout hook: the path of this install first; if it is gone (a moved clone, an `npx` cache), the `rico` of the PATH;
+    without one, the copy npx still keeps (`--no`: nothing is downloaded during a checkout)."""
+    project, here = cfg["project"], (RICO / "rico").as_posix()
+    return ("#!/bin/sh\n# Rico: link every new worktree\n[ -e .rico ] && exit 0\n"
+            f"R=\"{here}\"; [ -x \"$R\" ] || R=\"$(command -v rico 2>/dev/null)\"\n"
+            f"if [ -n \"$R\" ]; then \"$R\" link {project} \"$(pwd)\" >/dev/null 2>&1\n"
+            f"elif command -v npx >/dev/null 2>&1; then npx --no rico-agent link {project} \"$(pwd)\" >/dev/null 2>&1\n"
+            "fi\nexit 0\n")
+
+
+def install_hook(cfg, quiet=False):
     g = git_dir(Path(cfg["repo"]))
     if not g:
         return
     hook = g / "hooks/post-checkout"
     if hook.exists() and "# Rico: link every new worktree" in hook.read_text():
-        cfg["hook"] = str(hook)  # ours, from an earlier init
+        if hook.read_text() != hook_text(cfg):  # ours, from an earlier version or another copy of Rico: brought up to date
+            hook.write_text(hook_text(cfg))
+        cfg["hook"] = str(hook)
+        return
+    if quiet:
         return
     if hook.exists():
         say(f"  ⚠ {hook} already exists: hook not installed. Link a worktree with `rico link {cfg['project']} <folder>`.")
         return
-    # the path of this install first; if it is gone (an `npx` cache, a moved clone), the `rico` of the PATH
-    hook.write_text("#!/bin/sh\n# Rico: link every new worktree\n[ -e .rico ] && exit 0\n"
-                    f"R=\"{(RICO / 'rico').as_posix()}\"; [ -x \"$R\" ] || R=\"$(command -v rico 2>/dev/null)\"\n"
-                    f"[ -n \"$R\" ] && \"$R\" link {cfg['project']} \"$(pwd)\" >/dev/null 2>&1\nexit 0\n")
+    hook.parent.mkdir(parents=True, exist_ok=True)
+    hook.write_text(hook_text(cfg))
     hook.chmod(0o755)
     cfg["hook"] = str(hook)
     say(f"  + hook {hook}")
@@ -408,6 +421,8 @@ def update_project(project):
     build(cfg, [RICO / "src", home], home / "dist")
     for f in guards.remove(cfg, keep=cfg["harnesses"]):  # the rules written for a tool that is no longer supported
         say(f"  - Rico's rules removed from {f}")
+    if cfg.get("hook"):
+        install_hook(cfg, quiet=True)  # a hook Rico wrote earlier gets the current text
     stale = drop_dead(cfg)
     actions, skipped = plan_install(cfg)
     apply_install(cfg, actions, prune=True)
