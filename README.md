@@ -74,7 +74,7 @@ A ticket can be a key from your ticket tool (Jira, Linear, GitHub issues…) or 
 | `/rico-plan <ticket>` | Get the analysis and the plan only. Nothing is coded. |
 | `/rico-do <ticket>` | Code a validated plan. Resumes where it stopped. |
 | `/rico-acceptance-testing` | Test what was built against the ticket. |
-| `/rico-architecture` | Record or revise an architecture decision. |
+| `/rico-architecture` | Record or revise an architecture decision. `verify`: check the architecture and the project sheet still match the code. |
 | `/rico-retro` | Keep what was learned for the next tickets. |
 
 Each command, with its stops and its agents: [docs/commands.md](docs/commands.md).

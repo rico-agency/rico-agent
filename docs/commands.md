@@ -117,11 +117,13 @@ Everything around a pull request, with the publisher. Rico looks at the pull req
 
 ### `/rico-init`
 
-Once per project, and again when the project changes a lot. Rico reads the code and writes the project sheet, the rules of each part of the code and the architecture decisions. It can propose dev agents that know one part of your project.
+Once per project. Later, `/rico-architecture verify` checks that what it wrote still matches the code. Rico reads the code and writes the project sheet, the rules of each part of the code and the architecture decisions. It can propose dev agents that know one part of your project.
 
 ### `/rico-architecture`
 
 Records an architecture decision, or revises one. A replaced decision is marked, never deleted. You validate every change.
+
+`/rico-architecture verify` checks that what Rico wrote at `/rico-init` still matches the code: each decision, the layers and flows, the project sheet (zones, commands, tools), the rules of each part, and the structural changes no document mentions, such as a new service or a replaced library. Run it when the code changed outside Rico, for example after work by colleagues. The architect writes nothing: it lists each difference with a correction, and you validate, correct or ignore them one by one. When the code breaks a decision, it is not changed here: that is a ticket.
 
 ### `/rico-retro`
 

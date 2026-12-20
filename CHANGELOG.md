@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **`/rico-architecture verify`**: checks that the architecture, the project sheet and the rules of each part still match the code, after changes made outside Rico. The architect lists each difference with a correction; you validate, correct or ignore them one by one.
+
 ### Changed
 
 - **`rico update` offers the worktree hook** to a project that has none and was never asked, for example one installed before the question existed. Only in a terminal, never over a hook of yours, and once: a no, at install or here, is kept.

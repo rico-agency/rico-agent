@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: "Establishes or revises the project architecture (D-n decisions) with the architect agent, validated decision by decision."
+description: "Establishes, revises or checks the project architecture (D-n decisions) with the architect agent, validated decision by decision."
 skill: architecture
 ---
 

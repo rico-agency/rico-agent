@@ -15,7 +15,7 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 | `ARCHITECTURE-DRAFT.md` | architect | — | — | until validated |
 | `AGENTS.md` | user | — | analyst, architect, dev-assistant, dev, publisher, qa | the project |
 | `INTEGRATIONS.md` | rico | — | designer | the project |
-| `rules/<zone>.md` | session | — | dev, retro | the project |
+| `rules/<zone>.md` | session | — | architect, dev, retro | the project |
 | `memory/MEMORY.md` | session | — | retro | the project |
 | `templates/PR.md` | publisher | — | — | the project |
 | `extensions/<agents or skills>/<name>.md` | user | — | — | the project |

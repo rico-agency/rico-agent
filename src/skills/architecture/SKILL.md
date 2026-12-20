@@ -1,7 +1,7 @@
 ---
 name: architecture
-description: Establishes or revises the project architecture (.rico/ARCHITECTURE.md, D-n decisions) with the architect agent, validated decision by decision by the user. Use when the user runs /architecture, asks to establish or revise the architecture, to add, modify or replace a decision, or from /rico-init.
-argument-hint: "[establish | decision to add or revise]"
+description: Establishes, revises or checks the project architecture (.rico/ARCHITECTURE.md, D-n decisions) with the architect agent, validated decision by decision by the user. Use when the user runs /architecture, asks to establish or revise the architecture, to add, modify or replace a decision, to check that the architecture, the project sheet and the rules still match the code, or from /rico-init.
+argument-hint: "[establish | verify | decision to add or revise]"
 ---
 
 # Architecture
@@ -20,6 +20,16 @@ Everything happens in the main session. Each question offers "Validate", "Correc
 
 Run `architect` in "revise" mode with the request. Show the proposed diff. "Validate": rerun it to write; "Correct": it revises.
 
-## 3. Effects
+## 3. Verify ("verify" argument, or the user asks whether the documents still match the code)
+
+1. Run `architect` in "verify" mode. It writes nothing.
+2. Show the count, then the table of findings. Nothing found: say so and stop.
+3. Go through the findings one by one, the most structuring first: "Validate" (the correction is applied), "Correct" (the user says what), "Ignore" (nothing changes), "Stop". A finding where the code breaks a decision offers "Ignore" first: changing the code is a ticket, not this command; say so.
+4. Apply what was validated:
+   - `ARCHITECTURE.md`: run the same `architect` in "revise" mode with the validated corrections, then once more to write them.
+   - `.rico/PROJECT.md` and `.rico/rules/<zone>.md`: write the validated lines yourself, nothing else in these files.
+5. Sum up: what was corrected, ignored, and the decisions the code breaks, each one a ticket to open if the user wants.
+
+## 4. Effects
 
 After each write, flag the tickets in progress (`.rico/tickets/*/PLAN.md` with `to do` steps) that cite a modified or replaced decision, without changing them.
