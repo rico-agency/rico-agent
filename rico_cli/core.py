@@ -28,6 +28,13 @@ REFERENCE_TOOLS = ("opencode", "claude", "codex")
 PREFIX = "rico-"
 # How "rerun the same agent with its session ID" is done in each AI tool (appended to the skills).
 RERUN_NOTES = {"claude": ("\n\n## In Claude Code\n\nAn agent's \"session ID\" is its agent ID. To rerun the same agent, continue it with "
-                          "`SendMessage` to that ID: starting the agent again creates a new one with an empty context.\n")}
+                          "`SendMessage` to that ID: starting the agent again creates a new one with an empty context.\n"
+                          + "\n**A file an agent could not write**: Claude Code may refuse a subagent the writing of a file that looks "
+                          "like a report (`ANALYSIS.md`, `REPORT.md`…). The agent then returns its content under a heading `File: <path>`: "
+                          "write it yourself, as it is, at that path, then read it back. Never rewrite or shorten it.\n")}
+# Appended to every agent of these AI tools.
+AGENT_NOTES = {"claude": ("\n\n## In Claude Code\n\nIf writing a file is refused with \"Subagents should return findings as text\", "
+                          "do not try another way: put the whole content of the file in your output, under a heading `File: <path>` "
+                          "(the full path), one per file, and say so at the top. The main session writes it.\n")}
 YES = False   # --yes: no question asked
 LANG = "en"   # language of what Rico says, set from the project's choices

@@ -69,6 +69,7 @@ After "Validate": status `in progress` in `PLAN.md`, then run the zone's code ag
 Check here, without taking the agent at its word (including the step's `D-n` decisions, through their "Checkable by" when quick):
 
 - `git diff` limited to the planned files; any extra file is flagged (a spec amended by "Change along the way" is expected, and goes in this step's commit).
+- Expected tests: if `.rico/tickets/<KEY>/EXPECT.lock` exists, run `rico expect check <KEY>` in the checkout. Exit 0: say "expected tests unchanged" in the stop below. Exit 1: see "A locked test changed".
 - Analysis and tests of the zone rerun (commands of the sheet).
 - `TRACE.md`: the lines of this step have their Code and Test columns filled (fill them yourself if the user coded the step); an item left with `none` as test is said in the stop below.
 - UI step: screenshot of the render if a server is already running.
@@ -76,6 +77,8 @@ Check here, without taking the agent at its word (including the step's `D-n` dec
 **Stop**: diff summary (`path:line`), checks done and not done. "Do you want to see the code before / after?": on "See the diff", each file in a `diff` block with its context and one sentence per hunk.
 
 Then "What now?": "Validate" (go to the commit), "Correct" (rerun the same agent with its `sessionID` and the feedback), "Stop" (step left `in progress`, go to the wrap-up)<!-- agentic -->, plus "I'll code it myself" (`dev-assistant`, then check the user's work)<!-- /agentic -->.
+
+No commit is proposed while `rico expect check` exits 1.
 
 Commit: full message in the sheet's format (plan title adjusted to the diff) and included files, options "Validate" (commit), "Correct" (the message or the files), "Stop" (do not commit). Then `done (<short sha>)` in `PLAN.md`.
 
@@ -88,7 +91,7 @@ For each step:
 
 1. Run `dev-assistant` on the step (paths of `ANALYSIS.md` and `PLAN.md`, step number, zone) and show its guide: where, what, how (model to imitate `path:line`), pitfall, check. Status `in progress` in `PLAN.md`.
 2. Wait for the user to say they are done. Answer their questions in the meantime, without writing code in the repository unless they explicitly ask for it on a specific point.
-3. Check their work like an agent's: `git diff` limited to the planned files, analysis and tests of the zone rerun, step's done criterion met; note what is missing or deviates from the zone's rules, with `path:line`, without correcting.
+3. Check their work like an agent's: `git diff` limited to the planned files, `rico expect check <KEY>` if the ticket has expected tests, analysis and tests of the zone rerun, step's done criterion met; note what is missing or deviates from the zone's rules, with `path:line`, without correcting.
 4. "What now?": "Validate" (commit, same rules as above), "Correct" (the user takes over, back to point 3), "Stop", plus "The agent corrects" (zone's code agent on the findings). "The agent codes the rest" is said as a free answer.
 
 <!-- /agentic -->
@@ -97,8 +100,14 @@ For each step:
 After the plan validation (always asked): chain the remaining steps without preview or question, with the zone's code agent for each (failing that `dev`).
 
 - Same checks at each step, one local commit per step, `done (<short sha>)` in `PLAN.md`.
-- Stop and come back to the user at the first red test after a fix, at the first file outside the plan, at an open question that affects the step, or at any question from an agent.
+- Stop and come back to the user at the first red test after a fix, at a locked test changed (`rico expect check` exits 1), at the first file outside the plan, at an open question that affects the step, or at any question from an agent.
 - Never push. Return the list of commits, what was not checked and the doubtful points.
+
+### A locked test changed
+
+`rico expect check` exits 1: a file the user validated and locked changed, or is missing. The CLI says so, not an agent. In any mode, stop here: no commit, no next step.
+
+Show what the CLI printed: each file and its diff against the locked version. Question "A locked test was changed. What now?": "Correct" (the locked version comes back: `git restore --source=<revision> -- <file>`, with the revision the CLI names, for these files only; then rerun the same code agent with its `sessionID`: its code must pass the test as it was), "Stop", plus "Accept and lock again" (the user gives the reason: the rule changed, the test was wrong; run `rico expect lock <KEY> <every locked file> --reason "<their words>"`, which keeps a dated line of history; the new test goes in this step's commit). Never choose for the user, not even in autonomous mode. Without a revision (the lock was not committed), "Correct" is done by hand: say so.
 
 ### Change along the way
 

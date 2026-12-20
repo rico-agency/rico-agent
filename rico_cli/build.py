@@ -5,7 +5,7 @@ import re
 import shutil
 import time
 
-from .core import DATA, PREFIX, RERUN_NOTES, RICO, TOOLS
+from .core import AGENT_NOTES, DATA, PREFIX, RERUN_NOTES, RICO, TOOLS
 from .ui import ask, say
 from .sources import parse, q, sources
 from .config import resolved
@@ -50,8 +50,16 @@ def badge_note(agents, prefix):
             "An agent that is not in this list gets `🐧` and its name.\n\n" + rows + "\n")
 
 
-def language_note(cfg):
-    return "\n\nAnswer the user and write every file in French.\n" if cfg.get("lang", "en") == "fr" else ""
+# added to every agent and skill: the user reads what they show, not the files the ids come from
+IDS_NOTE = ("\n\nAn id (`C-2`, `R-1`, `N-3`, `D-1`, `P2`, a step number) is never written alone in what the user reads: a table, "
+            "a verdict, a question, a summary, an output shown to them. Each time, say what kind of thing it is and what it says, "
+            "in a few words: `criterion C-2 (no discount at exactly 100 €)`, `decision D-1 (prices computed in cart.py only)`, "
+            "`requirement R-1 (…)`, `journey P2 (…)`, `step 3 (…)`. In a table, the column header can say the kind once.\n")
+
+
+def reader_notes(cfg):
+    """What every agent and skill gets at its end: how to write ids for the user, and the language."""
+    return IDS_NOTE + ("\n\nAnswer the user and write every file in French.\n" if cfg.get("lang", "en") == "fr" else "")
 
 
 def extension_note(kind, name, role=None):
@@ -219,7 +227,7 @@ def build_files(cfg, roots, out):
         commands.update(c)
     prefix = PREFIX
     names = list(agents) + [s.name for s in skills] + list(commands)
-    lang = with_prefix(mode_note(cfg), names, prefix) + language_note(cfg)
+    lang = with_prefix(mode_note(cfg), names, prefix) + reader_notes(cfg)
     # what belongs to one way of working is not built for the other (`only:` in the frontmatter)
     agents = {n: a for n, a in agents.items() if in_mode(a[0], cfg)}
     commands = {n: c for n, c in commands.items() if in_mode(c[0], cfg)}
@@ -255,7 +263,7 @@ def build_files(cfg, roots, out):
                 if meta.get("readonly") and not meta.get("writes"):
                     # a deny-list, not an allow-list: `tools:` would also cut the MCP tools (tickets, design, code host)
                     fm.append("disallowedTools: Write, Edit, NotebookEdit")
-                write(out / "claude/agents" / f"{pname}.md", "\n".join(fm + ["---", ""]) + body + readonly_note(meta))
+                write(out / "claude/agents" / f"{pname}.md", "\n".join(fm + ["---", ""]) + body + readonly_note(meta) + AGENT_NOTES["claude"])
             elif h == "codex":
                 toml = [f"name = {q(pname)}", f"description = {q(desc)}", f"model = {q(model)}"]
                 if effort:

@@ -65,6 +65,7 @@ Then the commands of Rico for this way of working, one line each, grouped by mom
 | Check and deliver | `/pr` | Write the pull request and, on your yes, push and open it; then handle its comments. On someone else's pull request: review it. |
 | Keep in shape | `/architecture` | Record or revise an architecture decision; `/architecture verify` checks that the architecture, the project sheet and the rules still match the code. |
 | Keep in shape | `/retro <ticket>` | What to remember after a ticket. |
+| Keep in shape | `/clean` | Delete the folders of merged tickets, after their retro. |
 <!-- sdd -->
 | Keep in shape | `/spec audit <feature>` | List where the code and a validated spec disagree. |
 <!-- /sdd -->

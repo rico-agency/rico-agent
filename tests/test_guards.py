@@ -26,13 +26,30 @@ class Guards(Sandbox):
         f.write_text(json.dumps(mine))
         self.init(tools="2")
         d = self.settings()
-        self.assertEqual(d["permissions"]["allow"], ["Bash(git status)"])
+        self.assertEqual(d["permissions"]["allow"][0], "Bash(git status)")
         self.assertEqual(d["permissions"]["ask"][0], "Bash(rm *)")
         self.assertIn("Bash(git push)", d["permissions"]["ask"])
         self.assertTrue(list((self.data / "repo/backups").glob("settings.local.json.rico-backup-*")))  # out of the repository
         self.assertEqual(list(f.parent.glob("*rico-backup*")), [])
         self.rico("uninstall", "repo", stdin="y\n")
         self.assertEqual(self.settings(), mine)
+
+    def test_claude_code_may_write_in_the_project_folder(self):
+        out = self.init(tools="2")
+        self.assertIn("Let Claude Code write in the project folder", out)
+        p = self.settings()["permissions"]
+        home = (self.data / "repo").resolve()
+        self.assertEqual(p["additionalDirectories"], [str(home)])
+        for t in ("Edit", "Write"):  # both paths a change goes through: the link in the repository, the folder it points to
+            self.assertIn(f"{t}(/.rico/**)", p["allow"])
+            self.assertIn(f"{t}(~/{home.relative_to(self.home.resolve()).as_posix()}/**)", p["allow"])
+        self.assertEqual(self.git("status", "--short"), "")
+        self.rico("uninstall", "repo", stdin="y\n")
+        self.assertFalse((self.repo / ".claude/settings.local.json").exists())
+
+    def test_the_project_folder_rules_are_offered_only_to_claude_code(self):
+        out = self.init(tools="1")
+        self.assertNotIn("Let Claude Code write", out)
 
     def test_the_mcp_of_the_code_host_is_guarded(self):
         (self.home / ".claude.json").write_text(json.dumps({"mcpServers": {"github": {"command": "npx", "args": ["x"]}}}))

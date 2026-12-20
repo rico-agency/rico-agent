@@ -76,6 +76,7 @@ A ticket can be a key from your ticket tool (Jira, Linear, GitHub issues…) or 
 | `/rico-acceptance-testing` | Test what was built against the ticket. |
 | `/rico-architecture` | Record or revise an architecture decision. `verify`: check the architecture and the project sheet still match the code. |
 | `/rico-retro` | Keep what was learned for the next tickets. |
+| `/rico-clean` | Delete the folders of merged tickets, after their retro. |
 
 Each command, with its stops and its agents: [docs/commands.md](docs/commands.md).
 

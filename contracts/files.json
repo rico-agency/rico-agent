@@ -123,7 +123,7 @@
           "session"
         ],
         "holds": [
-          "At the top: `baseline_revision` once validated, `readiness:` after the gate, `quick: true` on the short path",
+          "At the top: `baseline_revision` once validated, `expected:` once the expected tests are locked or declined, `readiness:` after the gate, `quick: true` on the short path",
           "Per step: number, title, zone, status; touched files; tests; verifiable completion criterion; decisions `D-n`; commit title",
           "Blind spots, each one pointing to its step or listed as a risk or a question"
         ],
@@ -153,6 +153,30 @@
         "must": [
           "| Item | Plan step | Code | Test | Review | Acceptance |"
         ]
+      },
+      {
+        "path": "tickets/<KEY>/RETRO.md",
+        "written_by": [
+          "session"
+        ],
+        "purpose": "Trace that the retro of the ticket was done: its date and the lessons kept. `rico clean` asks for it before it deletes the ticket's folder.",
+        "kept": "ticket"
+      },
+      {
+        "path": "tickets/<KEY>/EXPECT.lock",
+        "written_by": [
+          "rico"
+        ],
+        "purpose": "The expected tests of the ticket, locked: one fingerprint per file, the commit they were locked at, and a dated line per later change. Written by `rico expect lock`, checked by `rico expect check`, never edited by hand.",
+        "kept": "ticket"
+      },
+      {
+        "path": "tickets/<KEY>/fakes/<name>.fake",
+        "written_by": [
+          "qa"
+        ],
+        "purpose": "One plausible mistake to put in the code: `file: <path>`, the exact lines to replace (`- `), the lines that replace them (`+ `). `rico expect selftest` puts each one in the code, runs the tests and brings the code back: the tests must fail.",
+        "kept": "ticket"
       },
       {
         "path": "tickets/<KEY>/UX.md",

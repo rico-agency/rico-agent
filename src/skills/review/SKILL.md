@@ -34,6 +34,8 @@ Run the diff through four lenses, each separately and in this order:
 
 UI: compare to the mockup format by format, as the sheet describes. If the MR is not the user's, only report on the code.
 
+**Expected tests.** If `.rico/tickets/<KEY>/EXPECT.lock` exists, run `rico expect check <KEY>`. Exit 1 is a `confirmed` finding at the top, whatever the rest: a test the user locked changed without a new lock. Read the `# … relock`, `added` and `removed` lines of the lock: each one is said in the output with its date and reason, so the user sees what changed in the expected tests since they validated them.
+
 **Run what can be run.** Reading a test is not seeing it pass. For each affected zone, run the format check, the static analysis and the tests the sheet gives, on the code under review (in the worktree for a branch other than the current one). A check that fails is a finding, with the command and the lines that say why.
 
 - Run only what checks. Nothing that rewrites a versioned file (a formatter in write mode, a snapshot update), installs, migrates, deploys, or reaches a service otherwise than to read it.

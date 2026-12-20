@@ -43,7 +43,7 @@ HOME=$T/h RICO_HOME=$T/h/.rico ./rico install $T/h/repo --yes
 | A command of the CLI (`init`, `update`, `status`…) | `rico_cli/commands.py` |
 | MCP servers and `rico connect` | `rico_cli/integrations.py` |
 
-`rico` itself is only the launcher. In `rico_cli/` a module imports only the ones below it, in this order: `core`, `ui`, `sources`, `config`, `build`, `install`, `integrations`, `commands`, `cli`. A test checks it.
+`rico` itself is only the launcher. In `rico_cli/` a module imports only the ones below it, in this order: `core`, `ui`, `sources`, `config`, `build`, `install`, `integrations`, `guards`, `expect`, `commands`, `cli`. A test checks it.
 
 `dist/` is generated: never edit it.
 

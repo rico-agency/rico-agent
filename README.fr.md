@@ -76,6 +76,7 @@ Un ticket peut être une clé de votre outil de tickets (Jira, Linear, GitHub is
 | `/rico-acceptance-testing` | Tester ce qui a été construit par rapport au ticket. |
 | `/rico-architecture` | Noter ou réviser une décision d'architecture. `verify` : vérifier que l'architecture et la fiche projet correspondent toujours au code. |
 | `/rico-retro` | Garder ce qui a été appris pour les prochains tickets. |
+| `/rico-clean` | Supprimer les dossiers des tickets fusionnés, après leur rétro. |
 
 Chaque commande, avec ses arrêts et ses agents : [la page des commandes](https://rico-agent.com/fr/docs/commands/).
 

@@ -158,6 +158,16 @@ class Modes(Sandbox):
         reviewer = (self.repo / ".claude/agents/rico-reviewer.md").read_text()
         self.assertIn("behavior change without a spec change", reviewer)
 
+    def test_every_agent_and_skill_says_what_an_id_means(self):
+        self.init(tools="2")
+        for f in (".claude/agents/rico-reviewer.md", ".claude/skills/rico-plan/SKILL.md"):
+            self.assertIn("is never written alone in what the user reads", (self.repo / f).read_text(), f)
+
+    def test_claude_code_writes_the_file_an_agent_could_not(self):
+        self.init(tools="2")
+        self.assertIn("Subagents should return findings as text", (self.repo / ".claude/agents/rico-analyst.md").read_text())
+        self.assertIn("A file an agent could not write", (self.repo / ".claude/skills/rico-plan/SKILL.md").read_text())
+
     def test_french_adds_the_language_note(self):
         self.rico("install", str(self.repo), stdin="fr\n1\n\n2\n")
         self.assertIn("in French", self.built("claude/agents/rico-dev.md")[0].read_text())

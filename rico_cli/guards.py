@@ -4,6 +4,9 @@ Rico's skills already stop and ask before anything public, but a model can ignor
 of the AI tool cannot be ignored: the tool itself asks. Each tool has its own format (`guard` in config/tools.json):
 a settings file where Rico adds its rules next to the user's (after a backup, never replacing one), or a file that
 belongs to Rico alone. What was added is recorded in rico.json, so `rico uninstall` removes exactly that.
+
+The same way, Claude Code can be let write in the project folder without a question per file: `.rico` is a link out of
+the repository, and Claude Code asks before every change of a file outside it, with no "don't ask again" for a link.
 """
 import json
 import shutil
@@ -74,6 +77,30 @@ def backup(cfg, f):
 def tracked(repo, f):
     r = subprocess.run(["git", "-C", str(repo), "ls-files", "--error-unmatch", str(f)], capture_output=True, text=True)
     return r.returncode == 0
+
+
+def folder_rules(cfg):
+    """The rules that let Claude Code write in the project folder: the folder as a working directory of the project, and
+    Edit and Write allowed on both paths a change goes through, the link in the repository and the folder it points to."""
+    home = (DATA / cfg["project"]).resolve()
+    try:
+        far = "~/" + home.relative_to(HOME.resolve()).as_posix()
+    except ValueError:
+        far = "/" + home.as_posix()  # `//…`: an absolute path in Claude Code's rules
+    return [(["permissions", "additionalDirectories"], [str(home)]),
+            (["permissions", "allow"], [f"{t}({p}/**)" for p in ("/.rico", far) for t in ("Edit", "Write")])]
+
+
+def folder_plan(cfg):
+    """The entry that lets Claude Code write in the project folder, in the shape of `plan`'s, or None without Claude Code."""
+    if "claude" not in cfg["harnesses"]:
+        return None
+    e = next(e for e in plan(cfg) if e["tool"] == "claude")
+    e["sets"] = folder_rules(cfg)
+    if not e["why"]:
+        d = _json(e["file"]) if e["file"].exists() else {}
+        e["todo"] = sum(len(_missing(d, path, items)) for path, items in e["sets"])
+    return e
 
 
 def plan(cfg):
@@ -178,7 +205,7 @@ def apply(cfg, e):
     d = _json(f) if f.exists() else {}
     backup(cfg, f)
     added = 0
-    for path, items in wanted(e["fmt"], e["pairs"]):
+    for path, items in e.get("sets") or wanted(e["fmt"], e["pairs"]):
         new = _missing(d, path, items)
         if not new:
             continue

@@ -21,6 +21,7 @@ Read `.rico/tickets/<KEY>/` and git, then show the state and the stage to resume
 <!-- sdd -->
 | The ticket changes what the feature must do, no validated spec for it | spec (`spec` skill) |
 <!-- /sdd -->
+| plan validated, no `expected:` line in `PLAN.md` | expected tests (step 3 of the `plan` skill) |
 | plan validated, readiness gate not passed | readiness gate (start of the `do` skill) |
 | no `PLAN.md` | plan |
 | `PLAN.md` without `baseline_revision` | plan (validation) |
@@ -46,6 +47,13 @@ All steps done: automatically run the `reviewer` agent on `git diff <baseline_re
 
 **Re-review**: as soon as findings have been fixed, rerun the **same** `reviewer` (same session) on `git diff <HEAD of the previous review>..HEAD`, with the list of handled findings, to check that each is properly fixed and that the fixes broke nothing nor added any new problem. Show for each finding: fixed, partially, not fixed; then the new findings. Repeat as long as there are findings the user wants to fix; after two re-reviews, ask before running a third. A review with no finding to fix, or findings the user accepts, closes the loop.
 
+**Selftest**: if `.rico/tickets/<KEY>/EXPECT.lock` exists, once the review loop is closed. The locked tests pass; now prove that they catch mistakes.
+
+1. `rico expect check <KEY>` exits 0 and the zone's tests of the sheet pass on the locked files; otherwise say so and stop here.
+2. Run `qa` in "fakes" mode on the ticket folder, then `rico expect selftest <KEY> --run "<the zone's test command, on the locked files>"`. A fake "not applicable": rerun the same `qa` (same session) on it, once.
+3. Show the CLI's output and the table of the `qa`. Every fake caught: say it in one line and go on. Otherwise, question "These mistakes go through the tests. Add the scenarios that catch them?": "Validate", "Stop", plus "Accept" (the uncaught fakes are written in the PR description as tests missing).
+4. On "Validate": rerun the same `qa`, in "expected tests" mode, with the uncaught fakes; show the new entries, question "Are these scenarios right?". On "Validate": commit them (message and files shown), then `rico expect lock <KEY> <every locked file> --reason "selftest: <the fakes>"`, then run the selftest again. Once; what is still not caught is shown as it is.
+
 **Walkthrough**: if an agent coded all or part of the ticket (step by step or autonomous mode), always then propose a guided walkthrough before the finishing touches, question "Do you walk through the code before going on?": "Validate" (walk through now, recommended and mandatorily proposed in autonomous), "Stop" (no walkthrough), plus "Later".<!-- agentic --> In "I code myself" mode with no step coded by an agent, do not propose it.<!-- /agentic -->
 
 On "Validate", present `git diff <baseline_revision>..HEAD` one file at a time, in flow order (zones of the sheet), starting with a table of the files (plan step, agent or user, lines added and removed):
@@ -56,7 +64,7 @@ On "Validate", present `git diff <baseline_revision>..HEAD` one file at a time, 
 
 **Acceptance testing**: then, always propose the acceptance testing, question "Shall we do acceptance testing?": "Validate", "Stop" (no acceptance testing), plus "Later" (reminded in the wrap-up). On "Validate", run the `acceptance-testing` skill: `qa` proposes what to test (journeys, targets), then the user chooses who runs it — `qa` itself, the user with the test cases written by `qa`, or both. An anomaly the user wants to fix goes back through the `do` skill, then through a `reviewer` re-review, then the journey concerned is rerun.
 
-**PR**: after the acceptance testing, question "Shall we draft the PR?": "Validate" (run the `pr` skill: the `publisher` agent drafts title and description from the ticket, the plan, the diff, the `reviewer` output and the acceptance testing report; shown, corrected, then push of the branch and creation of the PR, each only on approval), "Stop" (no PR now), plus "Later" (reminded in the wrap-up).
+**PR**: after the acceptance testing, question "Shall we draft the PR?": "Validate" (run the `pr` skill: the `publisher` agent drafts title and description from the ticket, the plan, the diff, the `reviewer` output, the selftest result and the acceptance testing report; shown, corrected, then push of the branch and creation of the PR, each only on approval), "Stop" (no PR now), plus "Later" (reminded in the wrap-up).
 
 Then, if there are any, a multiple-choice question with the other finishing touches of the project sheet (CI…), without running anything automatically; run them in order and check each result before announcing it.
 

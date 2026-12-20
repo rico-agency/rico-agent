@@ -15,7 +15,7 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 | `ARCHITECTURE-DRAFT.md` | architect | — | — | until validated |
 | `AGENTS.md` | user | — | analyst, architect, dev-assistant, dev, publisher, qa | the project |
 | `INTEGRATIONS.md` | rico | — | designer | the project |
-| `rules/<zone>.md` | session | — | architect, dev, retro | the project |
+| `rules/<zone>.md` | session | — | architect, dev, qa, retro | the project |
 | `memory/MEMORY.md` | session | — | retro | the project |
 | `templates/PR.md` | publisher | — | — | the project |
 | `extensions/<agents or skills>/<name>.md` | user | — | — | the project |
@@ -51,6 +51,9 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 | `tickets/<KEY>/ANALYSIS.md` | analyst | — | dev, pm, po, publisher, qa, retro, reviewer | the ticket |
 | `tickets/<KEY>/PLAN.md` | analyst | session | dev, publisher, qa, retro, reviewer | the ticket |
 | `tickets/<KEY>/TRACE.md` | analyst | dev, session, qa | publisher, retro, reviewer | the ticket |
+| `tickets/<KEY>/RETRO.md` | session | — | — | the ticket |
+| `tickets/<KEY>/EXPECT.lock` | rico | — | dev, publisher, qa | the ticket |
+| `tickets/<KEY>/fakes/<name>.fake` | qa | — | — | the ticket |
 | `tickets/<KEY>/UX.md` | designer | — | analyst, pm, po | the ticket |
 | `qa/<KEY>/TEST-CASES.md` | qa | — | — | the ticket |
 | `qa/<KEY>/REPORT.md` | qa | — | publisher | the ticket |
@@ -67,7 +70,7 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 
 **`tickets/<KEY>/PLAN.md`** — Commit-sized steps. The code follows it step by step.
 
-- At the top: `baseline_revision` once validated, `readiness:` after the gate, `quick: true` on the short path
+- At the top: `baseline_revision` once validated, `expected:` once the expected tests are locked or declined, `readiness:` after the gate, `quick: true` on the short path
 - Per step: number, title, zone, status; touched files; tests; verifiable completion criterion; decisions `D-n`; commit title
 - Blind spots, each one pointing to its step or listed as a risk or a question
 
@@ -75,6 +78,12 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 
 - `| Item | Plan step | Code | Test | Review | Acceptance |`
 - Items are `C-n`, or `R-n` and `N-n` in Spec Driven Development. Ids are never renumbered
+
+**`tickets/<KEY>/RETRO.md`** — Trace that the retro of the ticket was done: its date and the lessons kept. `rico clean` asks for it before it deletes the ticket's folder.
+
+**`tickets/<KEY>/EXPECT.lock`** — The expected tests of the ticket, locked: one fingerprint per file, the commit they were locked at, and a dated line per later change. Written by `rico expect lock`, checked by `rico expect check`, never edited by hand.
+
+**`tickets/<KEY>/fakes/<name>.fake`** — One plausible mistake to put in the code: `file: <path>`, the exact lines to replace (`- `), the lines that replace them (`+ `). `rico expect selftest` puts each one in the code, runs the tests and brings the code back: the tests must fail.
 
 **`tickets/<KEY>/UX.md`** — User journeys, screens, states and content; or what a mockup says, with the values for the code.
 

@@ -10,9 +10,12 @@
 | `rico install --yes` | Where Rico is already installed: updates, without questions. |
 | `rico update` | Rebuilds and reinstalls. Run it after updating Rico or changing an agent. |
 | `rico status` | Lists your projects, their AI tools and their tickets in progress. |
+| `rico tickets` | Lists the ticket folders of the project: steps done, merged or not, retro done or not. |
+| `rico clean <ticket>…` or `rico clean --merged` | Deletes ticket folders. See [Clean the tickets](#clean-the-tickets). |
 | `rico mode [agentic\|sdd]` | Changes the [way of working](spec-driven-development.md). |
 | `rico connect` | Sets your code host, ticket tool and design tool. |
 | `rico guard` | Makes your AI tools ask before a push, a pull request or a public comment. Asked at the end of `rico install` too. |
+| `rico expect lock <KEY> <file>...` | Locks the expected tests of a ticket. `rico expect check <KEY>` then says whether one changed, and `rico expect selftest <KEY> --run "<command>"` whether they catch mistakes. |
 | `rico extend <name>` | Adds your own rules to an agent or a command. |
 | `rico tool [tool]` | Switches the project to another AI tool: saves the project folder in a file, removes the links of the old tool, installs the new one. `--yes` asks nothing. |
 | `rico provider [provider]` | Changes whose models run the agents (`claude`, `gpt`, `gemini`…), for the tool that lets you choose: OpenCode. |
@@ -42,6 +45,8 @@ Choices are lists you move in with the arrows. Where the terminal cannot draw th
 7. **Summary and confirmation.** Then Rico installs.
 8. **Worktrees**: Rico offers a git hook that links new worktrees on their own. A project that was never asked, installed before this question, gets it at its next `rico update` in a terminal; a no is not asked again.
 9. **Your tools**: code host, ticket tool, design tool. See "Connect your tools" below.
+10. **Rules that ask before a push**: see "Ask before a push" below.
+11. **Claude Code in the project folder**: `.rico` is a link out of your repository, and Claude Code asks before each change of a file outside it, with no "don't ask again". Rico offers to add, in `.claude/settings.local.json` (hidden from git, after a backup, next to your rules), the project folder as a working directory and four rules that let Claude Code edit and write there, and only there. A project installed earlier is asked at its next `rico update` in a terminal; a no is not asked again.
 
 `rico install` does not read your code: that needs your AI tool. So it ends by telling you the next step, the architecture scan. Open your AI tool in the project and run `/rico-init` once. It reads your code and proposes, for your approval:
 
@@ -56,6 +61,7 @@ Choices are lists you move in with the arrows. Where the terminal cannot draw th
 - Links to it in your repository, one per file, each hidden from git on your machine. Rico adds them next to your own files and never replaces one.
 - Where a folder of your AI tool (`.opencode`, `.claude`…) is itself a link to a folder you share between projects, Rico asks before adding its links there, next to your files. Every project that uses that folder then sees Rico's commands. If that folder is in a git repository of its own (your dotfiles), Rico's links are hidden from its git too. Answer no, or install with `--yes`, and Rico writes nothing there.
 - If you accept it, a git hook that links new worktrees on their own.
+- If you accept them, the rules of your AI tools that ask before a push, and the rules that let Claude Code write in the project folder.
 
 `rico uninstall` removes all of it and nothing else.
 
@@ -95,6 +101,44 @@ For each AI tool of the project, Rico shows the file and the number of rules, an
 - A rule for this project only is offered by default. A rule that reaches all your projects is yours to open: Enter, and `--yes`, say no.
 - `rico uninstall` removes exactly the rules Rico added, and nothing of yours.
 
+## Lock the expected tests
+
+```sh
+rico expect lock PROJ-42 test/discount_test.dart test/fixtures/cart.json
+rico expect check PROJ-42
+```
+
+Tests written before the code say what the code must do. A model that cannot make one pass may change the test instead of the code. `rico expect lock` keeps a fingerprint of each file you name in `.rico/tickets/<KEY>/EXPECT.lock`, outside git, and `rico expect check` compares the files with it. The CLI checks, not an agent.
+
+- `check` exits 0 and says "Unchanged" when every file matches. It exits 1 and names each file changed or missing, with its diff: against the locked version when the files were committed at lock time, otherwise against the last commit. It exits 2 when there is no lock or the key is invalid.
+- Name the files the tests depend on too: fixtures, mocks, test configuration, reference images.
+- A path outside the repository, a folder or a missing file is refused, and nothing is written.
+- Only the files you name are locked. The code of the application stays free.
+- To change a locked test on purpose, change it, then lock again with a reason: `rico expect lock PROJ-42 test/discount_test.dart --reason "limit moved to 99"`. The lock keeps a dated line per file that changed, left or joined it.
+- The project is the one of the folder you are in, the main checkout or a linked worktree; name it last otherwise.
+
+### Do the tests catch mistakes?
+
+A locked test can still miss a mistake. Once the code makes the tests pass, `rico expect selftest` puts fake mistakes in the code, one at a time, and runs the tests: each must make them fail.
+
+Each fake is a file of `.rico/tickets/<KEY>/fakes/`, named after the mistake it makes:
+
+```
+file: lib/cart.dart
+-   if (amount > 100)
++   if (amount >= 100)
+```
+
+```sh
+rico expect selftest PROJ-42 --run "flutter test test/discount_test.dart"
+```
+
+- First the tests run on the code as it is: they must pass, otherwise nothing is judged (exit 2).
+- Then, per fake: the exact text is replaced, the tests run, and the file comes back byte for byte, even after an error or Ctrl-C. `✓ caught`: the tests failed. `✗`: they passed with the mistake in the code, so a test is missing.
+- A fake whose text is not exactly once in the file, or that names a locked test, is not applicable: a fake changes the code, never the tests.
+- `--timeout <minutes>` (10 by default) bounds each run; a run out of time is not judged.
+- Exit 0 when every fake is caught, 1 otherwise. At the end, `git status` and the lock must be as they were.
+
 ## Add your own rules
 
 ```sh
@@ -105,6 +149,23 @@ rico extend reviewer --global   # for all your projects
 This creates a file and shows its path (and opens it in your editor when `EDITOR` is set). Write your rules there in plain words, for example "always check the database migrations". The agent or the command reads them at every run. Your rules add to Rico's: they cannot remove a safety rule, such as asking before a push.
 
 Do not edit a file Rico installed (`.claude/skills/rico-quick/SKILL.md`…): it is a link to what Rico built, and the next `rico update` builds it again. If you did, nothing is lost: before it rebuilds, Rico copies every file you changed or added to `~/.rico/<project>/edited/`, lists them, and reminds you of `rico extend`.
+
+## Clean the tickets
+
+Each ticket keeps its working files in `~/.rico/<project>/tickets/<KEY>/`. Once the ticket is merged you do not need them any more, except for one thing: the retro reads them.
+
+```sh
+rico tickets                 # each ticket: steps done, merged or not, retro done or not
+rico clean --merged          # deletes the merged tickets whose retro is done
+rico clean SHOP-1            # deletes one ticket
+```
+
+In your AI tool, `/rico-clean` does it in order: it lists the tickets, offers the retro of each merged one, then asks before it deletes.
+
+- **Merged** means that every commit of the plan's steps is in the target branch (the remote's default, else `main` or `master`). Rico does not fetch: run `git fetch` first. A squash merge leaves no trace of those commits: Rico does not see the ticket as merged, and you name it with `--force`.
+- **The retro comes first.** Without the `RETRO.md` that `/rico-retro` leaves in the folder, `rico clean` refuses. `--no-retro` deletes without it; its lessons are then lost.
+- **Nothing is deleted without a name.** `rico clean` alone does nothing. It lists what it deletes, asks, and says that it cannot be undone. `--yes` skips the question.
+- **Only the ticket folder goes.** The memory, the rules, your agents, and the folders of the pull requests and acceptance tests stay.
 
 ## Update and remove
 

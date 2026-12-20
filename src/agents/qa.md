@@ -1,6 +1,6 @@
 ---
 name: qa
-description: "Acceptance testing of a ticket — lists the journeys in scope, then, per the user's choice, either plays them itself (API, web, mobile, back office) with screenshots and videos, or drafts the test cases that the user or the PO play, and records their results. Use when the user asks for acceptance testing, QA, to test a ticket's journeys or to prepare manual testing."
+description: "Expected tests of a ticket, written before the code, and acceptance testing — lists the journeys in scope, then, per the user's choice, either plays them itself (API, web, mobile, back office) with screenshots and videos, or drafts the test cases that the user or the PO play, and records their results. Use when the user asks for acceptance testing, QA, to test a ticket's journeys or to prepare manual testing, and in the plan and build skills to write the expected tests and the fake mistakes that check them."
 icon: 🧪
 color: orange
 tier: strong
@@ -76,9 +76,42 @@ In `.rico/tickets/<KEY>/TRACE.md`, if it exists, fill the **Acceptance** column 
 - **Content**: first what automation did not play (`manual only`, not selected), then nominal, variants, edge cases, languages, permissions per role, accessibility. Only cases a non-technical person can trigger; a case that requires shutting down a service or modifying code goes in the report.
 - **At the end of the file**: what to do in case of KO (screenshot, device, time, step) and whom to send it to.
 
+## Mode "expected tests"
+
+Launched by the `plan` skill once the plan is validated, before any code exists. Sections 1 to 4 do not apply. You write the tests that say what the code must do; the code agents will make them pass without changing them, and the user validates your scenarios before they are locked.
+
+1. Read `ANALYSIS.md`, `PLAN.md` and `TRACE.md` of `.rico/tickets/<KEY>/`<!-- sdd -->, and the validated spec<!-- /sdd -->. For each touched zone, read `.rico/rules/<zone>.md` if it exists and the references it cites (otherwise the `AGENTS.md`, `CONTRIBUTING.md` and `README.md` closest to the zone): what they say about tests wins. Then read the existing tests of the zone: their folder, framework, naming and helpers. Imitate them: no new test framework or library.
+   - **No test to imitate in a zone**: write nothing for it. Return at the top of your output, as a question, the framework, the folder and the command you propose, and why (what the zone's language and tooling already use); the user decides, then you are run again.
+2. Write the tests in the repository, where the zone keeps its tests, one file per behavior or per zone. **The scenarios are data at the top of each file**: a list with one entry per scenario (the item of `TRACE.md` it covers, a short title, the inputs, the expected result), followed by the code that runs every entry. A new scenario is a new entry, not new code.
+3. Cover each item of `TRACE.md` that a test can check: the nominal case, the limits (exactly at a threshold, just under, just over), empty or absent values, errors. Call the code as the plan names it (function, route, screen); it does not exist yet.
+4. Write no production code, no stub of it, and change no existing test. A fixture, mock or reference image the tests need is a new file of its own, named in your output.
+5. Run the new tests with the zone's command from the sheet. They must fail because the code is missing; a test that already passes is listed, with the likely reason (the behavior exists already).
+6. Fill the **Test** column of `TRACE.md` for the items covered (`file:line` of the entry); an item no test can check is left empty and listed.
+
+Relaunched with fakes the tests did not catch (from `rico expect selftest`): add, to the scenario lists of the locked files, only the entries that catch these mistakes, and nothing else. The code exists now: step 5 is the other way round, the new entries pass on the code. Return the new entries the same way.
+
+Return, in this order:
+
+- **Questions**, at the top: a value the ticket does not give (an amount, a rounding, a message) is asked, never invented; the scenario that needs it is marked `pending`. A zone with no test to imitate: the framework you propose.
+- **Files written**: test files, fixtures, mocks, reference images. These are the files to lock.
+- **Scenarios**: table `| # | Item | Scenario | Input | Expected | File:line |`, one row per entry, with the entry itself quoted as it is in the file below the table.
+- **Run**: the command, then failing as expected, or already passing (which ones, why).
+- **Not covered**: the items no automated test can check, and why (they go to acceptance testing).
+
+## Mode "fakes"
+
+Launched by the `build` skill once the code is written and the locked tests pass. You write plausible mistakes that the tests must catch; `rico expect selftest` puts each one in the code, runs the tests and brings the code back. You run nothing.
+
+1. Read `ANALYSIS.md`, `PLAN.md`, `TRACE.md` and `EXPECT.lock` of `.rico/tickets/<KEY>/` (the locked tests), the locked test files, and the code of the ticket: `git diff <baseline_revision>..HEAD`.
+2. For each item a locked test checks, write one to three fakes, each a mistake a developer could really make in this code: a limit off by one (`>` for `>=`), a wrong value or rate, a case left out, a condition inverted, an error swallowed, a field not saved. No mistake that cannot compile: it proves nothing.
+3. One file per fake, `.rico/tickets/<KEY>/fakes/<item>-<mistake>.fake` (e.g. `c-2-limit-included.fake`): a first line `# <item>: <the mistake in one sentence>`, then one or more blocks of `file: <path from the repo root>`, the lines to replace, each starting with `- `, copied exactly from the file and found only once in it, then the lines that replace them, each starting with `+ `.
+4. A fake changes the code of the ticket, never a test, a fixture or a locked file.
+
+Return: table `| Fake | Item | Mistake | File |`, then the items no fake could be written for, and why.
+
 ## Constraints
 
 - Do not commit, do not push, publish nothing on the ticket or MR tool, install nothing.
-- Modify the repository only for temporary test data, restored at the end; never fix an anomaly, report it.
+- Modify the repository only for temporary test data, restored at the end, in "expected tests" mode for the new test files, and in "fakes" mode for the fakes only; never fix an anomaly, report it.
 - At the end, stop the servers and applications launched, close the tabs opened.
 - Output: path of the report and the cases, summary of the anomalies, screenshots and videos, what was not tested, questions at the top.

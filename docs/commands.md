@@ -20,12 +20,13 @@ The full path, from the ticket to the pull request.
 
 0. **Estimate.** Before any agent runs, Rico sizes the ticket from its text and a quick look at what it touches, then proposes a path (`/rico-quick` for a small one, the full plan, or a refinement first for a big or vague one) and the effort the agents will work with. **Stop: you choose.**
 1. **Analysis and plan.** The analyst reads the ticket and the code, then writes the plan: small steps, one commit each. The reviewer, who did not write it, checks it point by point: every rule has a step, the order holds, the architecture decisions are respected, the tests are planned. **Stop: you validate the plan, with that verdict in front of you.**
-2. **Code.** You choose how:
+2. **Expected tests, if you want them.** Before any code, the qa agent writes the tests that say what the code must do, its scenarios as a table of values: for 200 €, 180 € expected. The reviewer checks that no rule, limit or error case is missing and that the tests fail without the code. **Stop: you validate the table of scenarios.** Rico commits the tests and locks them with `rico expect lock`. While coding, `rico expect check` runs before each commit: if a locked test changed, Rico stops and shows you the diff, and only you can accept it. After the review, the qa agent writes plausible mistakes and `rico expect selftest` puts each one in the code: a mistake the tests let through is a missing test, which you can add.
+3. **Code.** You choose how:
    - `step`: one step at a time. **Stop after each step: you validate the commit.**
    - `auto`: all the steps in a row, with local commits. It stops at the first problem and never pushes.
    - `me`: you write the code and an assistant guides you and checks your diff. Agentic workflow only.
-3. **Review.** The reviewer reads everything that changed. Problems are fixed, then reviewed again, until nothing is left.
-4. **Then, each one offered:** a guided walk through the changed files, acceptance testing, the pull request.
+4. **Review.** The reviewer reads everything that changed. Problems are fixed, then reviewed again, until nothing is left.
+5. **Then, each one offered:** a guided walk through the changed files, acceptance testing, the pull request.
 
 If part of the work is already done (a refinement, a validated plan), `/rico-build` starts from there.
 
@@ -44,7 +45,7 @@ If the fix grows (a file outside the plan, a second part of the code, a behavior
 
 The two halves of `/rico-build`, when you want them apart.
 
-- `/rico-plan` writes the analysis and the plan, and has the plan checked by the reviewer. Nothing is coded.
+- `/rico-plan` writes the analysis and the plan, and has the plan checked by the reviewer. Then it offers the expected tests, locked once you validate them. Nothing is coded.
 - `/rico-do` codes a validated plan, and resumes at the first step that is not done. Without a plan, it offers to make one. On the main branch, it proposes the branch of the ticket first.
 
 ## Before the code
@@ -132,6 +133,10 @@ After a ticket: what went well, what did not, what to remember. You choose what 
 - **It works on facts.** It compares the files the plan named with the files really changed, reads what the review and the tests caught, and drops what it cannot back with a line of the ticket, a commit or a thread.
 - **It checks what was already written.** For each note, rule and decision that applied to the ticket: followed, not followed, or wrong. A note that did not prevent the problem is reworded or moved, not repeated.
 - **Each lesson goes where it will be read.** A rule of one part of the code goes to the rules of that part, a habit of one agent to its extension, a fact of the project to the project sheet, a change of architecture to a decision, and the rest to a memory note that says when it applies.
+
+### `/rico-clean`
+
+Tidies the ticket folders once the tickets are merged. It lists them, says which are merged and which had their retro, offers the retro of each merged ticket (the lessons are drawn from the folder, so it comes first), then asks before it deletes. The deletion itself is [`rico clean`](cli.md#clean-the-tickets); nothing else is touched.
 
 ### `/rico-status`
 

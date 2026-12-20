@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Plans a ticket — the analyst frames it (business rules, mockup, code, questions, blind spots) and writes ANALYSIS.md and PLAN.md, then the user validates the plan; stops there, nothing is coded. Use when the user runs /plan, or asks to analyze, frame or plan a ticket before coding. Also the first stage of /build.
+description: Plans a ticket — the analyst frames it (business rules, mockup, code, questions, blind spots) and writes ANALYSIS.md and PLAN.md, then the user validates the plan and, if they want, the expected tests written before the code, which are then locked; stops there, nothing is coded. Use when the user runs /plan, or asks to analyze, frame or plan a ticket before coding. Also the first stage of /build.
 argument-hint: "<TICKET-KEY> [mockup link]"
 ---
 
@@ -12,7 +12,7 @@ argument-hint: "<TICKET-KEY> [mockup link]"
 
 **Project sheet**: first read `.rico/PROJECT.md` at the repository root (`.rico/` is the "project folder", a link to files outside git). It gives the checkout where to code, the ticket key and tool, the mockup, the zones with their dev agent and their order, the commit format, the check commands, the available finishing touches and the "stronger model" cases. Without a sheet, tell the user and ask them for this information before starting.
 
-Follow these steps in the main session: an agent can neither ask the user a question nor run another agent. Nothing is coded here.
+Follow these steps in the main session: an agent can neither ask the user a question nor run another agent. Nothing is coded here: at most the expected tests are written, in step 3.
 
 Working folder: `.rico/tickets/<KEY>/` (`REFINEMENT.md`, `ANALYSIS.md`, `PLAN.md`).
 
@@ -56,4 +56,23 @@ Run `analyst` in "build" mode with the ticket, the chosen story if there is a sl
 
 After "Validate", write at the top of `PLAN.md` `baseline_revision: <sha>` (`git rev-parse HEAD`) if not already there: it is the starting point of the review.
 
-Return: paths of `ANALYSIS.md` and `PLAN.md`, open questions, and the next command (`/do <KEY>`).
+## 3. Expected tests
+
+Once the plan is validated, and only if `PLAN.md` carries no `expected:` line yet. The tests are written before the code, by someone who will not code it, and the user validates what they expect; then they are locked, and the code must make them pass without changing them.
+
+Question "Write the expected tests before the code?": "Validate", "Stop" (write `expected: none (<date>)` at the top of `PLAN.md`; the code is planned as before).
+
+1. **Branch**: the tests get committed, so first check the branch as step 0 of the `do` skill says ("Branch"), with the same question; never commit them on the main branch.
+2. Run `qa` in "expected tests" mode on the ticket folder, with the absolute path of the checkout. It returns a question: ask the user, then rerun the same `qa` with its `sessionID`.
+3. Have them checked by someone who did not write them: run `reviewer` in "expected check" mode with the output of the `qa`. A point `not ok`: rerun the same `qa` (same session) with these points only, then the same `reviewer` on them. Once; what is still `not ok` is shown as it is.
+4. Check here, without taking the agents at their word: `git status --short` shows only new test files, fixtures, mocks or reference images; run the zone's test command of the sheet on them: they fail.
+
+**Stop**: show the scenarios table, the entries as they are in the files, the files to lock, the items not covered and why, the run (already passing tests named), then the verdict of the check, point by point. Question "Do these tests say what the code must do?": "Validate", "Correct" (the user says which scenario or value; rerun the same `qa`, then the same `reviewer` on what changed), "Stop" (nothing is locked; the files stay uncommitted for the user to keep or delete).
+
+After "Validate":
+
+1. Commit the files the `qa` named, and only them: message in the sheet's format ("tests: expected tests of <KEY>" adjusted to it) and files shown, options "Validate", "Correct", "Stop".
+2. Lock them: `rico expect lock <KEY> <file>...`, every file of the commit, from the checkout. It prints the commit it locked them at.
+3. Write `expected: locked (<date>, <short sha>)` at the top of `PLAN.md`.
+
+Return: paths of `ANALYSIS.md` and `PLAN.md`, the locked files if any, open questions, and the next command (`/do <KEY>`).

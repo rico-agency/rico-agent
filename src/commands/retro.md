@@ -13,6 +13,8 @@ For each lesson kept, write exactly the text proposed, in its target:
 - a memory note: write the file in `.rico/memory/` and its line in `.rico/memory/MEMORY.md`; a note to correct is replaced, a note to remove is deleted with its line;
 - an architecture decision: route it through the `architecture` skill ("revise" mode), validated by the user.
 
+Then write `.rico/tickets/<KEY>/RETRO.md`: the line `retro: <date>`, then one line per lesson kept (its target file), or `no lesson kept`. `rico clean` looks for this file before it deletes the ticket's folder. Write it even when nothing was kept.
+
 End with the list of the files written. A file that git sees in the repository is said: the user commits it.
 
 Arguments: $ARGUMENTS

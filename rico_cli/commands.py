@@ -14,7 +14,7 @@ from .ui import ask, choose, confirm, interactive, say, tr
 from .sources import sources
 from .config import cfg_path, default_model, load_cfg, resolved, save_cfg, tiers_of
 from .build import MODES, SHARED, TEAM, build, in_mode, pick_team, specs_dir, team_dir, with_prefix
-from . import guards
+from . import expect, guards
 from .install import (ENTRY_MARK, apply_install, blocked, drop_dead, foreign_link, git_dir, link_rico, owned, plan_install, rico_line,
                       exclude_in_git, shared_lines, targets, unexclude)
 from .integrations import connect
@@ -225,12 +225,74 @@ def guard(cfg):
     save_cfg(cfg)
 
 
+def offer_folder(cfg, update=False):
+    """Claude Code asks before each change of a file outside the repository, and `.rico` is a link out of it: offer the
+    rules that let it write in the project folder. At `rico update`, only a project never asked, in a terminal; a no is kept."""
+    e = guards.folder_plan(cfg)
+    if not e or (update and (cfg.get("folder") is not None or core.YES or not sys.stdin.isatty())):
+        return
+    if e["why"]:
+        say(f"  ⚠ Claude Code: {e['why']}. Rico leaves it alone: it will ask before each change in .rico.")
+        cfg["folder"] = False
+    elif not e["todo"]:
+        cfg["folder"] = True
+        say(f"  ✓ Claude Code already writes in the project folder without asking ({e['file']}).")
+    else:
+        say("  Claude Code asks before each change of a file outside the repository, and .rico is a link out of it:"
+            "\n  without these rules, it asks for every plan, analysis or note Rico writes.")
+        if confirm(f"  Claude Code: {e['todo']} rules to add to {e['file']}, to write in {DATA / cfg['project']} only "
+                   f"(next to your rules, after a backup, for this project only, hidden from git). Add them?"):
+            say(f"    + {guards.apply(cfg, e)} rules added")
+            cfg["folder"] = True
+            hide_guards(cfg)
+        else:
+            cfg["folder"] = False
+    save_cfg(cfg)
+
+
 def hide_guards(cfg):
     """The settings files Rico created in the repository stay out of git, like its links."""
     repo = Path(cfg["repo"])
     names = [Path(r["file"]).relative_to(repo).as_posix() for r in cfg.get("guards", []) if r["created"] and repo in Path(r["file"]).parents]
     if names:
         exclude_in_git(repo, names)
+
+
+EXPECT_USAGE = ("rico expect lock <KEY> <file>... [--reason <text>] [project]\n       rico expect check <KEY> [project]\n"
+                "       rico expect selftest <KEY> --run \"<test command>\" [--timeout <minutes>] [project]")
+
+
+def cmd_expect(args):
+    """rico expect lock|check: the expected tests of a ticket, locked, then checked by the CLI (exit 1 when one changed)."""
+    opts = {}
+    for name in ("--reason", "--run", "--timeout"):
+        if name in args:
+            i = args.index(name)
+            if i + 1 >= len(args):
+                expect.fail(EXPECT_USAGE)
+            opts[name], args = args[i + 1], args[:i] + args[i + 2:]
+    if len(args) < 2 or args[0] not in ("lock", "check", "selftest"):
+        expect.fail(EXPECT_USAGE)
+    action, key, rest = args[0], args[1], args[2:]
+    # [project] comes last: taken as the project only when it names one and is not a file of the folder we are in
+    project = rest.pop() if rest and not Path(rest[-1]).exists() and load_cfg(rest[-1]) else current_project()
+    cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
+    root, target = expect.repo_root(cfg), expect.lock_file(project, key)
+    if action == "lock":
+        say(expect.lock(root, target, rest, opts.get("--reason", "")))
+    elif rest:
+        expect.fail(EXPECT_USAGE)
+    elif action == "check" and expect.check(root, target):
+        sys.exit(1)
+    elif action == "selftest":
+        try:
+            minutes = float(opts.get("--timeout", 10))
+        except ValueError:
+            minutes = 0
+        if not opts.get("--run") or minutes <= 0:
+            expect.fail(EXPECT_USAGE)
+        if expect.selftest(root, target, opts["--run"], minutes * 60):
+            sys.exit(1)
 
 
 def cmd_guard(args):
@@ -417,6 +479,9 @@ def cmd_install(args):
 
     say("\n── Ask before a push, a pull request or a public comment")
     guard(cfg)
+    if "claude" in cfg["harnesses"]:
+        say("\n── Let Claude Code write in the project folder")
+        offer_folder(cfg)
 
     say(f"\n── 7. Done\n  Project folder: {home}\n  Backup: `rico backup` · Remove: `rico uninstall {project}`")
     say(f"\n  ➜ Next, the architecture scan: open {', '.join(LABELS[h] for h in cfg['harnesses'])} in {repo} and run /rico-init."
@@ -443,6 +508,7 @@ def update_project(project):
         install_hook(cfg, quiet=True)  # a hook Rico wrote earlier gets the current text
     else:
         offer_hook(cfg)
+    offer_folder(cfg, update=True)
     stale = drop_dead(cfg)
     actions, skipped = plan_install(cfg)
     apply_install(cfg, actions, prune=True)
