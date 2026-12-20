@@ -105,19 +105,13 @@ Tests what was built against the ticket. The qa proposes the cases, then you cho
 
 ### `/rico-pr`
 
-The publisher writes the title and the description, following your project's template.
+Everything around a pull request, with the publisher. Rico looks at the pull request of the branch and says which path it takes; an instruction chooses it instead: `/rico-pr description`, `/rico-pr feedback`, `/rico-pr review 123`, `/rico-pr follow 123`.
 
-- **Stop: push?** Checks run first. Never a forced push.
-- **Stop: create or update the pull request?**
-
-If you correct the structure of the description, Rico offers to save it as the template.
-
-### `/rico-feedback`
-
-For the comments of a pull request.
-
-- **You are the author.** For each comment, the analyst proposes a fix, or a reply when one is needed. You validate, correct, skip or stop. The fixes are coded, committed, then pushed. A thread belongs to the reviewer: Rico never resolves it and never answers "Done".
-- **You are the reviewer.** The reviewer reads the code and proposes one simple comment per finding. You validate them one by one, then the review is published.
+- **No pull request yet.** The publisher writes the title and the description, following your project's template. If you correct the structure of the description, Rico offers to save it as the template.
+  - **Stop: push?** Checks run first. Never a forced push.
+  - **Stop: create or update the pull request?**
+- **Your pull request has comments.** For each comment, the analyst proposes a fix, or a reply when one is needed. You validate, correct, skip or stop. The fixes are coded, committed, then pushed. A thread belongs to the reviewer: Rico never resolves it and never answers "Done".
+- **Someone else's pull request.** The reviewer reads the code and proposes one simple comment per finding. You validate them one by one, then the review is published. Run it again later to follow your review: what was fixed, what is still missing.
 
 ## Keep the project in shape
 

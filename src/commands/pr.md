@@ -1,6 +1,6 @@
 ---
 name: pr
-description: "Drafts the PR / MR title and description for review, with the publisher agent; then push and PR creation, each on approval."
+description: "Everything around a PR / MR: drafts it, then pushes and opens it; handles the feedback on yours; reviews someone else's or follows your review. The path follows the state of the PR, or the instruction given: description, feedback, review, follow."
 skill: pr
 ---
 

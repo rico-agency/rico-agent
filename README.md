@@ -52,8 +52,7 @@ A ticket can be a key from your ticket tool (Jira, Linear, GitHub issues…) or 
 | `/rico-build <ticket>` | Do a ticket from start to finish. |
 | `/rico-quick <ticket or sentence>` | Do a small fix fast. Rico switches to the full path if it grows. |
 | `/rico-review` | Review a diff, a branch or a pull request. |
-| `/rico-pr` | Write the pull request and, on your yes, push and open it. |
-| `/rico-feedback` | Handle the comments of a pull request, as author or as reviewer. |
+| `/rico-pr` | Write the pull request and, on your yes, push and open it; then handle its comments. On someone else's pull request: review it. |
 | `/rico-status` | See where a ticket stands. |
 | `/rico-help [question]` | Know what to do now, or which command does something. |
 

@@ -62,8 +62,7 @@ Then the commands of Rico for this way of working, one line each, grouped by mom
 <!-- /sdd -->
 | Check and deliver | `/review` | Review a diff, a branch or a pull request. |
 | Check and deliver | `/acceptance-testing <ticket>` | Play the journeys of a ticket, with screenshots. |
-| Check and deliver | `/pr` | Write the pull request and, on your yes, push and open it. |
-| Check and deliver | `/feedback` | Handle the comments of a pull request. |
+| Check and deliver | `/pr` | Write the pull request and, on your yes, push and open it; then handle its comments. On someone else's pull request: review it. |
 | Keep in shape | `/architecture` | Record or revise an architecture decision. |
 | Keep in shape | `/retro <ticket>` | What to remember after a ticket. |
 <!-- sdd -->

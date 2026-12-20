@@ -48,7 +48,7 @@ If the brief requests and validates it: update from the target (rebase or merge,
 
 Create or update the PR/MR (`gh pr create|edit`, `glab mr create|update`) with the title and body of `.rico/pr/<KEY>.md` (metadata removed from the body), target branch, labels, reviewers and draft as validated. Return the link, and the screenshots to attach by hand if the tool requires it.
 
-## Phase "feedback survey" (read-only, for `/feedback`)
+## Phase "feedback survey" (read-only, for `/pr` on the user's own PR)
 
 List the open (unresolved) threads of the PR/MR: author, file and line, link, feedback and replies already made, discussion id. Write `.rico/pr/<KEY>-feedback.md`: table `n° | author | file:line | one-line feedback | proposal | decision` (the last two columns empty), then one section per thread with the feedback quoted in full.
 

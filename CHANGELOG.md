@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **`/rico-feedback` is now part of `/rico-pr`**: one command for everything around a pull request. Rico looks at the pull request of the branch and takes the path that fits: none yet, it drafts and opens it; yours with comments, it handles them; someone else's, it reviews it or follows your review. An instruction chooses the path instead: `/rico-pr description`, `feedback`, `review` or `follow`. `/rico-feedback` is removed: `rico update` takes its links back.
+
 ## 0.2.1 — 2026-12-19
 
 To get it: `npm update -g rico-agent`, then `rico update` in each project.
