@@ -6,6 +6,7 @@ Tests that say what the code must do, written and locked before the code, and a 
 
 ### Added
 
+- **Step by step: review the files of each step one by one, if you want.** At the stop of a step, `/rico-do` asks "Do you want to review this step's files one by one?". On yes, it shows a table of the files, then each file with what was done and why, its diff and what deserves your eye, and stops after each one: validate, correct or stop. Without a yes, nothing changes.
 - **`/rico-clean`, `rico tickets` and `rico clean`**: list the ticket folders, see which are merged and which had their retro, and delete the ones you choose. The retro is offered first, because it reads the folder. `/rico-retro` now leaves a `RETRO.md` in the ticket folder, which `rico clean` asks for. Nothing is deleted without a name and a yes.
 - **An id always says what it means**: every agent and command writes `criterion C-2 (no discount at exactly 100 €)`, never `C-2` alone, in what you read: tables, verdicts, questions, summaries.
 - **Claude Code writes in the project folder without a question per file**: `rico install` offers the rules that allow it, in `.claude/settings.local.json`, for that folder only; `rico update` offers them once to a project installed earlier. Without them, Claude Code asks before every plan, analysis or note Rico writes, because `.rico` is a link out of the repository.

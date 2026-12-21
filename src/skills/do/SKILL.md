@@ -74,7 +74,9 @@ Check here, without taking the agent at its word (including the step's `D-n` dec
 - `TRACE.md`: the lines of this step have their Code and Test columns filled (fill them yourself if the user coded the step); an item left with `none` as test is said in the stop below.
 - UI step: screenshot of the render if a server is already running.
 
-**Stop**: diff summary (`path:line`), checks done and not done. "Do you want to see the code before / after?": on "See the diff", each file in a `diff` block with its context and one sentence per hunk.
+**Stop**: diff summary (`path:line`), checks done and not done. Question "Do you want to review this step's files one by one?", always asked, and the review never starts without the answer: "Validate" (file by file, below), "See the whole diff" (each file in a `diff` block with its context and one sentence per hunk, then "What now?"), "No" (straight to "What now?").
+
+**File by file**: show `git diff` of this step one file at a time, in the order of the plan, starting with a table of the files (lines added and removed). For each file: what was done and why (the step of the plan and the rule or criterion behind it), the diff with its context, one sentence per hunk, and what deserves the user's eye (a choice that is not obvious, a deviation from the rules of the zone, a finding of the checks above). Stop after each file: "Validate" (next file), "Correct" (the user says what; rerun the same agent with its `sessionID` and the feedback, run the checks above again, then show again the files that changed), "Stop" (end of the review, go to "What now?")<!-- agentic -->, plus "I'll correct it myself"<!-- /agentic -->. After the last file, "What now?".
 
 Then "What now?": "Validate" (go to the commit), "Correct" (rerun the same agent with its `sessionID` and the feedback), "Stop" (step left `in progress`, go to the wrap-up)<!-- agentic -->, plus "I'll code it myself" (`dev-assistant`, then check the user's work)<!-- /agentic -->.
 
