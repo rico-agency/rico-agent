@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.6 — 2026-12-21
+
+Bring your work in progress to a new machine with `rico restore`, and let every AI tool write in the project folder. To get it: `npm update -g rico-agent`, then `rico update` in each project.
 
 ### Added
 
