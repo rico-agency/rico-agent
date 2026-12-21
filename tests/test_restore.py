@@ -36,7 +36,7 @@ class Restore(Sandbox):
         aside = list(self.home.glob("rico-backup-repo-before-restore-*.tgz"))  # the one that was here, saved first
         self.assertEqual(len(aside), 1)
         with tarfile.open(aside[0]) as tar:
-            self.assertEqual(tar.extractfile("repo/tickets/SHOP-1/PLAN.md").read(), b"newer\n")
+            self.assertEqual(tar.extractfile("repo/tickets/SHOP-1/PLAN.md").read().split(), [b"newer"])  # whatever the line ending
 
     def test_on_another_machine_install_takes_the_restored_folder_for_the_repository_here(self):
         self.saved()
