@@ -25,6 +25,7 @@
 | `rico set <project> <agent> <tool> <model> [effort]` | Names the model of one agent. |
 | `rico link <project> <folder>` | Links a git worktree to a project. |
 | `rico backup [file.tgz]` | Saves your project folders in one file. |
+| `rico restore <file.tgz>` | Brings them back from that file, on a new machine or after a loss. See [Back up and restore](#back-up-and-restore). |
 | `rico uninstall [project]` | Removes Rico from a project. Your notes are kept. |
 | `rico --version` | Shows the version. |
 
@@ -184,7 +185,28 @@ rico update                # then, in each project
 rico uninstall             # removes the links and the hook
 ```
 
-Your project folder in `~/.rico/` is kept. `rico backup` saves it in one file.
+Your project folder in `~/.rico/` is kept.
+
+## Back up and restore
+
+The work in progress of your tickets (analyses, plans, locks), the memory, the rules and your agents live in `~/.rico/`, outside git: a new machine does not get them with a `git clone`.
+
+```sh
+rico backup                        # ~/rico-backup-<date>.tgz
+rico backup ~/Dropbox/rico.tgz     # or where you say: a synced folder, a USB key
+```
+
+On the new machine, once Rico is installed:
+
+```sh
+rico restore rico.tgz              # the project folders come back in ~/.rico/
+cd my-project && rico install      # in each repository: Rico finds the folder and links it here
+```
+
+- **Nothing is replaced without a yes.** A project already there is kept; if you say yes, the one that was there is saved first in a file of its own. `--yes` keeps every project already there.
+- **The repository can be elsewhere.** `rico install` takes the restored folder for the repository you run it in, and offers again what belongs to the machine: the hook, the rules of your AI tools. Give the project the same name as before.
+- **Not in the backup**: your code and the locked tests, which are in git, and what is built from the rest and built again. Tokens are never in `~/.rico/`.
+- `rico restore` only writes files and folders into `~/.rico/`: a link or a path leading elsewhere in the file is left out.
 
 ---
 

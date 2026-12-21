@@ -215,6 +215,15 @@ FR = [
     ("  Codex: its sandbox writes in the repository only, and Rico does not change its settings. If it asks or refuses when Rico",
      "  Codex : son bac à sable n'écrit que dans le dépôt, et Rico ne change pas ses réglages. S'il demande ou refuse quand Rico"),
     ("\n  writes its files, start it with `codex --add-dir ", "\n  écrit ses fichiers, lancez-le avec `codex --add-dir "),
+    (" is not a backup file of Rico.", " n'est pas un fichier de sauvegarde de Rico."),
+    (" is already here. Replace it with the one of the backup? (the one here is saved first)", " est déjà ici. Le remplacer par celui de la sauvegarde ? (celui d'ici est d'abord sauvegardé)"),
+    (": kept as it is here", " : gardé tel qu'il est ici"), ("    saved first: ", "    sauvegardé d'abord : "), ("Restored: ", "Restaurés : "),
+    ("` links it again in ", "` le relie de nouveau dans "), (": clone its repository (it was in ", " : clonez son dépôt (il était dans "),
+    ("), then run `rico install` in it", "), puis lancez `rico install` dedans"),
+    (" is already the project of ", " est déjà le projet de "),
+    (". Run `rico install` again and give this repository another project name.", ". Relancez `rico install` et donnez un autre nom de projet à ce dépôt."),
+    ("  The repository of ", "  Le dépôt de "), (" used to be in ", " était dans "), (": it is here now.", " : il est ici maintenant."),
+    (": its repository is not in ", " : son dépôt n'est pas dans "), (". Go to the repository and run `rico install`.", ". Allez dans le dépôt et lancez `rico install`."),
     ("Unchanged: ", "Inchangé : "), (" locked file(s) match their lock.", " fichier(s) verrouillé(s) identique(s) à leur verrou."), ("<folder>", "<dossier>"),
 ]
 FR.sort(key=lambda p: -len(p[0]))

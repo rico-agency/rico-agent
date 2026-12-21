@@ -361,6 +361,33 @@ def install_hook(cfg, quiet=False):
     say(f"  + hook {hook}")
 
 
+def adopt(cfg, repo):
+    """The project folder came from another machine (`rico restore`) or the repository moved: its repository is this one
+    now. What Rico installed is kept where it came along with the repository, and forgotten where it is gone, so that
+    it is installed and offered again here."""
+    old = Path(cfg["repo"])
+    if old == repo or old.exists():
+        return False
+    say(f"  The repository of {cfg['project']} used to be in {old}: it is here now.")
+
+    def here(path):  # the same file in the repository here, a file outside it as it is; None when it is gone
+        p = Path(path)
+        p = repo / p.relative_to(old) if old in p.parents else p
+        return str(p) if p.exists() or p.is_symlink() else None
+
+    guards_here = [dict(r, file=here(r["file"])) for r in cfg.get("guards", []) if here(r["file"])]
+    lost = len(guards_here) < len(cfg.get("guards", []))
+    cfg.update(repo=str(repo), installed=sorted(filter(None, map(here, cfg.get("installed", [])))),
+               entries=sorted(filter(None, map(here, cfg.get("entries", [])))), guards=guards_here)
+    if lost or not guards_here:
+        cfg.pop("folder", None)  # rules that are gone are offered again
+    if isinstance(cfg.get("hook"), str):
+        cfg["hook"] = here(cfg["hook"])
+        if cfg["hook"] is None:
+            del cfg["hook"]
+    return True
+
+
 def cmd_install(args):
     core.YES = "--yes" in args
     args = [a for a in args if a != "--yes"]
@@ -381,6 +408,8 @@ def cmd_install(args):
                                                   ("redo", "Change the choices: ask every question again")],
                       ["update"], multi=False)
         if what != ["redo"]:
+            if adopt(prev, repo):
+                save_cfg(prev)
             if blocked(prev):  # a shared folder not answered yet: ask now, or the update would leave it out again
                 say_skipped(prev, plan_install(prev)[1])
                 if allow_shared(prev):
@@ -403,6 +432,8 @@ def cmd_install(args):
     project = ask("Project name", linked.resolve().name if linked.is_symlink() else repo.name)
     cfg = load_cfg(project) or {"project": project, "repo": str(repo)}
     cfg["lang"] = core.LANG = lang
+    if not adopt(cfg, repo) and Path(cfg["repo"]) != repo and not (repo / ".rico").is_symlink():
+        sys.exit(tr(f"{project} is already the project of {cfg['repo']}. Run `rico install` again and give this repository another project name."))
     cfg["mode"] = mode
     pick_team(cfg)
     if "harnesses" in cfg:
@@ -505,6 +536,8 @@ def cmd_update(args):
 def update_project(project):
     """Rebuild a project with its saved choices and relink: new links added, dead ones removed."""
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
+    if not Path(cfg["repo"]).is_dir():
+        sys.exit(tr(f"{project}: its repository is not in {cfg['repo']}. Go to the repository and run `rico install`."))
     home = DATA / project
     for old in ("generic_agents", "known_agents", "prefix"):  # choices of earlier versions: every agent, always rico-<name>
         cfg.pop(old, None)
@@ -748,6 +781,57 @@ def cmd_backup(args):
     with tarfile.open(dest, "w:gz") as tar:
         tar.add(DATA, arcname=".rico", filter=lambda t: None if "/dist" in t.name else t)
     say(f"Backup: {dest}")
+
+
+def cmd_restore(args):
+    """rico restore <file.tgz> [--yes]: bring back the project folders of a `rico backup` file, on a new machine or after
+    a loss. A project already here is replaced only on a yes, after a backup of its own; `--yes` keeps it. Nothing is
+    linked: `rico install` in each repository does that."""
+    core.YES = "--yes" in args
+    args = [a for a in args if a != "--yes"]
+    if len(args) != 1:
+        sys.exit("Usage: rico restore <file.tgz> [--yes]")
+    src = Path(args[0]).expanduser()
+    try:
+        tar = tarfile.open(src)
+    except (tarfile.TarError, OSError):
+        sys.exit(f"{src} is not a backup file of Rico.")
+    with tar:
+        names = {}  # project folder -> its files and folders; links and anything outside `.rico/` are left out
+        for m in tar.getmembers():
+            parts = Path(m.name).parts
+            if len(parts) >= 2 and parts[0] == ".rico" and ".." not in parts and (m.isfile() or m.isdir()):
+                names.setdefault(parts[1], []).append((m, Path(*parts[1:])))
+        if not names:
+            sys.exit(f"{src} is not a backup file of Rico.")
+        DATA.mkdir(parents=True, exist_ok=True)
+        done = []
+        for name in sorted(names):
+            here = DATA / name
+            if here.exists():
+                if core.YES or not here.is_dir() or not confirm(f"  {name} is already here. Replace it with the one of the backup? (the one here is saved first)", False):
+                    say(f"  = {name}: kept as it is here")
+                    continue
+                say(f"    saved first: {backup_project({'project': name}, 'before-restore')}")
+                shutil.rmtree(here)
+            for m, rel in names[name]:
+                dest = DATA / rel
+                if m.isdir():
+                    dest.mkdir(parents=True, exist_ok=True)
+                else:
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(tar.extractfile(m).read())
+                    dest.chmod(m.mode & 0o777 or 0o644)
+            done.append(name)
+    say(f"Restored: {len(done)}/{len(names)} ({src})")
+    for name in done:
+        cfg = load_cfg(name)
+        if not cfg:
+            continue
+        if Path(cfg["repo"]).is_dir():
+            say(f"  ➜ {name}: `rico update {name}` links it again in {cfg['repo']}")
+        else:
+            say(f"  ➜ {name}: clone its repository (it was in {cfg['repo']}), then run `rico install` in it")
 
 
 def cmd_uninstall(args):

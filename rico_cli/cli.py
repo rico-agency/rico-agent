@@ -25,6 +25,7 @@
   rico extend <agent|skill> [--global] [project]
                                    create or open the extension read by an agent or skill at every run
   rico backup [file.tgz]           back up ~/.rico
+  rico restore <file.tgz> [--yes]  bring back the project folders of a backup, on a new machine or after a loss
   rico uninstall [project]         remove everything Rico installed for this project (its data is kept)
   rico --version                   version of Rico
 
@@ -37,7 +38,7 @@ import sys
 from .core import VERSION
 from .tickets import cmd_clean, cmd_tickets
 from .ui import say
-from .commands import (cmd_backup, cmd_connect, cmd_expect, cmd_extend, cmd_guard, cmd_install, cmd_link, cmd_mode, cmd_model, cmd_models, cmd_provider, cmd_set, cmd_status,
+from .commands import (cmd_backup, cmd_restore, cmd_connect, cmd_expect, cmd_extend, cmd_guard, cmd_install, cmd_link, cmd_mode, cmd_model, cmd_models, cmd_provider, cmd_set, cmd_status,
                        cmd_tool, cmd_uninstall, cmd_update)
 
 
@@ -49,7 +50,7 @@ def main(argv):
         print(f"rico {VERSION}")
         return
     commands = {"install": cmd_install, "update": cmd_update, "set": cmd_set, "models": cmd_models, "link": cmd_link,
-                "status": cmd_status, "backup": cmd_backup, "uninstall": cmd_uninstall, "extend": cmd_extend, "connect": cmd_connect, "guard": cmd_guard, "expect": cmd_expect, "mode": cmd_mode,
+                "status": cmd_status, "backup": cmd_backup, "restore": cmd_restore, "uninstall": cmd_uninstall, "extend": cmd_extend, "connect": cmd_connect, "guard": cmd_guard, "expect": cmd_expect, "mode": cmd_mode,
                 "tool": cmd_tool, "provider": cmd_provider, "model": cmd_model, "tickets": cmd_tickets, "clean": cmd_clean}
     if argv[0] == "init":  # the name the command had; /rico-init is now only the scan, in the AI tool
         sys.exit("`rico init` is now `rico install`. The scan of the project is /rico-init, in your AI tool.")

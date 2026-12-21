@@ -4,6 +4,7 @@
 
 ### Added
 
+- **`rico restore <file.tgz>`**: brings back the project folders of a `rico backup` file, on a new machine or after a loss. A project already there is replaced only on your yes, and saved first. `rico install` then takes the restored folder for the repository you run it in, even at another path, and a repository that moved on your machine is followed the same way.
 - **OpenCode and Antigravity write in the project folder without a question per file**: `rico install` offers them the rule that Claude Code already had, each in its own settings file, for that folder only. Codex is told the option to start it with, `--add-dir`: Rico does not change its settings.
 
 ### Fixed
