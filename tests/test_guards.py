@@ -36,7 +36,7 @@ class Guards(Sandbox):
 
     def test_claude_code_may_write_in_the_project_folder(self):
         out = self.init(tools="2")
-        self.assertIn("Let Claude Code write in the project folder", out)
+        self.assertIn("Let your AI tools write in the project folder", out)
         p = self.settings()["permissions"]
         home = (self.data / "repo").resolve()
         self.assertEqual(p["additionalDirectories"], [str(home)])
@@ -47,9 +47,40 @@ class Guards(Sandbox):
         self.rico("uninstall", "repo", stdin="y\n")
         self.assertFalse((self.repo / ".claude/settings.local.json").exists())
 
-    def test_the_project_folder_rules_are_offered_only_to_claude_code(self):
+    def test_opencode_may_write_in_the_project_folder(self):
+        self.init(tools="1")
+        f = self.home / ".config/opencode/opencode.json"
+        far = "~/" + (self.data / "repo").resolve().relative_to(self.home.resolve()).as_posix()
+        rule = {"action": "external_directory", "resource": f"{far}/*", "effect": "allow"}
+        self.assertIn(rule, json.loads(f.read_text())["permissions"])
+        self.rico("uninstall", "repo", stdin="y\n")
+        self.assertFalse(f.exists() and rule in json.loads(f.read_text()).get("permissions", []))
+
+    def test_opencode_before_version_2_gets_the_rule_in_its_own_format(self):
+        f = self.home / ".config/opencode/opencode.json"
+        f.parent.mkdir(parents=True)
+        f.write_text(json.dumps({"permission": {"bash": {"rm *": "ask"}}}))
+        self.init(tools="1")
+        far = "~/" + (self.data / "repo").resolve().relative_to(self.home.resolve()).as_posix()
+        self.assertEqual(json.loads(f.read_text())["permission"]["external_directory"], {f"{far}/**": "allow"})
+
+    def test_opencode_already_open_to_every_folder_is_left_as_it_is(self):
+        f = self.home / ".config/opencode/opencode.json"
+        f.parent.mkdir(parents=True)
+        f.write_text(json.dumps({"permission": {"external_directory": "allow"}}))
         out = self.init(tools="1")
-        self.assertNotIn("Let Claude Code write", out)
+        self.assertIn("OpenCode already writes in the project folder", out)
+        self.assertEqual(json.loads(f.read_text())["permission"]["external_directory"], "allow")
+
+    def test_antigravity_may_write_in_the_project_folder(self):
+        self.init(tools="4")
+        allow = json.loads((self.home / ".gemini/antigravity-cli/settings.json").read_text())["permissions"]["allow"]
+        home = (self.data / "repo").resolve()
+        self.assertEqual(allow, [f"read_file({home})", f"write_file({home})"])
+
+    def test_codex_is_told_how_to_open_the_project_folder(self):
+        out = self.init(tools="3")
+        self.assertIn(f"codex --add-dir {self.data / 'repo'}", out)
 
     def test_the_mcp_of_the_code_host_is_guarded(self):
         (self.home / ".claude.json").write_text(json.dumps({"mcpServers": {"github": {"command": "npx", "args": ["x"]}}}))

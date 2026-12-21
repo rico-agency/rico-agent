@@ -23,6 +23,8 @@ The first time you use a tool, check these five points once, in a repository whe
 
 If point 1 or 2 fails while `rico status` shows the links, the tool does not follow symbolic links. Please report it: that tool needs copies instead of links.
 
+In the Claude desktop app, the file pane opens only the files of the session's folders, and Rico's files are in `~/.rico/<project>`, outside your repository. Each Rico command asks the app, once per session, to add that folder to the session; depending on your permission mode, the app asks you to confirm. If you refuse, it does not ask again in that session: the files are shown in the conversation instead of linked, and you can say "add Rico's folder" at any time to be asked again.
+
 ## Supported tools
 
 "→ skills" means the tool has no such thing, so Rico installs a skill that does the same job.

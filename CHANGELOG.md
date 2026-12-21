@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **OpenCode and Antigravity write in the project folder without a question per file**: `rico install` offers them the rule that Claude Code already had, each in its own settings file, for that folder only. Codex is told the option to start it with, `--add-dir`: Rico does not change its settings.
+
+### Fixed
+
+- **Claude desktop app: the files of Rico open in the file pane.** `.rico` is a link to a folder outside the repository, which the pane refused to open. At its start, each command now asks the app once per session to add that folder to the session's folders, when the app has a tool for it.
+
 ## 0.2.5 — 2026-12-21
 
 Step by step, you can review the files of each step one by one. To get it: `npm update -g rico-agent`, then `rico update` in each project.

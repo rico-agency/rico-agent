@@ -46,7 +46,13 @@ Choices are lists you move in with the arrows. Where the terminal cannot draw th
 8. **Worktrees**: Rico offers a git hook that links new worktrees on their own. A project that was never asked, installed before this question, gets it at its next `rico update` in a terminal; a no is not asked again.
 9. **Your tools**: code host, ticket tool, design tool. See "Connect your tools" below.
 10. **Rules that ask before a push**: see "Ask before a push" below.
-11. **Claude Code in the project folder**: `.rico` is a link out of your repository, and Claude Code asks before each change of a file outside it, with no "don't ask again". Rico offers to add, in `.claude/settings.local.json` (hidden from git, after a backup, next to your rules), the project folder as a working directory and four rules that let Claude Code edit and write there, and only there. A project installed earlier is asked at its next `rico update` in a terminal; a no is not asked again.
+11. **Your AI tools in the project folder**: `.rico` is a link out of your repository, and an AI tool asks before a change of a file outside it. Rico offers the rules that let each tool write in the project folder, and only there, next to your rules and after a backup:
+    - Claude Code: in `.claude/settings.local.json` (hidden from git), the folder as a working directory and four rules to edit and write there.
+    - OpenCode: in `~/.config/opencode/opencode.json`, one `external_directory` rule for that folder. Nothing is added when OpenCode is already open to every folder.
+    - Antigravity: in `~/.gemini/antigravity-cli/settings.json`, a rule to read and a rule to write in that folder.
+    - Codex: Rico does not change its settings. If its sandbox asks or refuses, start it with `codex --add-dir ~/.rico/<project>`.
+
+    A project installed earlier is asked at its next `rico update` in a terminal; a no is not asked again. The rules of OpenCode and Antigravity come from their documentation and were not checked against a real run.
 
 `rico install` does not read your code: that needs your AI tool. So it ends by telling you the next step, the architecture scan. Open your AI tool in the project and run `/rico-init` once. It reads your code and proposes, for your approval:
 
@@ -61,7 +67,7 @@ Choices are lists you move in with the arrows. Where the terminal cannot draw th
 - Links to it in your repository, one per file, each hidden from git on your machine. Rico adds them next to your own files and never replaces one.
 - Where a folder of your AI tool (`.opencode`, `.claude`…) is itself a link to a folder you share between projects, Rico asks before adding its links there, next to your files. Every project that uses that folder then sees Rico's commands. If that folder is in a git repository of its own (your dotfiles), Rico's links are hidden from its git too. Answer no, or install with `--yes`, and Rico writes nothing there.
 - If you accept it, a git hook that links new worktrees on their own.
-- If you accept them, the rules of your AI tools that ask before a push, and the rules that let Claude Code write in the project folder.
+- If you accept them, the rules of your AI tools that ask before a push, and the rules that let them write in the project folder.
 
 `rico uninstall` removes all of it and nothing else.
 

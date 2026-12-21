@@ -5,8 +5,8 @@ of the AI tool cannot be ignored: the tool itself asks. Each tool has its own fo
 a settings file where Rico adds its rules next to the user's (after a backup, never replacing one), or a file that
 belongs to Rico alone. What was added is recorded in rico.json, so `rico uninstall` removes exactly that.
 
-The same way, Claude Code can be let write in the project folder without a question per file: `.rico` is a link out of
-the repository, and Claude Code asks before every change of a file outside it, with no "don't ask again" for a link.
+The same way, an AI tool can be let write in the project folder without a question per file: `.rico` is a link out of
+the repository, and a tool asks before a change of a file outside it (Claude Code with no "don't ask again" for a link).
 """
 import json
 import shutil
@@ -79,28 +79,43 @@ def tracked(repo, f):
     return r.returncode == 0
 
 
-def folder_rules(cfg):
-    """The rules that let Claude Code write in the project folder: the folder as a working directory of the project, and
-    Edit and Write allowed on both paths a change goes through, the link in the repository and the folder it points to."""
+def folder_rules(cfg, fmt):
+    """The rules that let an AI tool write in the project folder, in its format. Claude Code: the folder as a working
+    directory of the project, and Edit and Write allowed on both paths a change goes through, the link in the repository
+    and the folder it points to. OpenCode and Antigravity: the folder itself, by its real path."""
     home = (DATA / cfg["project"]).resolve()
     try:
-        far = "~/" + home.relative_to(HOME.resolve()).as_posix()
+        tilde = "~/" + home.relative_to(HOME.resolve()).as_posix()
     except ValueError:
-        far = "/" + home.as_posix()  # `//…`: an absolute path in Claude Code's rules
-    return [(["permissions", "additionalDirectories"], [str(home)]),
-            (["permissions", "allow"], [f"{t}({p}/**)" for p in ("/.rico", far) for t in ("Edit", "Write")])]
+        tilde = None
+    if fmt == "claude":
+        far = tilde or "/" + home.as_posix()  # `//…`: an absolute path in Claude Code's rules
+        return [(["permissions", "additionalDirectories"], [str(home)]),
+                (["permissions", "allow"], [f"{t}({p}/**)" for p in ("/.rico", far) for t in ("Edit", "Write")])]
+    if fmt == "antigravity":
+        return [(["permissions", "allow"], [f"{t}({home})" for t in ("read_file", "write_file")])]
+    if fmt == "map":
+        return [(["permission", "external_directory"], [(f"{tilde or home}/**", "allow")])]
+    if fmt == "array":
+        return [(["permissions"], [{"action": "external_directory", "resource": f"{tilde or home}/*", "effect": "allow"}])]
+    raise ValueError(fmt)
 
 
 def folder_plan(cfg):
-    """The entry that lets Claude Code write in the project folder, in the shape of `plan`'s, or None without Claude Code."""
-    if "claude" not in cfg["harnesses"]:
-        return None
-    e = next(e for e in plan(cfg) if e["tool"] == "claude")
-    e["sets"] = folder_rules(cfg)
-    if not e["why"]:
-        d = _json(e["file"]) if e["file"].exists() else {}
-        e["todo"] = sum(len(_missing(d, path, items)) for path, items in e["sets"])
-    return e
+    """The entries that let the AI tools of the project write in the project folder, in the shape of `plan`'s: one per
+    tool whose settings file Rico adds rules to. Codex has none: its sandbox is set in a TOML file Rico does not change."""
+    out = []
+    for e in plan(cfg):
+        if e["own"]:
+            continue
+        e["sets"], e["todo"] = [], 0
+        if not e["why"]:
+            d = _json(e["file"]) if e["file"].exists() else {}
+            e["sets"] = folder_rules(cfg, e["fmt"])
+            if not (e["fmt"] == "map" and _at(d, ["permission", "external_directory"]) == "allow"):  # already open to every folder
+                e["todo"] = sum(len(_missing(d, path, items)) for path, items in e["sets"])
+        out.append(e)
+    return out
 
 
 def plan(cfg):

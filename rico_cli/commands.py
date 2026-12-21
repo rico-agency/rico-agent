@@ -226,27 +226,36 @@ def guard(cfg):
 
 
 def offer_folder(cfg, update=False):
-    """Claude Code asks before each change of a file outside the repository, and `.rico` is a link out of it: offer the
-    rules that let it write in the project folder. At `rico update`, only a project never asked, in a terminal; a no is kept."""
-    e = guards.folder_plan(cfg)
-    if not e or (update and (cfg.get("folder") is not None or core.YES or not sys.stdin.isatty())):
+    """An AI tool asks before a change of a file outside the repository, and `.rico` is a link out of it: offer the rules
+    that let each tool write in the project folder. At `rico update`, only a project never asked, in a terminal; a no is kept."""
+    entries, codex = guards.folder_plan(cfg), "codex" in cfg["harnesses"]
+    if not (entries or codex) or (update and (cfg.get("folder") is not None or core.YES or not sys.stdin.isatty())):
         return
-    if e["why"]:
-        say(f"  ⚠ Claude Code: {e['why']}. Rico leaves it alone: it will ask before each change in .rico.")
-        cfg["folder"] = False
-    elif not e["todo"]:
-        cfg["folder"] = True
-        say(f"  ✓ Claude Code already writes in the project folder without asking ({e['file']}).")
-    else:
-        say("  Claude Code asks before each change of a file outside the repository, and .rico is a link out of it:"
+    home, answers = DATA / cfg["project"], []
+    if not update:
+        say("\n── Let your AI tools write in the project folder")
+    if any(e["todo"] for e in entries):
+        say("  An AI tool asks before each change of a file outside the repository, and .rico is a link out of it:"
             "\n  without these rules, it asks for every plan, analysis or note Rico writes.")
-        if confirm(f"  Claude Code: {e['todo']} rules to add to {e['file']}, to write in {DATA / cfg['project']} only "
-                   f"(next to your rules, after a backup, for this project only, hidden from git). Add them?"):
-            say(f"    + {guards.apply(cfg, e)} rules added")
-            cfg["folder"] = True
-            hide_guards(cfg)
+    for e in entries:
+        label = TOOLS[e["tool"]]["label"]
+        if e["why"]:
+            say(f"  ⚠ {label}: {e['why']}. Rico leaves it alone: it will ask before each change in .rico.")
+            answers.append(False)
+        elif not e["todo"]:
+            say(f"  ✓ {label} already writes in the project folder without asking ({e['file']}).")
+            answers.append(True)
         else:
-            cfg["folder"] = False
+            where = "for this project only, hidden from git" if e["scope"] == "project" else "in your settings of all projects, for this folder only"
+            answers.append(confirm(f"  {label}: {e['todo']} rules to add to {e['file']}, to write in {home} only "
+                                   f"(next to your rules, after a backup, {where}). Add them?"))
+            if answers[-1]:
+                say(f"    + {guards.apply(cfg, e)} rules added")
+                hide_guards(cfg)
+    if codex:
+        say(f"  Codex: its sandbox writes in the repository only, and Rico does not change its settings. If it asks or refuses when Rico"
+            f"\n  writes its files, start it with `codex --add-dir {home}`.")
+    cfg["folder"] = bool(answers) and all(answers)
     save_cfg(cfg)
 
 
@@ -479,9 +488,7 @@ def cmd_install(args):
 
     say("\n── Ask before a push, a pull request or a public comment")
     guard(cfg)
-    if "claude" in cfg["harnesses"]:
-        say("\n── Let Claude Code write in the project folder")
-        offer_folder(cfg)
+    offer_folder(cfg)
 
     say(f"\n── 7. Done\n  Project folder: {home}\n  Backup: `rico backup` · Remove: `rico uninstall {project}`")
     say(f"\n  ➜ Next, the architecture scan: open {', '.join(LABELS[h] for h in cfg['harnesses'])} in {repo} and run /rico-init."

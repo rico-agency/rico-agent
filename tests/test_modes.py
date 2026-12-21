@@ -167,6 +167,7 @@ class Modes(Sandbox):
         self.init(tools="2")
         self.assertIn("Subagents should return findings as text", (self.repo / ".claude/agents/rico-analyst.md").read_text())
         self.assertIn("A file an agent could not write", (self.repo / ".claude/skills/rico-plan/SKILL.md").read_text())
+        self.assertIn("request_directory", (self.repo / ".claude/skills/rico-build/SKILL.md").read_text())
 
     def test_french_adds_the_language_note(self):
         self.rico("install", str(self.repo), stdin="fr\n1\n\n2\n")
