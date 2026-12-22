@@ -61,7 +61,7 @@ Your AI tool may still ask its own permission questions, to run a command or to 
 The two halves of `/rico-build`, when you want them apart.
 
 - `/rico-plan` writes the analysis and the plan, and has the plan checked by the reviewer. Then it offers the expected tests, locked once you validate them. Nothing is coded.
-- `/rico-do` codes a validated plan, and resumes at the first step that is not done. Without a plan, it offers to make one. On the main branch, it proposes the branch of the ticket first.
+- `/rico-do` codes a validated plan, and resumes at the first step that is not done. Without a plan, it offers to make one. On the main branch, it proposes the branch of the ticket first. Once every step is done, if the ticket has locked tests, it runs the mutants: the qa agent writes plausible mistakes and `rico expect selftest` checks that the tests catch each one.
 - **Step by step**, each step ends with a stop: the diff summary and the checks. Rico then asks whether you want to review the step's files one by one. If yes, you see a table of the files, then each file with what was done and why, its diff and what deserves your eye, and you validate, correct or stop after each one. If no, you go straight to the commit question.
 
 ## Before the code

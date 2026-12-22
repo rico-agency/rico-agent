@@ -123,4 +123,6 @@ A change that touches more than one requirement or rule, another feature, or a `
 
 ## 2. Return
 
-State of `PLAN.md` (steps done with their commit, remaining), what was not checked. All steps done: propose `/review` (or, inside `/build`, go on). Never push.
+**Selftest**: all steps done, `.rico/tickets/<KEY>/EXPECT.lock` exists, and this is not inside `/build` (there it runs after the review). The locked tests pass; now prove that they catch mistakes: follow the "Selftest" paragraph of the `build` skill, its four points, with its questions. Two differences here: "Accept" has no PR description to write in, so the uncaught fakes are named in the return below, as tests missing, for the user to give to `/pr`; and in autonomous mode an uncaught fake is taken as "Accept", without `rico expect unlock`.
+
+State of `PLAN.md` (steps done with their commit, remaining), the result of the selftest if it ran (fakes caught, fakes not caught), what was not checked. All steps done: propose `/review` (or, inside `/build`, go on). Never push.

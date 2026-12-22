@@ -115,7 +115,7 @@ Return, in this order:
 
 ## Mode "fakes"
 
-Launched by the `build` skill once the code is written and the locked tests pass. You write plausible mistakes that the tests must catch; `rico expect selftest` puts each one in the code, runs the tests and brings the code back. You run nothing.
+Launched by the `build` skill, or by the `do` skill run on its own, once the code is written and the locked tests pass. You write plausible mistakes that the tests must catch; `rico expect selftest` puts each one in the code, runs the tests and brings the code back. You run nothing.
 
 1. Read `ANALYSIS.md`, `PLAN.md`, `TRACE.md` and `EXPECT.lock` of `.rico/tickets/<KEY>/` (the locked tests), the locked test files, and the code of the ticket: `git diff <baseline_revision>..HEAD`.
 2. For each item a locked test checks, write one to three fakes, each a mistake a developer could really make in this code: a limit off by one (`>` for `>=`), a wrong value or rate, a case left out, a condition inverted, an error swallowed, a field not saved. No mistake that cannot compile: it proves nothing.

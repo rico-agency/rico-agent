@@ -11,6 +11,7 @@ The expected tests are really locked, the review names the files to read yoursel
 - **Files sorted by risk.** The review names at most five files to read yourself, because a mistake there costs much and does not show on the screen: money, data saved, access, what leaves, what cannot be undone. Each comes with the question to ask while reading and the test that checks it, if there is one. `/rico-build` starts its guided walk with them; `/rico-quick` shows them before the commit.
 - **Two diagrams** in the README and the docs: who does what in `/rico-build`, and what the command does from the lock to the selftest. The docs also name the known ideas behind them: scenarios, tests first, mutants.
 - **`auto` goes up to the pull request.** `/rico-build <ticket> auto` asked no question while coding; it now also runs the review, the fixes that have one clear answer, the mutants and the draft of the pull request without a question, then stops once: you decide what is sent. `/rico-quick <ticket> auto` does the same after its plan. A problem still stops it (a red test, a locked test that changed, a behavior nobody described), and nothing is pushed without your yes.
+- **The mutants also run at the end of `/rico-do`.** They ran only in `/rico-build`. Coding a plan with `/rico-do` on its own now ends the same way when the ticket has locked tests: the qa agent writes plausible mistakes and `rico expect selftest` says which ones the tests miss.
 
 ### Changed
 
