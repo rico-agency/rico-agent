@@ -12,10 +12,9 @@
 | `rico status` | Lists your projects, their AI tools and their tickets in progress. |
 | `rico tickets` | Lists the ticket folders of the project: steps done, merged or not, retro done or not. |
 | `rico clean <ticket>…` or `rico clean --merged` | Deletes ticket folders. See [Clean the tickets](#clean-the-tickets). |
-| `rico mode [agentic\|sdd]` | Changes the [way of working](spec-driven-development.md). |
 | `rico connect` | Sets your code host, ticket tool and design tool. |
 | `rico guard` | Makes your AI tools ask before a push, a pull request or a public comment. Asked at the end of `rico install` too. |
-| `rico expect lock <KEY> <file>...` | Locks the expected tests of a ticket. `rico expect check <KEY>` then says whether one changed, and `rico expect selftest <KEY> --run "<command>"` whether they catch mistakes. |
+| `rico expect lock <KEY> <file>...` | Locks the expected tests of a ticket. `rico expect check <KEY>` then says whether one changed, and `rico expect selftest <KEY> --run "<command>"` whether they catch mistakes. `rico expect unlock <KEY>` opens the lock. |
 | `rico extend <name>` | Adds your own rules to an agent or a command. |
 | `rico tool [tool]` | Switches the project to another AI tool: saves the project folder in a file, removes the links of the old tool, installs the new one. `--yes` asks nothing. |
 | `rico provider [provider]` | Changes whose models run the agents (`claude`, `gpt`, `gemini`…), for the tool that lets you choose: OpenCode. |
@@ -38,16 +37,15 @@ Press Enter to keep a default. Nothing is written before the summary at the end.
 Choices are lists you move in with the arrows. Where the terminal cannot draw them (a script, a pipe), Rico asks for numbers on a line instead.
 
 1. **Language**: English or French. The agents answer you and write their files in that language.
-2. **Way of working**: Agentic workflow or Spec Driven Development.
-3. **Project**: Rico finds the repository and proposes a name. In Spec Driven Development, it also asks where the specs go in your repository.
-4. **AI tool**: a list where you pick one. The tool found on your machine is already selected: move with the arrows, confirm with Enter. Without a terminal to draw in (a script, a pipe), Rico shows numbers to type instead, and several tools can be given there.
-5. **Models**: OpenCode gives access to the models of several makers, so Rico first asks which ones are behind it: Claude, GPT, Gemini, GitHub Copilot, DeepSeek, Mistral, Grok, OpenRouter, or another provider. Pick one, or the model of your session. The model of each level of work is then proposed among those of that provider, and you keep it, pick another, or type one. Then, for each AI tool, a table of the agents with their model and effort. Enter keeps them all. To change some, check them with Space, then pick the model and the effort of each in a list where the recommended value is marked. You can also type the name of a model Rico does not know.
-6. **Scope**: `project` installs in this repository only; `global` makes the agents available in all your projects.
-7. **Summary and confirmation.** Then Rico installs.
-8. **Worktrees**: Rico offers a git hook that links new worktrees on their own. A project that was never asked, installed before this question, gets it at its next `rico update` in a terminal; a no is not asked again.
-9. **Your tools**: code host, ticket tool, design tool. See "Connect your tools" below.
-10. **Rules that ask before a push**: see "Ask before a push" below.
-11. **Your AI tools in the project folder**: `.rico` is a link out of your repository, and an AI tool asks before a change of a file outside it. Rico offers the rules that let each tool write in the project folder, and only there, next to your rules and after a backup:
+2. **Project**: Rico finds the repository and proposes a name.
+3. **AI tool**: a list where you pick one. The tool found on your machine is already selected: move with the arrows, confirm with Enter. Without a terminal to draw in (a script, a pipe), Rico shows numbers to type instead, and several tools can be given there.
+4. **Models**: OpenCode gives access to the models of several makers, so Rico first asks which ones are behind it: Claude, GPT, Gemini, GitHub Copilot, DeepSeek, Mistral, Grok, OpenRouter, or another provider. Pick one, or the model of your session. The model of each level of work is then proposed among those of that provider, and you keep it, pick another, or type one. Then, for each AI tool, a table of the agents with their model and effort. Enter keeps them all. To change some, check them with Space, then pick the model and the effort of each in a list where the recommended value is marked. You can also type the name of a model Rico does not know.
+5. **Scope**: `project` installs in this repository only; `global` makes the agents available in all your projects.
+6. **Summary and confirmation.** Then Rico installs.
+7. **Worktrees**: Rico offers a git hook that links new worktrees on their own. A project that was never asked, installed before this question, gets it at its next `rico update` in a terminal; a no is not asked again.
+8. **Your tools**: code host, ticket tool, design tool. See "Connect your tools" below.
+9. **Rules that ask before a push**: see "Ask before a push" below.
+10. **Your AI tools in the project folder**: `.rico` is a link out of your repository, and an AI tool asks before a change of a file outside it. Rico offers the rules that let each tool write in the project folder, and only there, next to your rules and after a backup:
     - Claude Code: in `.claude/settings.local.json` (hidden from git), the folder as a working directory and four rules to edit and write there.
     - OpenCode: in `~/.config/opencode/opencode.json`, one `external_directory` rule for that folder. Nothing is added when OpenCode is already open to every folder.
     - Antigravity: in `~/.gemini/antigravity-cli/settings.json`, a rule to read and a rule to write in that folder.
@@ -64,7 +62,7 @@ Choices are lists you move in with the arrows. Where the terminal cannot draw th
 ## What `rico install` installs
 
 - A folder for the project in `~/.rico/`, outside any repository.
-- All of Rico's agents and commands, each named `rico-<name>` (`/rico-build`, `rico-reviewer`…), so none takes the name of a command your AI tool already has, such as `/plan` or `/review`. There is nothing to pick: only `dev-assistant` is left out in Spec Driven Development, where you do not code.
+- All of Rico's agents and commands, each named `rico-<name>` (`/rico-build`, `rico-reviewer`…), so none takes the name of a command your AI tool already has, such as `/plan` or `/review`. There is nothing to pick.
 - Links to it in your repository, one per file, each hidden from git on your machine. Rico adds them next to your own files and never replaces one.
 - Where a folder of your AI tool (`.opencode`, `.claude`…) is itself a link to a folder you share between projects, Rico asks before adding its links there, next to your files. Every project that uses that folder then sees Rico's commands. If that folder is in a git repository of its own (your dotfiles), Rico's links are hidden from its git too. Answer no, or install with `--yes`, and Rico writes nothing there.
 - If you accept it, a git hook that links new worktrees on their own.
@@ -92,7 +90,7 @@ Tokens stay in your shell profile or your keychain, never in Rico's files. A too
 rico guard
 ```
 
-Rico's commands stop and ask before anything public. But a model can ignore a written rule. A permission rule of the AI tool cannot be ignored: the tool itself asks you, whatever the model decided. `rico guard` adds such rules for `git push`, the creation, merge, comment and review of a pull request with `gh` or `glab`, and the tools of your code host's connector that do the same.
+Rico's commands stop and ask before anything public. But a model can ignore a written rule. A permission rule of the AI tool cannot be ignored: the tool itself asks you, whatever the model decided. `rico guard` adds such rules for `git push`, the creation, merge, comment and review of a pull request with `gh` or `glab`, and the tools of your code host's connector that do the same. It also covers `rico expect unlock`: opening the lock of the [expected tests](#lock-the-expected-tests) is yours to decide.
 
 For each AI tool of the project, Rico shows the file and the number of rules, and writes on your yes only:
 
@@ -121,8 +119,31 @@ Tests written before the code say what the code must do. A model that cannot mak
 - Name the files the tests depend on too: fixtures, mocks, test configuration, reference images.
 - A path outside the repository, a folder or a missing file is refused, and nothing is written.
 - Only the files you name are locked. The code of the application stays free.
-- To change a locked test on purpose, change it, then lock again with a reason: `rico expect lock PROJ-42 test/discount_test.dart --reason "limit moved to 99"`. The lock keeps a dated line per file that changed, left or joined it.
 - The project is the one of the folder you are in, the main checkout or a linked worktree; name it last otherwise.
+- The lock keeps a dated line per unlock, and per file that changed, left or joined it.
+
+### What stops the AI
+
+| | Claude Code | Other AI tools |
+|---|---|---|
+| Writing into the file: a redirection, a script that opens it | the file is read-only | the file is read-only |
+| The edit tools, and `sed -i`, which put a new file in its place | refused by a rule | not always stopped: `check` sees it |
+| `chmod`, `rm`, `mv` on the file | refused by a rule | not stopped: `check` sees it |
+| `rico expect unlock` | the tool asks you | the tool asks you |
+
+The rules of Claude Code follow its documentation; they were not checked against a real run yet. They come with `rico guard` (or the same question of `rico install`): they are added at each lock, for these files only, and removed at the unlock. Without them, the files are only read-only. A project installed before this version runs `rico guard` once.
+
+It is a lock, not a vault. The AI runs with your rights: a script made to get around it (rights changed, then file rewritten) still can. That is what `rico expect check` is for: it compares the fingerprints before each commit and shows the diff.
+
+To change a locked test on purpose:
+
+```sh
+rico expect unlock PROJ-42 --reason "limit moved to 99"
+# change the test, then
+rico expect lock PROJ-42 test/discount_test.dart test/fixtures/cart.json
+```
+
+While the lock is open, `check` exits 1. `rico clean`, once the ticket is merged, and `rico uninstall` make the files writable again. Your own editor also sees them as read-only until then.
 
 ### Do the tests catch mistakes?
 
@@ -143,6 +164,7 @@ rico expect selftest PROJ-42 --run "flutter test test/discount_test.dart"
 - First the tests run on the code as it is: they must pass, otherwise nothing is judged (exit 2).
 - Then, per fake: the exact text is replaced, the tests run, and the file comes back byte for byte, even after an error or Ctrl-C. `✓ caught`: the tests failed. `✗`: they passed with the mistake in the code, so a test is missing.
 - A fake whose text is not exactly once in the file, or that names a locked test, is not applicable: a fake changes the code, never the tests.
+- A selftest killed in the middle (closed terminal, power cut) leaves a mistake in the code. The original is copied in the ticket folder first: the next `rico expect` command puts it back and says so. If you changed the file in between, it touches nothing and shows you both.
 - `--timeout <minutes>` (10 by default) bounds each run; a run out of time is not judged.
 - Exit 0 when every fake is caught, 1 otherwise. At the end, `git status` and the lock must be as they were.
 

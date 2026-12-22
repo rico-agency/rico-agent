@@ -1,6 +1,6 @@
 ---
 name: discover
-description: Discovery before any ticket or spec — frames the problem behind an idea, explores options with the user (brainstorming), compares them and writes a brief with the decision; the pm agent writes, the analyst sizes, the user decides. Use when the user runs /discover, wants to explore or brainstorm an idea, hesitates on what to build, or asks for a brief.
+description: Discovery before any ticket — frames the problem behind an idea, explores options with the user (brainstorming), compares them and writes a brief with the decision; the pm agent writes, the analyst sizes, the user decides. Use when the user runs /discover, wants to explore or brainstorm an idea, hesitates on what to build, or asks for a brief.
 argument-hint: "<idea, problem or feedback in a sentence | TICKET-KEY …> [topic]"
 ---
 
@@ -10,7 +10,7 @@ argument-hint: "<idea, problem or feedback in a sentence | TICKET-KEY …> [topi
 
 Optional, never a gate: a bug fix or a clear small ticket does not go through here. Nothing is coded, no ticket is created, nothing is posted anywhere.
 
-Read `.rico/PROJECT.md`<!-- agentic --> and<!-- /agentic --><!-- sdd -->,<!-- /sdd --> `.rico/INTEGRATIONS.md`<!-- sdd --> and, if it exists, the product sheet (`.rico/specs/PRODUCT.md`)<!-- /sdd -->. Choose the `<topic>` (kebab-case) from the idea; if `.rico/discovery/<topic>/BRIEF.md` exists, show its status and propose to resume at the first phase not done.
+Read `.rico/PROJECT.md` and `.rico/INTEGRATIONS.md`. Choose the `<topic>` (kebab-case) from the idea; if `.rico/discovery/<topic>/BRIEF.md` exists, show its status and propose to resume at the first phase not done.
 
 ## 1. Problem — `pm`
 
@@ -51,10 +51,7 @@ After "Validate", the brief is `decided`. It stays in `.rico/discovery/`, outsid
 
 Say what the brief hands over, then recommend one next step among those below and ask a single question "What next?": "Validate" (run the recommended skill here, with the brief as its starting point and all its own stops), "Correct" (another of these steps), "Stop" (the brief is kept; any of these commands can be run later on the same `<topic>`). Never run a next step without this answer.
 
-<!-- sdd -->
-- `/spec` with the brief as the need — the feature(s) it touches, one requirement per outcome of the scope. The glossary terms and the non-functional requirements the brief proposes go through `/spec product`.
-<!-- /sdd -->
-- **A scope too big for a few tickets**: `/epics <topic>` first — the `pm` cuts the brief into epics, sized and ordered with the `analyst`, then the `po` gives their first slicing into stories; each epic is then <!-- agentic -->refined<!-- /agentic --><!-- sdd -->specified<!-- /sdd --> on its own.
+- **A scope too big for a few tickets**: `/epics <topic>` first — the `pm` cuts the brief into epics, sized and ordered with the `analyst`, then the `po` gives their first slicing into stories; each epic is then refined on its own.
 - **Otherwise**: one ticket draft per outcome of the scope (title, need in three sentences, criteria, out of scope), written in `.rico/discovery/<topic>/TICKETS.md`. The user creates the tickets themselves; then `/refinement <KEY>` if a ticket is big or vague, or `/build <KEY>`.
 
 If the scope touches what the user sees, propose `/design <topic>` before that step: journeys, screens and states, written next to the brief.

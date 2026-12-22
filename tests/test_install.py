@@ -3,7 +3,7 @@ import subprocess
 import tomllib
 import unittest
 
-from support import AGENTIC, Sandbox, TOOLS, frontmatter
+from support import ANSWERS, Sandbox, TOOLS, frontmatter
 
 
 class Install(Sandbox):
@@ -79,7 +79,7 @@ class Install(Sandbox):
 
     def test_install_again_can_change_the_choices(self):
         self.init(tools="2")
-        out = self.rico("install", str(self.repo), stdin="2\n" + AGENTIC.format(tools="1"))
+        out = self.rico("install", str(self.repo), stdin="2\n" + ANSWERS.format(tools="1"))
         self.assertIn("── 0. Language", out)
         self.assertEqual(self.cfg()["harnesses"], ["opencode"])
 
@@ -94,7 +94,7 @@ class Install(Sandbox):
 
     def test_shared_folder_is_used_only_after_a_yes(self):
         shared = self.shared_folder(".claude")
-        out = self.init(answers=AGENTIC, tools="2")                       # Enter everywhere: the shared folder is refused
+        out = self.init(answers=ANSWERS, tools="2")                       # Enter everywhere: the shared folder is refused
         self.assertIn("files not installed yet", out)
         self.assertEqual(list(shared.rglob("rico-*")), [])
         out = self.rico("install", str(self.repo), stdin="\ny\n")        # again: update, then yes to the shared folder
@@ -143,7 +143,7 @@ class Install(Sandbox):
         theirs = self.repo / ".claude/agents/rico-dev.md"
         theirs.parent.mkdir(parents=True)
         theirs.write_text("theirs\n")
-        out = self.rico("install", str(self.repo), stdin=AGENTIC.format(tools="2"))
+        out = self.rico("install", str(self.repo), stdin=ANSWERS.format(tools="2"))
         self.assertIn("skipped", out)
         self.assertEqual(theirs.read_text(), "theirs\n")
 

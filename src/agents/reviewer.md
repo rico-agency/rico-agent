@@ -27,7 +27,7 @@ Read `.rico/PROJECT.md` (zones and their order), the decisions `D-n` of `.rico/A
 
 Return one line per point, `ok` or `not ok` with what is wrong (the rule, the step number, the decision) and where it is written:
 
-1. **Coverage**: each business rule and criterion of `ANALYSIS.md` has a step<!-- sdd --> (each `R-n` of the change, when it has a spec)<!-- /sdd -->; `TRACE.md` has one line per item and none with `none` as plan step, unless the plan shows it as a question.
+1. **Coverage**: each business rule and criterion of `ANALYSIS.md` has a step; `TRACE.md` has one line per item and none with `none` as plan step, unless the plan shows it as a question.
 2. **Order**: the steps follow the order of the zones of the sheet and of the architecture.
 3. **Decisions**: each step concerned cites its `D-n`; no decision is contradicted without a question.
 4. **Tests**: each step that changes a behavior plans a test that would fail without the code, or says why not.

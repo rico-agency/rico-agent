@@ -1,7 +1,7 @@
 ---
 name: build
-description: Builds a ticket end to end by chaining the stages, each also runnable alone — /plan (analysis and validated plan), /do (code step by step<!-- agentic -->,<!-- /agentic --><!-- sdd --> or<!-- /sdd --> autonomous<!-- agentic --> or by the user<!-- /agentic -->), automatic review and re-review, guided walkthrough, /acceptance-testing, /pr, then wrap-up; resumes where the ticket stands. Use when the user runs /build or asks to build a ticket from start to finish with the agents.
-argument-hint: "<TICKET-KEY> [step|auto<!-- agentic -->|me<!-- /agentic -->] [mockup link]"
+description: Builds a ticket end to end by chaining the stages, each also runnable alone — /plan (analysis and validated plan), /do (code step by step, autonomous or by the user), automatic review and re-review, guided walkthrough, /acceptance-testing, /pr, then wrap-up; resumes where the ticket stands. Use when the user runs /build or asks to build a ticket from start to finish with the agents.
+argument-hint: "<TICKET-KEY> [step|auto|me] [mockup link]"
 ---
 
 # Build
@@ -18,9 +18,6 @@ Read `.rico/tickets/<KEY>/` and git, then show the state and the stage to resume
 
 | State | Next stage |
 |---|---|
-<!-- sdd -->
-| The ticket changes what the feature must do, no validated spec for it | spec (`spec` skill) |
-<!-- /sdd -->
 | plan validated, no `expected:` line in `PLAN.md` | expected tests (step 3 of the `plan` skill) |
 | plan validated, readiness gate not passed | readiness gate (start of the `do` skill) |
 | no `PLAN.md` | plan |
@@ -52,9 +49,9 @@ All steps done: automatically run the `reviewer` agent on `git diff <baseline_re
 1. `rico expect check <KEY>` exits 0 and the zone's tests of the sheet pass on the locked files; otherwise say so and stop here.
 2. Run `qa` in "fakes" mode on the ticket folder, then `rico expect selftest <KEY> --run "<the zone's test command, on the locked files>"`. A fake "not applicable": rerun the same `qa` (same session) on it, once.
 3. Show the CLI's output and the table of the `qa`. Every fake caught: say it in one line and go on. Otherwise, question "These mistakes go through the tests. Add the scenarios that catch them?": "Validate", "Stop", plus "Accept" (the uncaught fakes are written in the PR description as tests missing).
-4. On "Validate": rerun the same `qa`, in "expected tests" mode, with the uncaught fakes; show the new entries, question "Are these scenarios right?". On "Validate": commit them (message and files shown), then `rico expect lock <KEY> <every locked file> --reason "selftest: <the fakes>"`, then run the selftest again. Once; what is still not caught is shown as it is.
+4. On "Validate": `rico expect unlock <KEY> --reason "selftest: <the fakes>"` (the AI tool asks the user), then rerun the same `qa`, in "expected tests" mode, with the uncaught fakes; show the new entries, question "Are these scenarios right?". On "Validate": commit them (message and files shown), then `rico expect lock <KEY> <every locked file> --reason "selftest: <the fakes>"`, then run the selftest again. Once; what is still not caught is shown as it is.
 
-**Walkthrough**: if an agent coded all or part of the ticket (step by step or autonomous mode), always then propose a guided walkthrough before the finishing touches, question "Do you walk through the code before going on?": "Validate" (walk through now, recommended and mandatorily proposed in autonomous), "Stop" (no walkthrough), plus "Later".<!-- agentic --> In "I code myself" mode with no step coded by an agent, do not propose it.<!-- /agentic -->
+**Walkthrough**: if an agent coded all or part of the ticket (step by step or autonomous mode), always then propose a guided walkthrough before the finishing touches, question "Do you walk through the code before going on?": "Validate" (walk through now, recommended and mandatorily proposed in autonomous), "Stop" (no walkthrough), plus "Later". In "I code myself" mode with no step coded by an agent, do not propose it.
 
 On "Validate", present `git diff <baseline_revision>..HEAD` one file at a time, in flow order (zones of the sheet), starting with a table of the files (plan step, agent or user, lines added and removed):
 

@@ -28,7 +28,7 @@ Then, in the git repository of your project:
 rico install
 ```
 
-`rico install` asks a few questions (language, way of working, AI tool). Press Enter to keep each default. Nothing is written before the final confirmation.
+`rico install` asks a few questions (language, AI tool). Press Enter to keep each default. Nothing is written before the final confirmation.
 
 No Node? Clone the repository and run `./install.sh` instead. To try without installing: `npx rico-agent install`.
 
@@ -87,7 +87,7 @@ Each agent has one job. The commands call them for you, and a badge in the termi
 | Agent | Job |
 |---|---|
 | 🐧🧭 `pm` | Frames the problem, compares options, cuts epics. |
-| 🐧📋 `po` | Writes and slices tickets and specs. |
+| 🐧📋 `po` | Writes and slices tickets. |
 | 🐧🎨 `designer` | User journeys, mockups, design review. |
 | 🐧📐 `architect` | Architecture decisions. |
 | 🐧🔍 `analyst` | Reads the code, finds the risks, writes the plan. |
@@ -100,22 +100,12 @@ Each agent has one job. The commands call them for you, and a badge in the termi
 
 `/rico-init` can also create dev agents that know one zone of your project (for example your API or your mobile app).
 
-## Two ways of working
-
-You choose at `rico install`, and change with `rico mode`.
-
-- **Agentic workflow.** The ticket is the source. Plans and analyses are working files, thrown away after delivery. You can let the agents code or code yourself with a guide.
-- **Spec Driven Development.** A written spec is the source of truth. It lives in your repository (`_rico/specs` by default), next to the architecture and the rules of each part of the code and every line of code traces back to one of its requirements. The agents write all the code. You start with `/rico-spec <feature>`.
-
-More: [docs/spec-driven-development.md](docs/spec-driven-development.md).
-
 ## What Rico does to your project
 
 - **Your repository stays clean.** Rico's files live in `~/.rico/`, outside git. Your repository only gets links, hidden from git on your machine. `git status` does not change and your team sees nothing.
 - **Your files are never replaced.** If a file or a setting already exists, Rico leaves it alone and tells you.
 - **Nothing public without you.** Commits, pushes, pull requests and comments all wait for your "Validate".
 - **No secrets.** Rico never installs a tool for you, never logs in, and never stores a token.
-- **One exception, by choice.** In Spec Driven Development the specs, the architecture and the rules per part of the code are committed in your repository, after your validation. Your agents and their models stay yours.
 
 To remove everything: `rico uninstall`. Your project notes in `~/.rico/` are kept.
 
@@ -126,7 +116,6 @@ rico install            # install Rico in the current repository
 rico update          # after updating Rico, or after changing an agent
 rico status          # your projects and their tickets in progress
 rico connect         # your code host, ticket tool and design tool
-rico mode            # change the way of working
 rico tool            # switch to another AI tool
 rico provider        # change whose models run the agents
 rico model           # change a model
@@ -144,7 +133,6 @@ Claude Code, OpenCode and Codex are the reference tools. Antigravity is written 
 ## Learn more
 
 - [Commands in detail](docs/commands.md): each command, its agents and its stops.
-- [Two ways of working](docs/spec-driven-development.md): Agentic workflow and Spec Driven Development.
 - [AI tools](docs/ai-tools.md): supported tools and the first-run checklist.
 - [The `rico` command](docs/cli.md): init step by step, integrations, your own rules.
 - [How Rico works](docs/how-it-works.md): files, links, the agent format.

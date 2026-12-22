@@ -13,7 +13,7 @@ from .core import DATA, HARNESSES, HOME, LABELS, MODELS, PREFIX, REFERENCE_TOOLS
 from .ui import ask, choose, confirm, interactive, say, tr
 from .sources import sources
 from .config import cfg_path, default_model, load_cfg, resolved, save_cfg, tiers_of
-from .build import MODES, SHARED, TEAM, build, in_mode, pick_team, specs_dir, team_dir, with_prefix
+from .build import build, with_prefix
 from . import expect, guards
 from .install import (ENTRY_MARK, apply_install, blocked, drop_dead, foreign_link, git_dir, link_rico, owned, plan_install, rico_line,
                       exclude_in_git, shared_lines, targets, unexclude)
@@ -154,7 +154,7 @@ def recap(cfg, actions, skipped):
     say("\n══ Summary")
     say(f"Project {cfg['project']} — repo {cfg['repo']} — folder {DATA / cfg['project']}")
     say(f"AI tools: {', '.join(LABELS[h] for h in cfg['harnesses'])} — scope of generic agents: {cfg['scope']}"
-        f" — language: {cfg.get('lang', 'en')} — mode: {MODES[cfg.get('mode', 'agentic')]}")
+        f" — language: {cfg.get('lang', 'en')}")
     metas = {**sources(RICO / "src")[0], **sources(DATA / cfg["project"])[0]}
     for name, per in sorted(cfg.get("agents", {}).items()):
         shown = []
@@ -268,11 +268,12 @@ def hide_guards(cfg):
 
 
 EXPECT_USAGE = ("rico expect lock <KEY> <file>... [--reason <text>] [project]\n       rico expect check <KEY> [project]\n"
+                "       rico expect unlock <KEY> [--reason <text>] [project]\n"
                 "       rico expect selftest <KEY> --run \"<test command>\" [--timeout <minutes>] [project]")
 
 
 def cmd_expect(args):
-    """rico expect lock|check: the expected tests of a ticket, locked, then checked by the CLI (exit 1 when one changed)."""
+    """rico expect lock|check|unlock|selftest: the expected tests of a ticket, locked, then checked by the CLI (exit 1 when one changed)."""
     opts = {}
     for name in ("--reason", "--run", "--timeout"):
         if name in args:
@@ -280,19 +281,41 @@ def cmd_expect(args):
             if i + 1 >= len(args):
                 expect.fail(EXPECT_USAGE)
             opts[name], args = args[i + 1], args[:i] + args[i + 2:]
-    if len(args) < 2 or args[0] not in ("lock", "check", "selftest"):
+    if len(args) < 2 or args[0] not in ("lock", "check", "unlock", "selftest"):
         expect.fail(EXPECT_USAGE)
     action, key, rest = args[0], args[1], args[2:]
     # [project] comes last: taken as the project only when it names one and is not a file of the folder we are in
     project = rest.pop() if rest and not Path(rest[-1]).exists() and load_cfg(rest[-1]) else current_project()
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     root, target = expect.repo_root(cfg), expect.lock_file(project, key)
+    expect.recover(target)  # a selftest that was killed left a fake in the code: first of all, the code comes back
     if action == "lock":
-        say(expect.lock(root, target, rest, opts.get("--reason", "")))
+        before = expect.closed_files(root, target)
+        said = expect.lock(root, target, rest, opts.get("--reason", ""))
+        files = expect.closed_files(root, target)
+        if any(p not in files for p in before):
+            expect.hold(cfg, key, [])
+        done = expect.hold(cfg, key, files)
+        say(said)
+        say("The files are read-only" + (", and Claude Code refuses to edit them." if done else "."))
+        if done is False:
+            say("  ℹ To make Claude Code refuse to edit them too, and ask you before an unlock: `rico guard`.")
     elif rest:
         expect.fail(EXPECT_USAGE)
-    elif action == "check" and expect.check(root, target):
-        sys.exit(1)
+    elif action == "unlock":
+        said = expect.unlock(target, opts.get("--reason", ""))
+        expect.hold(cfg, key, [])
+        for p in expect.parse(target.read_text())[0]:  # a lock of an earlier version is not in rico.json
+            if (root / p).is_file() and not any(str(root / p) in v for v in cfg["locks"].values()):
+                expect.read_only(root / p, False)
+        say(said)
+    elif action == "check":
+        problems = expect.check(root, target)
+        files = expect.closed_files(root, target)
+        if files and not {str(p) for p in files} <= set(cfg.get("locks", {}).get(key, [])):
+            expect.hold(cfg, key, files)  # locked by an earlier version, or from another worktree
+        if problems:
+            sys.exit(1)
     elif action == "selftest":
         try:
             minutes = float(opts.get("--timeout", 10))
@@ -310,6 +333,8 @@ def cmd_guard(args):
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     say("── Ask before a push, a pull request or a public comment")
     guard(cfg)
+    if cfg.get("locks") and guards.sync_locks(cfg):
+        save_cfg(cfg)
 
 
 def hook_text(cfg):
@@ -379,6 +404,7 @@ def adopt(cfg, repo):
     lost = len(guards_here) < len(cfg.get("guards", []))
     cfg.update(repo=str(repo), installed=sorted(filter(None, map(here, cfg.get("installed", [])))),
                entries=sorted(filter(None, map(here, cfg.get("entries", [])))), guards=guards_here)
+    cfg.pop("locks", None)  # paths of the other place: the next `rico expect check` takes the ones here
     if lost or not guards_here:
         cfg.pop("folder", None)  # rules that are gone are offered again
     if isinstance(cfg.get("hook"), str):
@@ -403,7 +429,7 @@ def cmd_install(args):
         core.LANG = prev.get("lang", "en")
         say("🐧 Rico, the tool!\n")
         say(f"  Rico is already installed in this repository: project {prev['project']}, "
-            f"{', '.join(LABELS.get(h, h) for h in prev['harnesses'])}, {MODES.get(prev.get('mode', 'agentic'), prev.get('mode'))}.")
+            f"{', '.join(LABELS.get(h, h) for h in prev['harnesses'])}.")
         what = choose("What do you want to do?", [("update", "Update: keep your choices, rebuild and relink"),
                                                   ("redo", "Change the choices: ask every question again")],
                       ["update"], multi=False)
@@ -422,11 +448,6 @@ def cmd_install(args):
     lang = ask("Language / Langue (en/fr)", prev.get("lang", "en")).lower()
     lang = core.LANG = "fr" if lang.startswith("f") else "en"
 
-    say("\n── 0 bis. Way of working")
-    say("  Agentic workflow: the ticket is the source; /refinement → /plan → /do → review → /pr.")
-    say("  Spec Driven Development: the spec (R-n requirements) is the source of truth and lives on; /spec → /plan → /do → review against the spec → /pr.")
-    mode = pick_mode(prev.get("mode", "agentic"))
-
     say("\n── 1. Detection")
     linked = repo / ".rico"
     project = ask("Project name", linked.resolve().name if linked.is_symlink() else repo.name)
@@ -434,8 +455,7 @@ def cmd_install(args):
     cfg["lang"] = core.LANG = lang
     if not adopt(cfg, repo) and Path(cfg["repo"]) != repo and not (repo / ".rico").is_symlink():
         sys.exit(tr(f"{project} is already the project of {cfg['repo']}. Run `rico install` again and give this repository another project name."))
-    cfg["mode"] = mode
-    pick_team(cfg)
+    leave_sdd(cfg)
     if "harnesses" in cfg:
         say(f"  Existing configuration found ({cfg_path(project)}): its choices are the defaults.")
     found = detect_harnesses()
@@ -462,8 +482,7 @@ def cmd_install(args):
         if TOOLS[h].get("note"):
             say(f"  ℹ {LABELS[h]}: {TOOLS[h]['note']}")
 
-    # every agent of the chosen way of working is installed (`only:` in its frontmatter leaves it out of the other)
-    generic = {n: a for n, a in sources(RICO / "src")[0].items() if in_mode(a[0], cfg)}
+    generic = sources(RICO / "src")[0]  # every agent is installed
     for old in ("generic_agents", "known_agents"):  # choices of earlier versions
         cfg.pop(old, None)
 
@@ -513,8 +532,6 @@ def cmd_install(args):
     save_cfg(cfg)
     say(f"  {'+ ' + str(repo / '.rico') if created else '.rico already present'} · {len(actions)} links · excluded from git")
 
-    ensure_team(cfg)
-
     connect(cfg)
 
     say("\n── Ask before a push, a pull request or a public comment")
@@ -541,6 +558,7 @@ def update_project(project):
     home = DATA / project
     for old in ("generic_agents", "known_agents", "prefix"):  # choices of earlier versions: every agent, always rico-<name>
         cfg.pop(old, None)
+    leave_sdd(cfg)
     build(cfg, [RICO / "src", home], home / "dist")
     for f in guards.remove(cfg, keep=cfg["harnesses"]):  # the rules written for a tool that is no longer supported
         say(f"  - Rico's rules removed from {f}")
@@ -606,9 +624,9 @@ def cmd_models(args):
 
 
 def project_agents(cfg):
-    """The agents of the project in its way of working: Rico's and its own."""
+    """The agents of the project: Rico's and its own."""
     found = {**sources(RICO / "src")[0], **sources(DATA / cfg["project"])[0]}
-    return {n: a for n, a in found.items() if in_mode(a[0], cfg)}
+    return found
 
 
 def split_project(args, known):
@@ -841,6 +859,8 @@ def cmd_uninstall(args):
     say(f"To remove: {len(links)} links, {Path(cfg['repo']) / '.rico'}" + (f", hook {cfg['hook']}" if cfg.get("hook") else ""))
     if not confirm("Remove? (the project's ~/.rico folder is kept)"):
         return
+    for key in list(cfg.get("locks", {})):
+        expect.hold(cfg, key, [])  # the locked tests are writable again
     shared = shared_lines(cfg)  # before the links go: where they are hidden from another repository's git
     for p in links + [Path(cfg["repo"]) / ".rico"]:
         if p.is_symlink():
@@ -903,43 +923,26 @@ def cmd_extend(args):
 
 
 
-def pick_mode(default):
-    keys = choose("Which way of working?", list(MODES.items()), [default], multi=False)
-    return keys[0] if keys else default
-
-
-SPECS_INDEX = """# Specs
-
-The list of the specs of this project, kept up to date by `/rico-spec`. One line per feature.
-
-| Feature | Spec | Status | Tickets |
-|---|---|---|---|
-"""
-
-
-def ensure_team(cfg):
-    """What the team shares (architecture, rules) follows the way of working: in the repository in Spec Driven Development,
-    where the specs folder also exists from the start; otherwise in the project folder. Never touches an existing file."""
-    home, sdd = DATA / cfg["project"], cfg.get("mode") == "sdd"
-    team = Path(cfg["repo"]) / (team_dir(cfg) if sdd else cfg.get("team") or TEAM)
-    for name in SHARED:
+def leave_sdd(cfg):
+    """Spec Driven Development was a way of working of Rico until 0.2.6. A project that used it goes on without it: its
+    architecture and its rules, which were in a folder of the repository, are copied back where the agents read them.
+    That folder and its specs are the user's: left as they are."""
+    mode, old = cfg.pop("mode", None), (cfg.pop("specs", None) or "").removesuffix("/specs")
+    team = cfg.pop("team", None) or old or "_rico"
+    if mode != "sdd":
+        return
+    home, team = DATA / cfg["project"], Path(cfg["repo"]) / team
+    say(f"  Spec Driven Development is no longer part of Rico. {team} is left as it is: your specs are in it, and Rico no longer reads them.")
+    for name in ("ARCHITECTURE.md", "rules"):
         kept, shared = home / name, team / name
-        if sdd and kept.exists() and not shared.exists():
-            team.mkdir(parents=True, exist_ok=True)
-            shutil.move(kept, shared)
-            say(f"  + {team_dir(cfg)}/{name}: moved to the team folder, in the repository. Git sees it as new: commit it when you want, Rico never does it without your yes.")
-        elif not sdd and shared.exists() and not kept.exists():
+        if not shared.exists():
+            continue
+        if not kept.exists():
             shutil.copytree(shared, kept) if shared.is_dir() else shutil.copy(shared, kept)
-            say(f"  + .rico/{name}: back in the project folder, outside git. The copy of the repository is left as it is.")
-        elif kept.exists() and shared.exists() and content(kept) != content(shared):
-            # a round trip between the two ways of working leaves two copies; one changed since: say it, overwrite none
-            read, other = (shared, kept) if sdd else (kept, shared)
-            newer = "the one the agents read" if changed(read) >= changed(other) else "the other one"
-            say(f"  ⚠ {name} exists twice and the two differ. The agents read {read} and no longer {other}. "
-                f"The most recent is {newer} ({time.strftime('%Y-%m-%d %H:%M', time.localtime(max(changed(read), changed(other))))}). "
+            say(f"  + .rico/{name}: copied from {shared}, the agents read it there now.")
+        elif content(kept) != content(shared):
+            say(f"  ⚠ {name} exists twice and the two differ. The agents read {kept} and no longer {shared}. "
                 "Rico overwrites neither: copy what you want to keep into the one the agents read.")
-    if sdd:
-        ensure_specs(cfg)
 
 
 def files_of(path):
@@ -949,37 +952,6 @@ def files_of(path):
 def content(path):
     """What a file or a folder holds, to compare two copies."""
     return [(p.relative_to(path).as_posix(), p.read_bytes()) for p in files_of(path)]
-
-
-def changed(path):
-    """When a file, or the most recent file of a folder, was last changed."""
-    return max((p.stat().st_mtime for p in files_of(path)), default=0)
-
-
-def ensure_specs(cfg):
-    """The specs folder and its index. Never touches an existing file."""
-    inside = specs_dir(cfg)
-    folder = Path(cfg["repo"]) / inside
-    index = folder / "INDEX.md"
-    if index.exists():
-        return
-    folder.mkdir(parents=True, exist_ok=True)
-    index.write_text(SPECS_INDEX)
-    say(f"  + {inside}/INDEX.md: the folder of your specs, in the repository. Git sees this file as new: commit it when you want, Rico never does it without your yes.")
-
-
-def cmd_mode(args):
-    """rico mode [agentic|sdd] [project]"""
-    want = next((a for a in args if a in MODES), None)
-    rest = [a for a in args if a not in MODES]
-    project = rest[0] if rest else current_project()
-    cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
-    cfg["mode"] = want or pick_mode(cfg.get("mode", "agentic"))
-    pick_team(cfg)
-    save_cfg(cfg)
-    say(f"{project}: {MODES[cfg['mode']]}" + (f" — {team_dir(cfg)}/" if cfg["mode"] == "sdd" else ""))
-    cmd_update([project])
-    ensure_team(cfg)
 
 
 def cmd_connect(args):

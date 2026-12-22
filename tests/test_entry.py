@@ -14,9 +14,6 @@ class Entry(Sandbox):
             self.assertFalse((self.repo / name).exists(), name)
             self.assertNotIn(name, (self.repo / ".git/info/exclude").read_text())
         self.assertEqual(self.git("status", "--short"), "")
-        self.rico("mode", "sdd", stdin="\n")
-        self.assertFalse((self.repo / "CLAUDE.local.md").exists())
-        self.assertEqual(self.git("status", "--short"), "?? _rico/\n")  # only the team folder
 
     def test_a_file_of_the_user_is_left_alone(self):
         for name in ("AGENTS.md", "CLAUDE.local.md"):

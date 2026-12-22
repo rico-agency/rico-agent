@@ -28,13 +28,11 @@ HOME=$T/h RICO_HOME=$T/h/.rico ./rico install $T/h/repo --yes
 | What an agent does | `src/agents/<name>.md` |
 | A flow (the steps of a command) | `src/skills/<name>/SKILL.md` |
 | A command's entry | `src/commands/<name>.md` |
-| What Spec Driven Development adds | `src/modes/sdd.md` |
 | An AI tool: folders, formats, MCP file | `config/tools.json` |
 | Models per tool and tier | `config/models.json` |
 | Code hosts, ticket and design tools | `config/integrations.json` |
 | The files of a new project folder | `templates/project/` |
 | A file the agents share (who writes it, what it holds) | `contracts/files.json`, then `python3 scripts/validate.py --write` |
-| Something that belongs to one way of working | `only: sdd` or `only: agentic` in the frontmatter of an agent, a skill or a command; inside a prompt, `<!-- sdd -->…<!-- /sdd -->` or `<!-- agentic -->…<!-- /agentic -->`, on lines of their own around a block or inside a sentence. Nothing marked for one is built for the other (`tests/test_modes.py`) |
 | A check every change must pass | `scripts/validate.py` |
 | A test | `tests/test_<subject>.py`; shared helpers in `tests/support.py`. What is drawn in the terminal is tested through a pty (`tests/test_picker.py`) |
 | What Rico says and asks in the terminal, and its French | `rico_cli/ui.py` |
@@ -54,7 +52,7 @@ These come from how Rico is used; a change that breaks one is not merged.
 - **Sources are in English.** The user picks English or French at `rico install`; translations of the CLI go in the `FR` table of `rico_cli/ui.py`.
 - **Sources are neutral.** An agent or a skill never names an AI tool, a model or a project. What differs per tool goes in `config/tools.json`; what differs per project is read from `.rico/PROJECT.md`.
 - **Never touch what belongs to the user.** Rico never replaces, edits or deletes a file it did not write, in a repository or in a tool's own configuration. A config file with comments is not rewritten.
-- **Nothing visible to git in a project**, except the specs in Spec Driven Development. Everything else is a link or a file excluded through `.git/info/exclude`, line by line.
+- **Nothing visible to git in a project**. Everything is a link or a file excluded through `.git/info/exclude`, line by line.
 - **Nothing public without the user's "Validate".** No commit, push, pull request, comment or ticket is created by an agent on its own. Agents cannot ask questions: they write them at the top of their output and the main session asks.
 - **Every stop offers "Validate", "Correct", "Stop"**, at most one more option, and a free answer.
 - **Rico never installs a tool, logs in, or stores a token.** Direct accesses (a CLI, an API token) are information only.
@@ -103,7 +101,7 @@ For maintainers. The version lives in two places that a test keeps equal: `VERSI
 
 ## Reporting a problem
 
-A security problem goes through `SECURITY.md`, not a public issue. For anything else, open an issue with the AI tool and its version, the way of working (Agentic workflow or Spec Driven Development), the command you ran, what you expected and what happened. Remove anything private from what you paste: ticket content, code, tokens.
+A security problem goes through `SECURITY.md`, not a public issue. For anything else, open an issue with the AI tool and its version, the command you ran, what you expected and what happened. Remove anything private from what you paste: ticket content, code, tokens.
 
 ## License
 

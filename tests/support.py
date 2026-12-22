@@ -15,9 +15,8 @@ sys.dont_write_bytecode = True  # the tests import rico_cli: leave no cache file
 ROOT = Path(__file__).resolve().parent.parent
 RICO = ROOT / "rico"
 TOOLS = json.loads((ROOT / "config/tools.json").read_text())
-# answers to `rico install`, in order: language, way of working, project name, [team folder in sdd], AI tools; then defaults
-AGENTIC = "en\n1\n\n{tools}\n"
-SDD = "en\n2\n\n{specs}\n{tools}\n"
+# answers to `rico install`, in order: language, project name, AI tools; then defaults
+ANSWERS = "en\n\n{tools}\n"
 
 
 def frontmatter(path):
@@ -57,8 +56,8 @@ class Sandbox(unittest.TestCase):
         self.assertNotIn("Traceback", out, out[-2000:])
         return out
 
-    def init(self, answers=AGENTIC, tools="all", specs=""):
-        out = self.rico("install", str(self.repo), stdin=answers.format(tools=tools, specs=specs))
+    def init(self, answers=ANSWERS, tools="all"):
+        out = self.rico("install", str(self.repo), stdin=answers.format(tools=tools))
         self.assertNotIn("skipped", out)
         return out
 

@@ -36,8 +36,7 @@
     "opencode",
     "codex",
     "cli",
-    "workflow",
-    "spec-driven-development"
+    "workflow"
   ],
   "repository": {
     "type": "git",

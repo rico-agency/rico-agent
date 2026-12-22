@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from support import AGENTIC, Sandbox
+from support import ANSWERS, Sandbox
 
 
 class Guards(Sandbox):

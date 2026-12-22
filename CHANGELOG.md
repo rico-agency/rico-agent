@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+Run `rico guard` once in each project: it adds the rule that asks you before the lock of the expected tests is opened.
+
+### Added
+
+- **The expected tests are really locked.** `rico expect lock` makes the files read-only on the disk. With the rules of `rico guard`, Claude Code also refuses to edit them, and to run `chmod`, `rm` or `mv` on them. The lock file itself is refused too.
+- **`rico expect unlock <KEY>`** is the only way to change a lock: `rico expect lock` now refuses a locked file that changed. Your AI tool asks you before it runs `unlock`, and the lock keeps a dated line of it. `rico clean` and `rico uninstall` make the files writable again.
+
+### Changed
+
+- **`rico guard` also asks before `rico expect unlock`.**
+
+### Removed
+
+- **Spec Driven Development.** Rico has one way of working: the ticket, its scenarios validated and locked before the code, then the code. `rico mode` and `/rico-spec` are gone, and so is the design system file of `/rico-design`. A project that used it goes on at its next `rico update`: its architecture and rules are copied back to `.rico/`; the folder of the repository, specs included, is left as it is and no longer read.
+
+### Fixed
+
+- **A selftest killed in the middle no longer leaves a mistake in your code.** The original is copied in the ticket folder before each fake; the next `rico expect` command puts it back and says so. A file you changed since is never overwritten.
+- **The selftest keeps Windows line endings** when a fake covers several lines.
+
 ## 0.2.6 — 2026-12-21
 
 Bring your work in progress to a new machine with `rico restore`, and let every AI tool write in the project folder. To get it: `npm update -g rico-agent`, then `rico update` in each project.

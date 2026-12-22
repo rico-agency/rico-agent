@@ -20,11 +20,11 @@ The full path, from the ticket to the pull request.
 
 0. **Estimate.** Before any agent runs, Rico sizes the ticket from its text and a quick look at what it touches, then proposes a path (`/rico-quick` for a small one, the full plan, or a refinement first for a big or vague one) and the effort the agents will work with. **Stop: you choose.**
 1. **Analysis and plan.** The analyst reads the ticket and the code, then writes the plan: small steps, one commit each. The reviewer, who did not write it, checks it point by point: every rule has a step, the order holds, the architecture decisions are respected, the tests are planned. **Stop: you validate the plan, with that verdict in front of you.**
-2. **Expected tests, if you want them.** Before any code, the qa agent writes the tests that say what the code must do, its scenarios grouped by criterion, each in three short lines: given a cart of 200 €, when I check out, then I pay 180 €. The reviewer checks that no rule, limit or error case is missing and that the tests fail without the code. **Stop: you validate the scenarios**, by their number ("fix 2: it is 5.90 €"). Rico commits the tests and locks them with `rico expect lock`. While coding, `rico expect check` runs before each commit: if a locked test changed, Rico stops and shows you the diff, and only you can accept it. After the review, the qa agent writes plausible mistakes and `rico expect selftest` puts each one in the code: a mistake the tests let through is a missing test, which you can add.
+2. **Expected tests, if you want them.** Before any code, the qa agent writes the tests that say what the code must do, its scenarios grouped by criterion, each in three short lines: given a cart of 200 €, when I check out, then I pay 180 €. The reviewer checks that no rule, limit or error case is missing and that the tests fail without the code. **Stop: you validate the scenarios**, by their number ("fix 2: it is 5.90 €"). Rico commits the tests and locks them with `rico expect lock`: the files become read-only, and Claude Code refuses to edit them. While coding, `rico expect check` runs before each commit: if a locked test changed, Rico stops and shows you the diff, and only you can accept it. After the review, the qa agent writes plausible mistakes and `rico expect selftest` puts each one in the code: a mistake the tests let through is a missing test, which you can add.
 3. **Code.** You choose how:
    - `step`: one step at a time. **Stop after each step: you validate the commit.**
    - `auto`: all the steps in a row, with local commits. It stops at the first problem and never pushes.
-   - `me`: you write the code and an assistant guides you and checks your diff. Agentic workflow only.
+   - `me`: you write the code and an assistant guides you and checks your diff.
 4. **Review.** The reviewer reads everything that changed. Problems are fixed, then reviewed again, until nothing is left.
 5. **Then, each one offered:** a guided walk through the changed files, acceptance testing, the pull request.
 
@@ -60,7 +60,7 @@ For an idea that is not a ticket yet.
 3. The pm proposes three to five options, sized by the analyst, with a recommendation. **Stop: you choose.**
 4. The pm writes the decision: what is in, what is out, how you will know it worked. **Stop.**
 
-The result is a brief. From there: `/rico-spec` in Spec Driven Development, or ticket drafts to refine or build.
+The result is a brief. From there: ticket drafts to refine or build.
 
 ### `/rico-design <topic or ticket>`
 

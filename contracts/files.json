@@ -15,7 +15,7 @@
         "written_by": [
           "architect"
         ],
-        "purpose": "The decisions that hold the code together, and why. In Spec Driven Development it lives in the team folder of the repository, committed, next to the specs.",
+        "purpose": "The decisions that hold the code together, and why.",
         "kept": "project",
         "holds": [
           "Overview, layers and dependencies, end-to-end flow, contracts",
@@ -51,7 +51,7 @@
         "written_by": [
           "session"
         ],
-        "purpose": "Five to ten rules of one zone of the code, taken from its references and the real code. In Spec Driven Development they live in the team folder of the repository, committed.",
+        "purpose": "Five to ten rules of one zone of the code, taken from its references and the real code.",
         "kept": "project"
       },
       {
@@ -148,7 +148,7 @@
         ],
         "holds": [
           "`| Item | Plan step | Code | Test | Review | Acceptance |`",
-          "Items are `C-n`, or `R-n` and `N-n` in Spec Driven Development. Ids are never renumbered"
+          "Items are `C-n`. Ids are never renumbered"
         ],
         "must": [
           "| Item | Plan step | Code | Test | Review | Acceptance |"
@@ -284,105 +284,6 @@
         ],
         "purpose": "Ticket drafts from a brief. The user creates the tickets.",
         "kept": "topic"
-      }
-    ],
-    "Spec Driven Development": [
-      {
-        "path": "specs/<feature>/SPEC.md",
-        "written_by": [
-          "po"
-        ],
-        "purpose": "The source of truth of a feature: what it must do.",
-        "kept": "project",
-        "then_filled_by": [
-          "analyst"
-        ],
-        "holds": [
-          "Status, context, requirements `R-n` with acceptance criteria and source, out of scope, open questions, history",
-          "An id is never reused or renumbered; a removed requirement stays, marked removed",
-          "The analyst adds the \"Check\" section, above \"History\", which is last: one dated line per requirement added, changed or removed, with the ticket and the reason"
-        ],
-        "must": [
-          "**Requirements**: `R-n",
-          "**Out of scope**",
-          "**Open questions**",
-          "**History**",
-          "an id is never reused or renumbered"
-        ],
-        "git": "specs"
-      },
-      {
-        "path": "specs/<feature>/SOURCES.md",
-        "written_by": [
-          "analyst"
-        ],
-        "purpose": "What exists before a spec is imported: documented, coded, or both, and the contradictions.",
-        "kept": "project",
-        "git": "specs"
-      },
-      {
-        "path": "specs/<feature>/UX.md",
-        "written_by": [
-          "designer"
-        ],
-        "purpose": "What the user sees and does in a feature, next to its spec and kept true as long as it lives.",
-        "kept": "project",
-        "holds": [
-          "Journeys `J-n` with the `R-n` they serve, screens, states with the requirement that asks for each, content, formats, values for the code, mockup links, open points, history",
-          "Only what lasts: the questions, gaps and review findings of a ticket stay in the ticket's `UX.md`"
-        ],
-        "must": [
-          "**Journeys**: `J-n`",
-          "**Values for the code**",
-          "**History**, the last section",
-          "Keep what lasts, drop what belonged to the ticket"
-        ],
-        "git": "specs"
-      },
-      {
-        "path": "specs/INDEX.md",
-        "written_by": [
-          "session"
-        ],
-        "purpose": "The list of specs: `feature | spec | status | tickets`.",
-        "kept": "project",
-        "git": "specs"
-      },
-      {
-        "path": "specs/PRODUCT.md",
-        "written_by": [
-          "po"
-        ],
-        "purpose": "What every feature shares: vision, users, non-functional requirements `N-n`, glossary.",
-        "kept": "project",
-        "git": "specs"
-      },
-      {
-        "path": "DESIGN.md",
-        "written_by": [
-          "designer"
-        ],
-        "purpose": "The design system of the product: what every screen shares. In the team folder of the repository, next to the architecture.",
-        "kept": "project",
-        "holds": [
-          "Sources, foundations (tokens), shared components, patterns, formats, accessibility, content",
-          "Rules `U-n`: Applies to, Rule, Checked by, Why. An id is never reused; a replaced rule is marked, never deleted",
-          "It points to the design documents of the repository instead of copying them"
-        ],
-        "must": [
-          "**Rules**: numbered `U-1`",
-          "Point, do not copy",
-          "An id is never reused"
-        ],
-        "git": "team"
-      },
-      {
-        "path": "audits/<feature>-<date>.md",
-        "written_by": [
-          "analyst"
-        ],
-        "purpose": "Whether the code still does what a validated spec says, requirement by requirement.",
-        "kept": "project"
       }
     ]
   }

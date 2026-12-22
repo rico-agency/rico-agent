@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import core
+from . import core, expect
 from .config import load_cfg
 from .core import DATA
 from .ui import confirm, say
@@ -140,6 +140,9 @@ def cmd_clean(args):
     if not (core.YES or confirm("Delete these ticket folders? This cannot be undone.", default=False)):
         say("Nothing deleted.")
         return
+    cfg = load_cfg(project)
     for name in chosen:
+        if name in cfg.get("locks", {}):
+            expect.hold(cfg, name, [])  # its tests are writable again
         shutil.rmtree(folder / name)
     say(f"Deleted: {', '.join(chosen)}.")

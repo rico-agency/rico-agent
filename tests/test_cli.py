@@ -3,7 +3,7 @@ import subprocess
 import sys
 import unittest
 
-from support import AGENTIC, RICO, ROOT, Sandbox, home_env
+from support import ANSWERS, RICO, ROOT, Sandbox, home_env
 
 
 class Cli(Sandbox):
@@ -18,14 +18,14 @@ class Cli(Sandbox):
 
     def test_bad_input_gives_a_message_never_a_traceback(self):
         for args in (["nope"], ["uninstall"], ["uninstall", "ghost"], ["link"], ["link", "x"], ["set"], ["set", "a", "b", "c", "d"],
-                     ["extend"], ["update"], ["update", "ghost"], ["mode", "sdd"], ["connect", "ghost"], ["install", str(self.tmp)]):
+                     ["extend"], ["update"], ["update", "ghost"], ["connect", "ghost"], ["install", str(self.tmp)]):
             r = self.run_raw(*args)
             self.assertNotEqual(r.returncode, 0, args)
             self.assertNotIn("Traceback", r.stderr + r.stdout, args)
             self.assertTrue((r.stderr + r.stdout).strip(), args)
 
     def test_docs_only_tools_are_announced(self):
-        out = self.rico("install", str(self.repo), stdin=AGENTIC.format(tools="2,4"))
+        out = self.rico("install", str(self.repo), stdin=ANSWERS.format(tools="2,4"))
         self.assertRegex(out, r"Antigravity.*not yet run")
         self.assertNotRegex(out, r"Claude Code[^\n]*not yet run")
 
@@ -37,7 +37,7 @@ class Next(Sandbox):
         self.assertRegex(out, r"Next, the architecture scan: open Claude Code in \S+ and run /rico-init\.")
         self.assertIn("dev agents specific to your code", out)
         self.assertNotIn("Scan and project agents", out)
-        fr = self.rico("install", str(self.repo), stdin="2\nfr\n" + AGENTIC.format(tools="2", specs="").split("\n", 1)[1])  # 2: change the choices
+        fr = self.rico("install", str(self.repo), stdin="2\nfr\n" + ANSWERS.format(tools="2").split("\n", 1)[1])  # 2: change the choices
         self.assertRegex(fr, r"Ensuite, le scan d'architecture : ouvre Claude Code dans \S+ et lance /rico-init\.")
         old = subprocess.run([sys.executable, "-B", str(RICO), "init"], capture_output=True, text=True)
         self.assertIn("`rico init` is now `rico install`", old.stdout + old.stderr)   # the old name says where to go

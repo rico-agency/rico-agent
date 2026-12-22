@@ -48,11 +48,6 @@ This slicing is a first cut: no criteria, no code check per story. The refinemen
 
 The user creates the epics themselves (and the stories if they want them now) from the drafts of `EPICS.md` and `STORIES.md`. Then, one epic at a time and in their order:
 
-<!-- sdd -->
-- `/spec` on the feature(s) the epic touches; `/refinement` after it only if the epic still needs to be cut into stories.
-<!-- /sdd -->
-<!-- agentic -->
 - `/refinement <epic key>` (or its section of `EPICS.md` while it has no key): the `po` starts from its first slicing, the `analyst` checks the code, the stories get their criteria; then `/build` story by story.
-<!-- /agentic -->
 
 End with what is still open: questions with their contact, outcomes left out or postponed and their condition.

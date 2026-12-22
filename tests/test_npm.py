@@ -8,7 +8,7 @@ import sys
 import time
 import unittest
 
-from support import AGENTIC, RICO, ROOT, Sandbox, home_env
+from support import ANSWERS, RICO, ROOT, Sandbox, home_env
 
 try:
     import pty
@@ -108,7 +108,7 @@ class Npm(Sandbox):
 
     @unittest.skipUnless(pty, "no pty on this system")
     def test_update_offers_the_hook_once_to_a_project_without_one(self):
-        self.init(answers=AGENTIC + "\n\n\nn\n", tools="2")  # models, scope and install by default, then no to the hook
+        self.init(answers=ANSWERS + "\n\n\nn\n", tools="2")  # models, scope and install by default, then no to the hook
         hook = self.repo / ".git/hooks/post-checkout"
         self.assertFalse(hook.exists())
         self.assertIs(self.cfg()["hook"], False)

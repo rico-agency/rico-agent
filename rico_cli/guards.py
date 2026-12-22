@@ -9,6 +9,7 @@ The same way, an AI tool can be let write in the project folder without a questi
 the repository, and a tool asks before a change of a file outside it (Claude Code with no "don't ask again" for a link).
 """
 import json
+import re
 import shutil
 import subprocess
 import time
@@ -20,7 +21,9 @@ from .integrations import _json, existing_mcps
 
 # what leaves the machine: commands of git and of the code hosts' CLIs, as argv prefixes
 SHELL = ("git push", "gh pr create", "gh pr merge", "gh pr comment", "gh pr review", "gh issue comment",
-         "glab mr create", "glab mr merge", "glab mr note")
+         "glab mr create", "glab mr merge", "glab mr note",
+         # not public, but the user's alone: opening the lock of the expected tests
+         "rico expect unlock", "npx rico-agent expect unlock")
 # the tools of a code host's MCP server that publish something; a name the server does not have is harmless
 MCP_TOOLS = {"github": ("create_pull_request", "update_pull_request", "merge_pull_request", "add_issue_comment", "push_files",
                         "create_or_update_file", "pull_request_review_write", "add_comment_to_pending_review"),
@@ -234,6 +237,50 @@ def apply(cfg, e):
         added += len(new)
     f.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
     return added
+
+
+def lock_rules(cfg):
+    """What Claude Code refuses while tests are locked: editing them (its edit tools, `sed`, a redirection), and the
+    commands that would make them writable, delete or replace them. The lock itself is refused too. A script that opens
+    the file is stopped by the file being read-only, not by a rule."""
+    def edit(path):  # `//…`: an absolute path in Claude Code's rules; the marks of a pattern are taken as they are
+        return "Edit(/" + re.sub(r"([\\*?\[\]])", r"\\\1", Path(path).as_posix()) + ")"
+    out, home = [], DATA / cfg["project"] / "tickets"
+    for key, files in sorted(cfg.get("locks", {}).items()):
+        for f in files:
+            out += [edit(f)] + [f"Bash({c} *{Path(f).name}*)" for c in ("chmod", "rm", "mv")]
+        out += [edit((home / key).resolve() / "EXPECT.lock"), edit(Path(cfg["repo"]) / ".rico/tickets" / key / "EXPECT.lock")]
+    return list(dict.fromkeys(out))
+
+
+def sync_locks(cfg):
+    """Make Claude Code's rules follow the locks. Only where the user accepted `rico guard`'s rules, the one that asks
+    before an unlock among them. Returns True when Claude Code holds the locks, None when the project does not use it."""
+    if "claude" not in cfg["harnesses"]:
+        return None
+    r = next((r for r in cfg.get("guards", []) if r["tool"] == "claude"), None)
+    f = Path(r["file"]) if r else None
+    d = _json(f) if f and f.exists() else None
+    if not isinstance(d, dict) or not _plain_json(f) or "Bash(rico expect unlock)" not in (_at(d, ["permissions", "ask"]) or []):
+        return False
+    path, want = ["permissions", "deny"], lock_rules(cfg)
+    ours = next((x for x in r["rules"] if x.get("locks")), None)
+    had = ours["items"] if ours else []
+    box = _at(d, path)
+    if box is not None and not isinstance(box, list):
+        return False
+    users = [x for x in box or [] if x not in had]
+    new = [x for x in want if x not in users]
+    if users + new != (box or []):
+        backup(cfg, f)
+        if users + new:
+            _at(d, path, create=True, leaf=[])[:] = users + new
+        else:
+            d["permissions"]["deny"] = []
+            _prune(d, path)
+        f.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+    r["rules"] = [x for x in r["rules"] if not x.get("locks")] + ([{"path": path, "items": new, "locks": True}] if new else [])
+    return True
 
 
 def remove(cfg, keep=()):

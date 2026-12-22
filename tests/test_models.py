@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from support import AGENTIC, ROOT, Sandbox
+from support import ANSWERS, ROOT, Sandbox
 
 MODELS = json.loads((ROOT / "config/models.json").read_text())
 
@@ -21,24 +21,24 @@ class Models(Sandbox):
         self.assertEqual(self.cfg()["family"], {"opencode": []})
 
     def test_a_family_sets_the_model_of_each_level(self):
-        out = self.init(answers=AGENTIC + "claude\n", tools="1")
+        out = self.init(answers=ANSWERS + "claude\n", tools="1")
         self.assertIn("models.dev", out)
         self.assertEqual(self.model("analyst"), "model: anthropic/claude-opus-5-5#medium")
         self.assertEqual(self.model("dev"), "model: anthropic/claude-sonnet-5-5#medium")
         self.assertNotIn("model", self.cfg()["agents"]["dev"]["opencode"])  # dev follows its level
-        self.init(answers="2\n" + AGENTIC + "gemini\n", tools="1")          # 2: change the choices; the family reaches every agent
+        self.init(answers="2\n" + ANSWERS + "gemini\n", tools="1")          # 2: change the choices; the family reaches every agent
         self.assertEqual(self.model("analyst"), "model: google/gemini-4-neon#medium")
         self.assertEqual(self.model("dev"), "model: google/gemini-4-hydrogen#medium")
 
     def test_a_level_of_a_family_can_be_changed(self):
-        self.init(answers=AGENTIC + "deepseek\n\nacme/coder\n", tools="1")   # keep the strong model, name the standard one
+        self.init(answers=ANSWERS + "deepseek\n\nacme/coder\n", tools="1")   # keep the strong model, name the standard one
         self.assertEqual(self.model("analyst"), "model: deepseek/deepseek-v4-pro#medium")
         self.assertEqual(self.model("dev"), "model: acme/coder#medium")
-        self.init(answers=AGENTIC + "\n", tools="1")                          # same family again: starts from what was chosen
+        self.init(answers=ANSWERS + "\n", tools="1")                          # same family again: starts from what was chosen
         self.assertEqual(self.model("dev"), "model: acme/coder#medium")
 
     def test_one_provider_only_and_another_model_can_still_be_named(self):
-        self.init(answers=AGENTIC + "claude, deepseek\n\ndeepseek/deepseek-v4-flash\n", tools="1")
+        self.init(answers=ANSWERS + "claude, deepseek\n\ndeepseek/deepseek-v4-flash\n", tools="1")
         self.assertEqual(self.cfg()["family"], {"opencode": ["claude"]})                    # the first one only
         self.assertEqual(self.model("analyst"), "model: anthropic/claude-opus-5-5#medium")
         self.assertEqual(self.model("dev"), "model: deepseek/deepseek-v4-flash#medium")            # typed at its level
@@ -53,7 +53,7 @@ class Models(Sandbox):
         for family in families.values():
             for model in family["examples"].values():
                 self.assertIn(model, family["models"])
-        self.init(answers=AGENTIC, tools="2")
+        self.init(answers=ANSWERS, tools="2")
         self.rico("set", "repo", "analyst", "claude", "fable")
         self.rico("update", "repo")
         self.assertEqual(self.model("analyst", "claude"), "model: fable")
@@ -75,7 +75,7 @@ class Models(Sandbox):
         self.assertEqual(self.git("status", "--short"), "")
 
     def test_a_model_per_level_and_a_tool_with_its_own_models(self):
-        self.init(answers=AGENTIC + "levels\nacme/big\nacme/small\n", tools="1,2")
+        self.init(answers=ANSWERS + "levels\nacme/big\nacme/small\n", tools="1,2")
         self.assertEqual(self.model("analyst"), "model: acme/big#medium")
         self.assertEqual(self.model("dev"), "model: acme/small#medium")
         self.assertEqual(self.model("analyst", "claude"), "model: opus")    # Claude Code is not asked: it has its models

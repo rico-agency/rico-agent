@@ -8,13 +8,13 @@ argument-hint: "[TICKET-KEY | topic]   (nothing: everything in progress)"
 
 Read-only, in the main session: no agent, no file written, nothing run in the repository except `git status --short`, `git branch --show-current` and `git log --oneline -5`. No stop and no question: this skill only reports. Answer in less than a screen.
 
-Read `.rico/PROJECT.md` (ticket key format).<!-- sdd --> The way of working is Spec Driven Development.<!-- /sdd --><!-- agentic --> The way of working is Agentic workflow.<!-- /agentic -->
+Read `.rico/PROJECT.md` (ticket key format).
 
 ## What to read
 
 - A ticket: `.rico/tickets/<KEY>/`, `.rico/qa/<KEY>/`, `.rico/pr/<KEY>.md`, `.rico/pr/<KEY>-feedback.md`.
 - A subject: `.rico/discovery/<topic>/`.
-- Nothing given: every folder of `.rico/tickets/` and `.rico/discovery/`, most recently changed first, ten at most (say how many are left out)<!-- sdd -->; also `.rico/specs/INDEX.md`<!-- /sdd -->.
+- Nothing given: every folder of `.rico/tickets/` and `.rico/discovery/`, most recently changed first, ten at most (say how many are left out).
 
 A file that does not exist means the stage was not done here; never guess what was done outside Rico's files, say "not seen here".
 
@@ -27,9 +27,6 @@ Go down this list and stop at the first stage not done: it is where the ticket s
 | Discovery | `BRIEF.md` is `decided` (`exploring`: in progress, say at which phase) |
 | Design | `UX.md` exists (say which sections: journeys, mockup, review) |
 | Epics | `EPICS.md` exists; first slicing: `STORIES.md` |
-<!-- sdd -->
-| Spec | the spec of the feature is `validated`; count the requirements `pending` and the open questions |
-<!-- /sdd -->
 | Refinement | `REFINEMENT.md` exists; count the questions still `open` |
 | Plan | `PLAN.md` has `baseline_revision` (written but not validated: say so) |
 | Readiness gate | `PLAN.md` has `readiness: ok`, or `accepted with gaps` (list them) |

@@ -2,7 +2,7 @@
 import tarfile
 import unittest
 
-from support import AGENTIC, Sandbox
+from support import ANSWERS, Sandbox
 
 
 class Switch(Sandbox):
@@ -43,7 +43,7 @@ class Switch(Sandbox):
         self.assertFalse((self.repo / ".claude/agents/rico-dev.md").exists())
 
     def test_provider_switch_reaches_every_agent(self):
-        self.init(answers=AGENTIC + "claude\n", tools="1")               # OpenCode on Anthropic models
+        self.init(answers=ANSWERS + "claude\n", tools="1")               # OpenCode on Anthropic models
         self.rico("model", "dev", "acme/coder")
         self.assertEqual(self.model("dev", "opencode"), "model: acme/coder#medium")
         out = self.rico("provider", "gemini")

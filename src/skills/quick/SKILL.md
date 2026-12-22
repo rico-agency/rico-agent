@@ -18,9 +18,6 @@ First read `.rico/PROJECT.md` (checkout, zones and their dev agent, commit forma
 - Dirty tree: list the changed files, one line each. With a branch to create, say in the same question that they would follow onto the new branch. On the right branch already, question "Uncommitted changes are here. Go on with them?": "Validate", "Stop" (the user commits or stashes first). Never stash, reset or discard anything yourself.
 - Already on a branch that fits the ticket, with a clean tree: say it in one line and go on, no question.
 
-<!-- sdd -->
-The short path is only for a change that leaves the spec true as written; a change of behavior goes to `/spec` first, and discovering one while coding sends back to the full path.
-<!-- /sdd -->
 
 If `.rico/tickets/<KEY>/PLAN.md` already exists without `quick: true`, the ticket is on the full path: say so and propose `/build <KEY>`.
 

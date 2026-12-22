@@ -1,6 +1,11 @@
 """`rico expect`: the expected tests of a ticket are locked, then the CLI checks that nobody changed them."""
+import json
+import os
+import signal
 import subprocess
 import sys
+import time
+import unittest
 
 from support import RICO, Sandbox, home_env
 
@@ -27,7 +32,80 @@ class Locked(Sandbox):
         return r.returncode, out
 
 
+    def force(self, path):
+        """What a script made to get around the lock does."""
+        path.chmod(0o644)
+
+    def deny(self):
+        return json.loads((self.repo / ".claude/settings.local.json").read_text())["permissions"].get("deny", [])
+
+
 class Expect(Locked):
+    def test_a_locked_file_cannot_be_written_and_the_ai_tool_refuses_it(self):
+        out = self.expect("lock", "PROJ-42", "test/discount_test.dart")[1]
+        self.assertIn("read-only, and Claude Code refuses to edit them", out)
+        with self.assertRaises(PermissionError):
+            self.expected.write_text("bent\n")
+        self.assertIn(f"Edit(/{self.expected.as_posix()})", self.deny())
+        self.assertIn("Bash(chmod *discount_test.dart*)", self.deny())
+        self.assertIn(f"Edit(/{self.lock.as_posix()})", self.deny())  # the lock itself too
+        ask = json.loads((self.repo / ".claude/settings.local.json").read_text())["permissions"]["ask"]
+        self.assertIn("Bash(rico expect unlock *)", ask)
+        self.assertEqual(self.git("status", "--short"), "")
+
+    def test_a_lock_is_only_changed_once_opened(self):
+        self.expect("lock", "PROJ-42", "test/discount_test.dart")
+        self.force(self.expected)
+        self.expected.write_text("bent\n")
+        code, out = self.expect("lock", "PROJ-42", "test/discount_test.dart")
+        self.assertEqual(code, 2)
+        self.assertIn("rico expect unlock PROJ-42", out)
+        self.assertEqual(self.expect("unlock", "PROJ-42")[0], 0)
+        self.assertEqual(self.deny(), [])
+        code, out = self.expect("check", "PROJ-42")
+        self.assertEqual(code, 1)
+        self.assertIn("The lock is open", out)
+        self.assertEqual(self.expect("lock", "PROJ-42", "test/discount_test.dart")[0], 0)
+        self.assertEqual(self.expect("check", "PROJ-42")[0], 0)
+
+    def test_check_closes_again_a_file_a_checkout_wrote_anew(self):
+        self.expect("lock", "PROJ-42", "test/discount_test.dart")
+        self.force(self.expected)
+        self.assertEqual(self.expect("check", "PROJ-42")[0], 0)
+        self.assertFalse(self.expected.stat().st_mode & 0o222)
+
+    def test_a_file_two_tickets_lock_opens_with_the_last_one(self):
+        self.expect("lock", "PROJ-42", "test/discount_test.dart")
+        self.expect("lock", "PROJ-43", "test/discount_test.dart")
+        self.expect("unlock", "PROJ-42")
+        self.assertFalse(self.expected.stat().st_mode & 0o222)
+        self.assertIn(f"Edit(/{self.expected.as_posix()})", self.deny())
+        self.expect("unlock", "PROJ-43")
+        self.expected.write_text("free\n")
+
+    def test_the_users_deny_rules_stay_and_uninstall_and_clean_open_the_files(self):
+        f = self.repo / ".claude/settings.local.json"
+        d = json.loads(f.read_text())
+        d["permissions"]["deny"] = ["Read(./.env)"]
+        f.write_text(json.dumps(d))
+        self.expect("lock", "PROJ-42", "test/discount_test.dart")
+        self.assertEqual(self.deny()[0], "Read(./.env)")
+        self.rico("clean", "PROJ-42", "--force", "--no-retro", "--yes")
+        self.assertEqual(self.deny(), ["Read(./.env)"])
+        self.expected.write_text("free\n")
+        self.expect("lock", "PROJ-42", "test/discount_test.dart")
+        self.rico("uninstall", "repo", stdin="y\n")
+        self.assertEqual(json.loads(f.read_text()), {"permissions": {"deny": ["Read(./.env)"]}})
+        self.expected.write_text("free again\n")
+
+    def test_without_the_rules_the_files_are_read_only_and_it_says_how_to_add_them(self):
+        (self.repo / ".claude/settings.local.json").write_text("{}")
+        out = self.expect("lock", "PROJ-42", "test/discount_test.dart")[1]
+        self.assertIn("rico guard", out)
+        self.assertEqual((self.repo / ".claude/settings.local.json").read_text(), "{}")
+        self.rico("guard", stdin="y\n")
+        self.assertIn(f"Edit(/{self.expected.as_posix()})", self.deny())  # the lock already there gets its rules
+
     def test_lock_then_check_is_green(self):
         code, out = self.expect("lock", "PROJ-42", "test/discount_test.dart")
         self.assertEqual(code, 0, out)
@@ -41,6 +119,7 @@ class Expect(Locked):
 
     def test_a_changed_file_fails_with_its_diff(self):
         self.expect("lock", "PROJ-42", "test/discount_test.dart")
+        self.force(self.expected)
         self.expected.write_text("expect(finalPrice(200), 160);\nexpect(finalPrice(50), 50);\n")  # the test bent to fit the code
         code, out = self.expect("check", "PROJ-42")
         self.assertEqual(code, 1)
@@ -50,6 +129,7 @@ class Expect(Locked):
 
     def test_a_deleted_file_fails(self):
         self.expect("lock", "PROJ-42", "test/discount_test.dart")
+        self.force(self.expected)
         self.expected.unlink()
         code, out = self.expect("check", "PROJ-42")
         self.assertEqual(code, 1)
@@ -58,6 +138,7 @@ class Expect(Locked):
     def test_a_new_lock_keeps_a_dated_history(self):
         self.expect("lock", "PROJ-42", "test/discount_test.dart")
         before = self.lock.read_text().splitlines()[0].split()[0]
+        self.assertEqual(self.expect("unlock", "PROJ-42", "--reason", "limit asked by the PO")[0], 0)
         self.expected.write_text("expect(finalPrice(200), 180);\nexpect(finalPrice(100), 100);\n")
         other = self.repo / "test/limit_test.dart"
         other.write_text("expect(finalPrice(101), 90.9);\n")
@@ -69,6 +150,7 @@ class Expect(Locked):
         self.assertRegex(text, rf"# \d{{4}}-\d\d-\d\dT\d\d:\d\dZ relock test/discount_test\.dart was {before}  reason: limit asked by the PO")
         self.assertIn("added test/limit_test.dart  reason: limit asked by the PO", text)
         self.assertEqual(self.expect("check", "PROJ-42")[0], 0)
+        self.expect("unlock", "PROJ-42")
         self.expect("lock", "PROJ-42", "test/limit_test.dart")  # a file left out of the new lock is removed, and said so
         self.assertIn("removed test/discount_test.dart was sha256:", self.lock.read_text())
         self.assertIn("relock test/discount_test.dart", self.lock.read_text())  # the older history is kept
@@ -163,6 +245,43 @@ class Selftest(Locked):
         self.assertIn("? cheat: not applicable, test_price.py is a locked test", out)
         self.assertIn("? gone: not applicable, the text to replace is not exactly once in price.py", out)
         self.assertEqual((self.repo / "test_price.py").read_text(), TESTS)
+
+    @unittest.skipIf(os.name == "nt", "a kill that leaves no time to clean up")
+    def test_a_killed_selftest_is_repaired_by_the_next_command(self):
+        code = self.repo / "price.py"
+        self.fake("limit", "price.py", "    if amount > 100:", "    if amount >= 100:")
+        slow = f'"{sys.executable}" -B -c "import time; time.sleep(0 if \'> 100\' in open(\'price.py\').read() else 60)"'
+
+        def kill():
+            p = subprocess.Popen([sys.executable, "-B", str(RICO), "expect", "selftest", "PROJ-42", "--run", slow], stdout=subprocess.DEVNULL,
+                                 env=home_env(self.home, RICO_HOME=str(self.data)), cwd=str(self.repo))
+            for _ in range(200):
+                if code.read_text() != CODE:
+                    break
+                time.sleep(0.05)
+            self.assertIn("is running", self.expect("check", "PROJ-42")[1])  # another command does not touch the code meanwhile
+            p.send_signal(signal.SIGKILL)
+            p.wait()
+            self.assertNotEqual(code.read_text(), CODE)
+
+        kill()
+        status, out = self.expect("check", "PROJ-42")
+        self.assertEqual(status, 0, out)
+        self.assertIn("is back as it was", out)
+        self.assertEqual(code.read_text(), CODE)
+        kill()
+        code.write_text("my work\n")  # changed since: the user's, never overwritten
+        status, out = self.expect("check", "PROJ-42")
+        self.assertEqual(status, 2)
+        self.assertIn("the file changed since", out)
+        self.assertEqual(code.read_text(), "my work\n")
+
+    def test_the_line_endings_of_the_code_are_kept(self):
+        code = CODE.replace("\n", "\r\n").encode()
+        (self.repo / "price.py").write_bytes(code)
+        self.fake("limit", "price.py", "    if amount > 100:\n-         return amount * 0.9", "    if amount >= 100:\n+         return amount * 0.9")
+        self.assertEqual(self.selftest()[0], 0)
+        self.assertEqual((self.repo / "price.py").read_bytes(), code)
 
     def test_the_tests_must_pass_on_the_code_first(self):
         self.fake("limit", "price.py", "    if amount > 100:", "    if amount >= 100:")

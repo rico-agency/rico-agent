@@ -58,8 +58,6 @@ class Agents(Sandbox):
         self.rico("update")
         self.assertEqual(installed(), everything)
         self.assertNotIn("generic_agents", self.cfg())
-        self.rico("mode", "sdd", stdin="\n")
-        self.assertEqual(installed(), everything - {"dev-assistant"})  # the one agent Spec Driven Development leaves out
 
     def test_extension_files_are_created_and_read(self):
         self.init(tools="2")
