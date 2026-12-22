@@ -38,8 +38,8 @@ Then the commands of Rico, one line each, grouped by moment of the work, in this
 | Before the code | `/design <topic>` | Describe journeys and screens, read a mockup, or review what was built. |
 | Before the code | `/epics <topic>` | Cut a big subject into epics, then into stories. |
 | Before the code | `/refinement <ticket>` | Clarify a ticket and slice it before planning. |
-| Code | `/quick <ticket or sentence>` | Do a small fix fast; switches to the full path if it grows. |
-| Code | `/build <ticket>` | Do a ticket from start to finish. |
+| Code | `/quick <ticket or sentence>` | Do a small fix fast; switches to the full path if it grows. Add `auto` to run without a question until the pull request is ready. |
+| Code | `/build <ticket>` | Do a ticket from start to finish. Add `auto` to run without a question between the validated plan and tests and the pull request ready. |
 | Code | `/plan <ticket>` | Only the analysis and the plan. |
 | Code | `/do <ticket>` | Code a validated plan, step by step, in one go, or yourself with a guide. |
 | Check and deliver | `/review` | Review a diff, a branch or a pull request. |

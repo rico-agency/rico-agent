@@ -66,7 +66,7 @@ More: [Lock the expected tests](docs/cli.md#lock-the-expected-tests).
 
 | Command | Use it to |
 |---|---|
-| `/rico-build <ticket>` | Do a ticket from start to finish. |
+| `/rico-build <ticket>` | Do a ticket from start to finish. Add `auto`, here or to `/rico-quick`, and it runs alone from the validated plan to the pull request ready to send. |
 | `/rico-quick <ticket or sentence>` | Do a small fix fast. Rico switches to the full path if it grows. |
 | `/rico-review` | Review a diff, a branch or a pull request. |
 | `/rico-pr` | Write the pull request and, on your yes, push and open it; then handle its comments. On someone else's pull request: review it. |

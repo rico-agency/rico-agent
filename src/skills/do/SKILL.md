@@ -9,7 +9,7 @@ argument-hint: "<TICKET-KEY> [step|auto|me] [step number]"
 **Who codes**: `step`, `auto` or `me` as argument. If not specified, ask at launch, in one question:
 
 - "The agent codes, step by step": you validate each step and each commit.
-- "The agent codes, autonomous": you validate the plan, then the code runs on its own.
+- "The agent codes, autonomous": you validate the plan, then the code runs on its own; inside `/build`, up to the pull request ready to send.
 - "I code myself": you are guided step by step and your work is checked.
 
 The choice can change along the way, for one step ("I'll code that one") or for the rest ("switch to auto", "take back control", "I'll code the rest").
@@ -97,6 +97,7 @@ After the plan validation (always asked): chain the remaining steps without prev
 - Same checks at each step, one local commit per step, `done (<short sha>)` in `PLAN.md`.
 - Stop and come back to the user at the first red test after a fix, at a locked test changed (`rico expect check` exits 1), at the first file outside the plan, at an open question that affects the step, or at any question from an agent.
 - Never push. Return the list of commits, what was not checked and the doubtful points.
+- Inside `/build`, the mode holds after the code: the review, its fixes, the selftest and the draft of the PR follow without a question, as its section 3 bis says.
 
 ### A locked test changed
 

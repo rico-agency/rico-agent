@@ -1,14 +1,14 @@
 ---
 name: quick
-description: Short path for a small ticket — a bug fix, a wording, a small adjustment with a clear criterion: a short plan, the code in one go, the review, then the PR, with two stops instead of ten. The analyst first says whether the ticket really is small; otherwise it goes to the full build. Use when the user runs /quick, asks for a quick fix, or when a ticket is obviously small.
-argument-hint: "<TICKET-KEY | fix in a sentence>"
+description: Short path for a small ticket — a bug fix, a wording, a small adjustment with a clear criterion: a short plan, the code in one go, the review, then the PR, with two stops instead of ten; with `auto`, one stop on the plan, then no question until the pull request is ready to send. The analyst first says whether the ticket really is small; otherwise it goes to the full build. Use when the user runs /quick, asks for a quick fix, or when a ticket is obviously small.
+argument-hint: "<TICKET-KEY | fix in a sentence> [auto]"
 ---
 
 # Quick
 
 **Stops**: each stop asks a single question with always the same base options — "Validate", "Correct" (the user says what), "Stop" — at most one option specific to the stop, and always a free "Other" field. Agents cannot ask questions: they write them at the top of their output, the main session asks, then reruns the **same** agent (same session).
 
-Short does not mean unchecked: the plan and the commit are still validated by the user, the review still runs, and nothing is pushed or published without "Validate". What is dropped is everything a small change does not need: refinement, traceability table, readiness gate, step-by-step previews, guided walkthrough.
+Short does not mean unchecked: the plan and the commit are still validated by the user, the review still runs, and nothing is pushed or published without "Validate". What is dropped is everything a small change does not need: refinement, traceability table, readiness gate, step-by-step previews, guided walkthrough. In autonomous mode (below), validating the plan also validates the commit.
 
 First read `.rico/PROJECT.md` (checkout, zones and their dev agent, commit format, check commands). Without a ticket key, use a short kebab-case name as `<KEY>` for the files.
 
@@ -47,6 +47,16 @@ Run `reviewer` on `git diff <baseline_revision>` (uncommitted work included), wi
 **Stop 2**: show the diff summary (`path:line`), the checks done and not done, the review (findings fixed, findings left, blind spots), its "To read yourself" list, or that no file is sensitive, and the full commit message in the sheet's format with the files. Question "Commit?": "Validate" (commit; `done (<short sha>)` on the steps of `PLAN.md`), "Correct" (the code: rerun the same agent; or the message), "Stop" (nothing committed), plus "See the diff" (each file in a `diff` block, one sentence per hunk, then the same question).
 
 One commit for the ticket, unless the plan says otherwise.
+
+## Autonomous mode
+
+`auto` as the last argument, or asked by the user at Stop 1 ("validate, and go on alone"). The branch question, "not quick" and Stop 1 are asked as usual. Then no question until the end, except for a blocker, and nothing is pushed:
+
+- Step 2 as it is. "Back to the full path" is a blocker: its question is asked.
+- Step 3: the review and its fixes as they are. Then, instead of Stop 2: when the checks are green and no `confirmed` finding is left, commit with the message in the sheet's format; otherwise Stop 2 as it is.
+- If the `.rico/templates/PR.md` template is validated, run `publisher` in "drafting" phase as step D2 of the `pr` skill says, without its question; the text stays in `.rico/pr/<KEY>.md`. Otherwise do not draft: the conventions are the user's to validate.
+
+**Final stop**, instead of step 4: show the commit (sha, message, files), the diff summary (`path:line`), the review (findings fixed, findings left and why, blind spots), its "To read yourself" list, or that no file is sensitive, what was not checked, and the title and description drafted, if any. Question "The fix is committed. Send the pull request?": "Validate" (the description is validated: run the `pr` skill from its push, step D3, or from its start when nothing was drafted; the push and the creation each still ask), "Correct" (the code: rerun the same agent, then the same `reviewer`, in a new commit; or the description, by the same `publisher`; then the same question), "Stop" (nothing is sent; the commit stays), plus "See the diff" (each file in a `diff` block, one sentence per hunk, then the same question).
 
 ## 4. Next
 

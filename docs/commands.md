@@ -5,7 +5,7 @@ You type these commands in your AI tool, in the repository where you ran `rico i
 Three things are true for all of them:
 
 - **A command stops and asks.** At each stop you get "Validate", "Correct" or "Stop", and you can always type your own answer.
-- **Nothing is public without your yes.** No commit, push, pull request or comment happens on its own. `rico guard` makes the AI tool itself ask before a push or a pull request, where it has such a rule ([details](cli.md#ask-before-a-push)).
+- **Nothing is public without your yes.** No push, pull request or comment happens on its own, and no commit either, except the local commits of [`auto`](#let-it-run-alone-auto), which you ask for. `rico guard` makes the AI tool itself ask before a push or a pull request, where it has such a rule ([details](cli.md#ask-before-a-push)).
 - **You can leave and come back.** The work is saved in files. `/rico-status` tells you where you are.
 
 Lost? `/rico-help` says what to do now and lists the commands. Ask it a question too: `/rico-help how do I review a pull request?`.
@@ -22,10 +22,10 @@ The full path, from the ticket to the pull request. The agents write, the `rico`
 
 0. **Estimate.** Before any agent runs, Rico sizes the ticket from its text and a quick look at what it touches, then proposes a path (`/rico-quick` for a small one, the full plan, or a refinement first for a big or vague one) and the effort the agents will work with. **Stop: you choose.**
 1. **Analysis and plan.** The analyst reads the ticket and the code, then writes the plan: small steps, one commit each. The reviewer, who did not write it, checks it point by point: every rule has a step, the order holds, the architecture decisions are respected, the tests are planned. **Stop: you validate the plan, with that verdict in front of you.**
-2. **Expected tests, if you want them.** Before any code, the qa agent writes the tests that say what the code must do, its scenarios grouped by criterion, each in three short lines: given a cart of 200 €, when I check out, then I pay 180 €. It also asks what a right screen does not show: what must be saved, and who must not have access. The reviewer checks that no rule, limit or error case is missing and that the tests fail without the code. **Stop: you validate the scenarios**, by their number ("fix 2: it is 5.90 €"). Rico commits the tests and locks them with `rico expect lock`: the files become read-only, and Claude Code refuses to edit them. While coding, `rico expect check` runs before each commit: if a locked test changed, Rico stops and shows you the diff, and only you can accept it. After the review, the qa agent writes plausible mistakes and `rico expect selftest` puts each one in the code: a mistake the tests let through is a missing test, which you can add.
+2. **Expected tests, if you want them.** Before any code, the qa agent writes the tests that say what the code must do, its scenarios grouped by criterion, each in three short lines: given a cart of 200 €, when I check out, then I pay 180 €. It also asks what a right screen does not show: what must be saved, and who must not have access. The reviewer checks that no rule, limit or error case is missing and that the tests fail without the code. **Stop: you validate the scenarios**, by their number ("fix 2: it is 5.90 €"). Rico commits the tests and locks them with `rico expect lock`: the files become read-only, and the AI tools that have a rule for it refuse to edit them. While coding, `rico expect check` runs before each commit: if a locked test changed, Rico stops and shows you the diff, and only you can accept it. After the review, the qa agent writes plausible mistakes and `rico expect selftest` puts each one in the code: a mistake the tests let through is a missing test, which you can add.
 3. **Code.** You choose how:
    - `step`: one step at a time. **Stop after each step: you validate the commit.**
-   - `auto`: all the steps in a row, with local commits. It stops at the first problem and never pushes.
+   - `auto`: all the steps in a row, with local commits, then the rest without a question, up to the pull request ready to send ([details](#let-it-run-alone-auto)). It stops at the first problem and never pushes.
    - `me`: you write the code and an assistant guides you and checks your diff.
 4. **Review.** The reviewer reads everything that changed. Problems are fixed, then reviewed again, until nothing is left. It also sorts the files by risk: at most five to read yourself, because a mistake there costs much and does not show on the screen (money, data saved, access, what leaves, what cannot be undone), each with the question to ask while reading. The guided walk through the files starts with them.
 5. **Then, each one offered:** a guided walk through the changed files, acceptance testing, the pull request.
@@ -42,6 +42,19 @@ The short path, for a small fix.
 4. **Stop: you validate the commit**, with the sensitive files to read yourself, if any. The pull request is offered.
 
 If the fix grows (a file outside the plan, a second part of the code, a behavior nobody described), Rico says so and sends you to `/rico-build`.
+
+### Let it run alone: `auto`
+
+Add `auto` at the end of either command: `/rico-build PROJ-42 auto`, `/rico-quick PROJ-42 auto`.
+
+- **You decide at the start.** The path, the plan and, in `/rico-build`, the scenarios of the expected tests.
+- **Then Rico goes on without a question.** The code with its local commits, the review, the fixes that have one clear answer (two rounds at most), the mutants, the draft of the pull request.
+- **It stops for a problem only.** A test still red after a fix, a locked test that changed, a file outside the plan, a behavior nobody described. You answer, and it goes on.
+- **You decide at the end.** Rico shows what was done, what is left, what was not checked and the files to read yourself. Nothing is pushed before your yes.
+
+What it never does alone: unlock a test, choose a business rule, push. The guided walk and the acceptance testing are not run: they are offered at the end. What the review could not fix on its own, and the mutants the tests missed, are listed there too, not hidden.
+
+Your AI tool may still ask its own permission questions, to run a command or to edit a file: they come from its settings, not from Rico.
 
 ### `/rico-plan <ticket>` and `/rico-do <ticket>`
 

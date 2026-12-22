@@ -66,7 +66,7 @@ Pour aller plus loin : [Verrouiller les tests attendus](https://rico-agent.com/f
 
 | Commande | Elle sert à |
 |---|---|
-| `/rico-build <ticket>` | Traiter un ticket du début à la fin. |
+| `/rico-build <ticket>` | Traiter un ticket du début à la fin. Ajoutez `auto`, ici ou à `/rico-quick`, et il avance seul du plan validé à la pull request prête à envoyer. |
 | `/rico-quick <ticket or sentence>` | Faire vite une petite correction. Rico passe au parcours complet si elle grossit. |
 | `/rico-review` | Relire un diff, une branche ou une pull request. |
 | `/rico-pr` | Rédiger la pull request puis, avec votre accord, la pousser et l'ouvrir ; ensuite, traiter ses commentaires. Sur la pull request de quelqu'un d'autre : la relire. |
