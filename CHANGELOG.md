@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-22
 
-Run `rico guard` once in each project: it adds the rule that asks you before the lock of the expected tests is opened.
+The expected tests are really locked, the review names the files to read yourself, and Spec Driven Development is gone. To get it: `npm update -g rico-agent`, then in each project `rico update`, and `rico guard` once: it adds the rule that asks you before the lock of the expected tests is opened.
 
 ### Added
 
