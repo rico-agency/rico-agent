@@ -45,6 +45,21 @@ Ouvrez votre outil d'IA dans le projet et tapez :
 
 Un ticket peut être une clé de votre outil de tickets (Jira, Linear, GitHub issues…) ou une phrase.
 
+## Qui fait quoi
+
+Les agents écrivent, la commande `rico` vérifie, vous décidez. Voici `/rico-build` avec les tests attendus, qui sont facultatifs. Les **mutants** sont de fausses erreurs que les tests doivent attraper :
+
+<p align="center"><img src="assets/workflow.fr.svg" alt="Vous, les agents et la commande rico, du plan à la pull request" width="720"></p>
+
+<details>
+<summary>Ce que fait la commande, du verrou au selftest</summary>
+
+<p align="center"><img src="assets/expected-tests.fr.svg" alt="De rico expect lock à rico expect selftest : ce que fait la commande" width="720"></p>
+
+</details>
+
+Pour aller plus loin : [Verrouiller les tests attendus](https://rico-agent.com/fr/docs/cli/#verrouiller-les-tests-attendus).
+
 ## Les commandes
 
 **Au quotidien**

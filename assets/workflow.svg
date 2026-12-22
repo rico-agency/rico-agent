@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 814" width="720" height="814" role="img" aria-labelledby="title desc">
+  <title id="title">Who does what in /rico-build</title>
+  <desc id="desc">Three columns: you, the agents, the rico command. The agents write the plan, the tests, the code and the review. The command locks the tests, compares them before each commit and puts fake mistakes in the code. You validate the plan and the scenarios, decide when a locked test changed, read the sensitive files and validate the pull request.</desc>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle; fill: #24262b }
+    .bg { fill: #ffffff; stroke: #dcdde2 } .t { font-size: 14px; font-weight: 600 } .s { font-size: 12px; fill: #5c606b } .h { font-size: 15px; font-weight: 700 }
+    .l { text-anchor: start } .r { text-anchor: end } .n { font-size: 12px; fill: #5c606b }
+    .box { fill: #f3f3f5; stroke: #b9bcc6 } .you { fill: #fff3d1; stroke: #d9a521 } .cli { fill: #ecebfd; stroke: #8f88dc } .warn { fill: #fdeae2; stroke: #d98a66 }
+    .group { fill: none; stroke: #8f88dc; stroke-dasharray: 5 4 } .a { fill: none; stroke: #7b7f8b; stroke-width: 1.4 } .tip { fill: #7b7f8b }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #eceef3 } .bg { fill: #0f1117; stroke: #2a2d38 } .s, .n { fill: #a4a8b5 }
+      .box { fill: #1b1e27; stroke: #474c5b } .you { fill: #3a2f12; stroke: #d9a521 } .cli { fill: #25224a; stroke: #7d75d6 } .warn { fill: #43261a; stroke: #d98a66 }
+      .a { stroke: #9297a5 } .tip { fill: #9297a5 }
+    }
+  </style>
+  <defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="tip" d="M0 0 8 4 0 8z"/></marker></defs>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="813" rx="12"/>
+  <text class="h" x="130" y="38">You</text>
+  <text class="h" x="360" y="38">The agents</text>
+  <text class="h" x="590" y="38">The rico command</text>
+  <rect class="box" x="260" y="62" width="200" height="56" rx="8"/><text class="t" x="360" y="86">Plan</text><text class="s" x="360" y="105">analyst, reviewer</text>
+  <rect class="you" x="30" y="62" width="200" height="56" rx="8"/><text class="t" x="130" y="86">Validate the plan</text><text class="s" x="130" y="105">or correct it</text>
+  <path class="a" d="M260 90H234" marker-end="url(#tip)"/>
+  <path class="a" d="M130 118v14H360V142" marker-end="url(#tip)"/>
+  <rect class="box" x="260" y="146" width="200" height="56" rx="8"/><text class="t" x="360" y="170">Expected tests</text><text class="s" x="360" y="189">qa, reviewer</text>
+  <rect class="you" x="30" y="146" width="200" height="56" rx="8"/><text class="t" x="130" y="170">Validate the scenarios</text><text class="s" x="130" y="189">or correct them</text>
+  <path class="a" d="M260 174H234" marker-end="url(#tip)"/>
+  <path class="a" d="M130 202V258H486" marker-end="url(#tip)"/>
+  <rect class="cli" x="490" y="230" width="200" height="56" rx="8"/><text class="t" x="590" y="254">expect lock</text><text class="s" x="590" y="273">read-only files, fingerprints</text>
+  <path class="a" d="M590 286v14H360V310" marker-end="url(#tip)"/>
+  <rect class="box" x="260" y="314" width="200" height="56" rx="8"/><text class="t" x="360" y="338">Code one step</text><text class="s" x="360" y="357">dev</text>
+  <rect class="cli" x="490" y="314" width="200" height="56" rx="8"/><text class="t" x="590" y="338">expect check</text><text class="s" x="590" y="357">before each commit</text>
+  <path class="a" d="M460 342H486" marker-end="url(#tip)"/>
+  <rect class="you" x="30" y="398" width="200" height="56" rx="8"/><text class="t" x="130" y="422">Decide</text><text class="s" x="130" y="441">a locked test changed</text>
+  <path class="a" d="M550 370V426H234" marker-end="url(#tip)"/>
+  <text class="n" x="390" y="418">changed</text>
+  <path class="a" d="M130 398V342H256" marker-end="url(#tip)"/>
+  <text class="n" x="190" y="334">resume</text>
+  <path class="a" d="M640 370V468H360V478" marker-end="url(#tip)"/>
+  <text class="n" x="500" y="460">unchanged: next step, then review</text>
+  <rect class="box" x="260" y="482" width="200" height="56" rx="8"/><text class="t" x="360" y="506">Review</text><text class="s" x="360" y="525">reviewer</text>
+  <rect class="cli" x="490" y="482" width="200" height="56" rx="8"/><text class="t" x="590" y="506">expect check</text><text class="s" x="590" y="525">once more</text>
+  <path class="a" d="M460 510H486" marker-end="url(#tip)"/>
+  <path class="a" d="M590 538v14H360V562" marker-end="url(#tip)"/>
+  <rect class="box" x="260" y="566" width="200" height="56" rx="8"/><text class="t" x="360" y="590">Writes the mutants</text><text class="s" x="360" y="609">qa: plausible mistakes</text>
+  <rect class="cli" x="490" y="566" width="200" height="56" rx="8"/><text class="t" x="590" y="590">expect selftest</text><text class="s" x="590" y="609">do the tests catch them?</text>
+  <path class="a" d="M460 594H486" marker-end="url(#tip)"/>
+  <path class="a" d="M590 622v14H360V646" marker-end="url(#tip)"/>
+  <rect class="box" x="260" y="650" width="200" height="56" rx="8"/><text class="t" x="360" y="674">Guided walk</text><text class="s" x="360" y="693">sensitive files first</text>
+  <rect class="you" x="30" y="650" width="200" height="56" rx="8"/><text class="t" x="130" y="674">Read the sensitive files</text><text class="s" x="130" y="693">five at most</text>
+  <path class="a" d="M260 678H234" marker-end="url(#tip)"/>
+  <path class="a" d="M130 706v14H360V730" marker-end="url(#tip)"/>
+  <rect class="box" x="260" y="734" width="200" height="56" rx="8"/><text class="t" x="360" y="758">Pull request</text><text class="s" x="360" y="777">publisher</text>
+  <rect class="you" x="30" y="734" width="200" height="56" rx="8"/><text class="t" x="130" y="758">Validate the pull request</text><text class="s" x="130" y="777">then it is sent</text>
+  <path class="a" d="M260 762H234" marker-end="url(#tip)"/>
+</svg>

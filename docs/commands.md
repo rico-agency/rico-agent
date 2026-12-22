@@ -16,7 +16,9 @@ A `<ticket>` is a key from your ticket tool (`PROJ-123`) or a sentence.
 
 ### `/rico-build <ticket>`
 
-The full path, from the ticket to the pull request.
+The full path, from the ticket to the pull request. The agents write, the `rico` command checks, you decide:
+
+<p align="center"><img src="../assets/workflow.svg" alt="You, the agents and the rico command, from the plan to the pull request" width="720"></p>
 
 0. **Estimate.** Before any agent runs, Rico sizes the ticket from its text and a quick look at what it touches, then proposes a path (`/rico-quick` for a small one, the full plan, or a refinement first for a big or vague one) and the effort the agents will work with. **Stop: you choose.**
 1. **Analysis and plan.** The analyst reads the ticket and the code, then writes the plan: small steps, one commit each. The reviewer, who did not write it, checks it point by point: every rule has a step, the order holds, the architecture decisions are respected, the tests are planned. **Stop: you validate the plan, with that verdict in front of you.**

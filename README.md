@@ -45,6 +45,21 @@ Open your AI tool in the project and type:
 
 A ticket can be a key from your ticket tool (Jira, Linear, GitHub issues…) or a sentence.
 
+## Who does what
+
+The agents write, the `rico` command checks, you decide. Here is `/rico-build` with the expected tests, which are optional. The **mutants** are fake mistakes that the tests must catch:
+
+<p align="center"><img src="assets/workflow.svg" alt="You, the agents and the rico command, from the plan to the pull request" width="720"></p>
+
+<details>
+<summary>What the command does, from the lock to the selftest</summary>
+
+<p align="center"><img src="assets/expected-tests.svg" alt="From rico expect lock to rico expect selftest: what the command does" width="720"></p>
+
+</details>
+
+More: [Lock the expected tests](docs/cli.md#lock-the-expected-tests).
+
 ## The commands
 
 **Every day**

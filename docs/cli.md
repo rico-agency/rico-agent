@@ -115,6 +115,8 @@ rico expect check PROJ-42
 
 Tests written before the code say what the code must do. A model that cannot make one pass may change the test instead of the code. `rico expect lock` keeps a fingerprint of each file you name in `.rico/tickets/<KEY>/EXPECT.lock`, outside git, and `rico expect check` compares the files with it. The CLI checks, not an agent.
 
+<p align="center"><img src="../assets/expected-tests.svg" alt="From rico expect lock to rico expect selftest: what the command does" width="720"></p>
+
 - `check` exits 0 and says "Unchanged" when every file matches. It exits 1 and names each file changed or missing, with its diff: against the locked version when the files were committed at lock time, otherwise against the last commit. It exits 2 when there is no lock or the key is invalid.
 - Name the files the tests depend on too: fixtures, mocks, test configuration, reference images.
 - A path outside the repository, a folder or a missing file is refused, and nothing is written.
@@ -147,7 +149,7 @@ While the lock is open, `check` exits 1. `rico clean`, once the ticket is merged
 
 ### Do the tests catch mistakes?
 
-A locked test can still miss a mistake. Once the code makes the tests pass, `rico expect selftest` puts fake mistakes in the code, one at a time, and runs the tests: each must make them fail.
+A locked test can still miss a mistake. Once the code makes the tests pass, `rico expect selftest` puts fake mistakes in the code, one at a time, and runs the tests: each must make them fail. These fakes are what mutation testing calls **mutants**: a mutant the tests let through shows a missing test.
 
 Each fake is a file of `.rico/tickets/<KEY>/fakes/`, named after the mistake it makes:
 
@@ -167,6 +169,19 @@ rico expect selftest PROJ-42 --run "flutter test test/discount_test.dart"
 - A selftest killed in the middle (closed terminal, power cut) leaves a mistake in the code. The original is copied in the ticket folder first: the next `rico expect` command puts it back and says so. If you changed the file in between, it touches nothing and shows you both.
 - `--timeout <minutes>` (10 by default) bounds each run; a run out of time is not judged.
 - Exit 0 when every fake is caught, 1 otherwise. At the end, `git status` and the lock must be as they were.
+
+### The ideas behind it
+
+None of these is new. Rico puts them together for a case where the one who writes the code may also be tempted to change the tests.
+
+| Known as | In Rico |
+|---|---|
+| Scenarios in "given, when, then" (behavior-driven development, BDD) | the qa agent writes them from the ticket, and you validate them |
+| Tests before the code (test-driven development, TDD) | the expected tests, which must fail first |
+| Fingerprints of files | `rico expect lock` and `rico expect check` |
+| Mutants (mutation testing) | the fakes, and `rico expect selftest` |
+
+A mutation testing tool (Stryker, PIT…) makes many mutants on its own, from small changes of the code: `>` becomes `>=`. In Rico, the qa agent writes a few for the ticket, close to its rules: "the discount also applies under 100 €". So a good result speaks for these mistakes, not for every possible one. If your project already has such a tool, keep it: the two complete each other.
 
 ## Add your own rules
 

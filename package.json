@@ -16,6 +16,8 @@
     "templates",
     "assets/logo.svg",
     "assets/roles.svg",
+    "assets/workflow.svg",
+    "assets/expected-tests.svg",
     "CHANGELOG.md"
   ],
   "scripts": {
