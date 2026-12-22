@@ -126,14 +126,21 @@ Tests written before the code say what the code must do. A model that cannot mak
 
 ### What stops the AI
 
-| | Claude Code | Other AI tools |
-|---|---|---|
-| Writing into the file: a redirection, a script that opens it | the file is read-only | the file is read-only |
-| The edit tools, and `sed -i`, which put a new file in its place | refused by a rule | not always stopped: `check` sees it |
-| `chmod`, `rm`, `mv` on the file | refused by a rule | not stopped: `check` sees it |
-| `rico expect unlock` | the tool asks you | the tool asks you |
+| | Claude Code | OpenCode | Antigravity | Codex |
+|---|---|---|---|---|
+| Writing into the file: a redirection, a script that opens it | read-only file | read-only file | read-only file | read-only file |
+| The edit tools, which put a new file in its place | refused by a rule | refused by a rule | refused by a rule | not always stopped |
+| `sed -i` on the file | refused by a rule | refused by a rule | not stopped | not stopped |
+| `chmod`, `rm`, `mv` on the file | refused by a rule | refused by a rule | not stopped | not stopped |
+| `rico expect unlock` | the tool asks you | the tool asks you | the tool asks you | the tool asks you |
 
-The rules of Claude Code follow its documentation; they were not checked against a real run yet. They come with `rico guard` (or the same question of `rico install`): they are added at each lock, for these files only, and removed at the unlock. Without them, the files are only read-only. A project installed before this version runs `rico guard` once.
+What is not stopped is still seen: `rico expect check` shows it before the commit.
+
+- **Where the rules are**: with those of `rico guard`, or for OpenCode in `.opencode/opencode.json` of the project, hidden from git. Rico adds them at each lock, for these files only, and removes them at the unlock.
+- **They need `rico guard`** (or the same question of `rico install`). Without it, the files are only read-only. A project installed before this version runs it once.
+- **OpenCode**: open it at the root of the repository. Its rules name a file by its path from the folder it is opened in.
+- **Tried for real**: OpenCode 2.3.0 refused to edit a locked test, even with `--auto`. The rules of Claude Code and Antigravity follow their documentation; they were not checked against a real run yet.
+- **Codex** has no rule for one file that Rico could add without changing your `config.toml`.
 
 It is a lock, not a vault. The AI runs with your rights: a script made to get around it (rights changed, then file rewritten) still can. That is what `rico expect check` is for: it compares the fingerprints before each commit and shows the diff.
 

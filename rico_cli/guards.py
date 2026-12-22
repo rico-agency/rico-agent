@@ -239,47 +239,104 @@ def apply(cfg, e):
     return added
 
 
-def lock_rules(cfg):
-    """What Claude Code refuses while tests are locked: editing them (its edit tools, `sed`, a redirection), and the
-    commands that would make them writable, delete or replace them. The lock itself is refused too. A script that opens
-    the file is stopped by the file being read-only, not by a rule."""
-    def edit(path):  # `//…`: an absolute path in Claude Code's rules; the marks of a pattern are taken as they are
-        return "Edit(/" + re.sub(r"([\\*?\[\]])", r"\\\1", Path(path).as_posix()) + ")"
-    out, home = [], DATA / cfg["project"] / "tickets"
-    for key, files in sorted(cfg.get("locks", {}).items()):
-        for f in files:
-            out += [edit(f)] + [f"Bash({c} *{Path(f).name}*)" for c in ("chmod", "rm", "mv")]
-        out += [edit((home / key).resolve() / "EXPECT.lock"), edit(Path(cfg["repo"]) / ".rico/tickets" / key / "EXPECT.lock")]
-    return list(dict.fromkeys(out))
+# OpenCode names a file of the project by its path from the folder it is opened in, so a rule in its global settings would
+# also close the file of that name in every other project: its lock rules go in the settings of the project
+LOCK_FILE = {"opencode": ".opencode/opencode.json"}
+LOCK_FORMATS = ("claude", "antigravity", "map", "array")  # Codex has no rule for one file: read-only, then `rico expect check`
+
+
+def lock_rules(cfg, fmt):
+    """What an AI tool refuses while tests are locked, in its format, as (key path, [items]) pairs: editing them, and the
+    commands that would make them writable, delete or replace them (not in Antigravity, whose command rules match a
+    beginning, not a file name). The lock itself is refused too. A script that opens the file is stopped by the file
+    being read-only, not by a rule."""
+    repo, home = Path(cfg["repo"]), DATA / cfg["project"] / "tickets"
+    files, own = [], []
+    for key, paths in sorted(cfg.get("locks", {}).items()):
+        files += [Path(p) for p in paths]
+        own += [(home / key).resolve() / "EXPECT.lock", repo / ".rico/tickets" / key / "EXPECT.lock"]
+    closed, names = list(dict.fromkeys(files + own)), list(dict.fromkeys(p.name for p in files))
+    shell = [f"{c} *{n}*" for n in names for c in ("chmod", "rm", "mv")]
+    if fmt == "claude":  # `//…`: an absolute path in Claude Code's rules; the marks of a pattern are taken as they are
+        edit = ["Edit(/" + re.sub(r"([\\*?\[\]])", r"\\\1", p.as_posix()) + ")" for p in closed]
+        return [(["permissions", "deny"], edit + [f"Bash({c})" for c in shell])]
+    if fmt == "antigravity":
+        return [(["permissions", "deny"], [f"write_file({p.as_posix()})" for p in closed])]
+    inside = [p.relative_to(repo).as_posix() if repo in p.parents else p.as_posix() for p in closed]
+    shell += [f"sed -i *{n}*" for n in names]  # Claude Code counts it as an edit, OpenCode as a command
+    if fmt == "map":
+        return [(["permission", "edit"], [(p, "deny") for p in inside]), (["permission", "bash"], [(c, "deny") for c in shell])]
+    if fmt == "array":
+        return [(["permissions"], [{"action": "edit", "resource": p, "effect": "deny"} for p in inside]
+                 + [{"action": "shell", "resource": c, "effect": "deny"} for c in shell])]
+    raise ValueError(fmt)
 
 
 def sync_locks(cfg):
-    """Make Claude Code's rules follow the locks. Only where the user accepted `rico guard`'s rules, the one that asks
-    before an unlock among them. Returns True when Claude Code holds the locks, None when the project does not use it."""
-    if "claude" not in cfg["harnesses"]:
-        return None
-    r = next((r for r in cfg.get("guards", []) if r["tool"] == "claude"), None)
-    f = Path(r["file"]) if r else None
-    d = _json(f) if f and f.exists() else None
-    if not isinstance(d, dict) or not _plain_json(f) or "Bash(rico expect unlock)" not in (_at(d, ["permissions", "ask"]) or []):
+    """Make the rules of the AI tools follow the locks. Only where the user accepted `rico guard`'s rules, the one that
+    asks before an unlock among them. Returns the labels of the tools that hold the locks, and of those that could once
+    `rico guard` has run."""
+    held, could = [], []
+    for h in cfg["harnesses"]:
+        g = next((r for r in cfg.get("guards", []) if r["tool"] == h and not r.get("lock_file")), None)
+        if not (g or TOOLS[h].get("guard", {}).get("format") in ("claude", "antigravity", "opencode")):
+            continue
+        if g and g["fmt"] not in LOCK_FORMATS:
+            continue
+        d = _json(Path(g["file"])) if g and Path(g["file"]).exists() else None
+        if not isinstance(d, dict) or any(_missing(d, path, [x for x in items if "rico expect unlock" in str(x)])
+                                          for path, items in wanted(g["fmt"], [])):
+            could.append(TOOLS[h]["label"])
+        elif _write_locks(cfg, h, g):
+            held.append(TOOLS[h]["label"])
+    return held, could
+
+
+def _write_locks(cfg, h, g):
+    """Write the lock rules of one AI tool, after the user's: they come last, where OpenCode reads the one that wins."""
+    r, repo = g, Path(cfg["repo"])
+    if h in LOCK_FILE:
+        f = repo / LOCK_FILE[h]
+        r = next((x for x in cfg["guards"] if x["file"] == str(f)), None)
+        if not r and not cfg.get("locks"):
+            return True
+        if tracked(repo, f) or foreign_link(f.parent):  # a change there would show in git, or in other projects
+            return False
+        r = r or {"tool": h, "file": str(f), "fmt": g["fmt"], "own": False, "created": not f.exists(), "rules": [], "lock_file": True}
+    f = Path(r["file"])
+    d = _json(f) if f.exists() else {}
+    if not isinstance(d, dict) or f.exists() and not _plain_json(f):
         return False
-    path, want = ["permissions", "deny"], lock_rules(cfg)
-    ours = next((x for x in r["rules"] if x.get("locks")), None)
-    had = ours["items"] if ours else []
-    box = _at(d, path)
-    if box is not None and not isinstance(box, list):
-        return False
-    users = [x for x in box or [] if x not in had]
-    new = [x for x in want if x not in users]
-    if users + new != (box or []):
-        backup(cfg, f)
-        if users + new:
-            _at(d, path, create=True, leaf=[])[:] = users + new
+    before, rules = json.dumps(d), [x for x in r["rules"] if not x.get("locks")]
+    for path, want in lock_rules(cfg, r["fmt"]):
+        maps = r["fmt"] == "map"
+        had = next((x["items"] for x in r["rules"] if x.get("locks") and x["path"] == path), [])
+        box = _at(d, path, create=True, leaf={} if maps else [])
+        if not isinstance(box, dict if maps else list):
+            return False
+        if maps:
+            for k, v in had:
+                if box.get(k) == v:
+                    del box[k]
+            new = [(k, v) for k, v in want if k not in box]
+            box.update(new)
         else:
-            d["permissions"]["deny"] = []
-            _prune(d, path)
+            box[:] = [x for x in box if x not in had]
+            new = [x for x in want if x not in box]
+            box.extend(new)
+        if new:
+            rules.append({"path": path, "items": [list(x) if maps else x for x in new], "locks": True})
+        _prune(d, path)
+    if json.dumps(d) != before:
+        backup(cfg, f)
+        f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
-    r["rules"] = [x for x in r["rules"] if not x.get("locks")] + ([{"path": path, "items": new, "locks": True}] if new else [])
+    r["rules"] = rules
+    if r not in cfg["guards"]:
+        cfg["guards"].append(r)
+    if r.get("lock_file") and r["created"] and not d:  # the last lock is open: the file was Rico's alone
+        f.unlink(missing_ok=True)
+        cfg["guards"].remove(r)
     return True
 
 

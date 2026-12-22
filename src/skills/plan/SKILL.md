@@ -69,7 +69,7 @@ Question "Write the expected tests before the code?": "Validate", "Stop" (write 
 After "Validate":
 
 1. Commit the files the `qa` named, and only them: message in the sheet's format ("tests: expected tests of <KEY>" adjusted to it) and files shown, options "Validate", "Correct", "Stop".
-2. Lock them: `rico expect lock <KEY> <file>...`, every file of the commit, from the checkout. It prints the commit it locked them at. From then on the files are read-only, and Claude Code refuses to edit them. "Already locked", or a test file the `qa` could not write: another ticket holds it (`grep -l <path> .rico/tickets/*/EXPECT.lock`); say which one and ask before `rico expect unlock <that key>`.
+2. Lock them: `rico expect lock <KEY> <file>...`, every file of the commit, from the checkout. It prints the commit it locked them at. From then on the files are read-only, and the AI tools the command names refuse to edit them. "Already locked", or a test file the `qa` could not write: another ticket holds it (`grep -l <path> .rico/tickets/*/EXPECT.lock`); say which one and ask before `rico expect unlock <that key>`.
 3. Write `expected: locked (<date>, <short sha>)` at the top of `PLAN.md`.
 
 Return: paths of `ANALYSIS.md` and `PLAN.md`, the locked files if any, open questions, and the next command (`/do <KEY>`).

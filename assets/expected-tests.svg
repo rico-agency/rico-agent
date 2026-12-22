@@ -20,7 +20,7 @@
   <rect class="cli" x="385" y="62" width="295" height="56" rx="8"/><text class="t" x="532.5" y="86">Writes EXPECT.lock</text><text class="s" x="532.5" y="105">fingerprints, paths, commit</text>
   <path class="a" d="M335 90H381" marker-end="url(#tip)"/>
   <path class="a" d="M532 118V140" marker-end="url(#tip)"/>
-  <rect class="cli" x="40" y="144" width="640" height="56" rx="8"/><text class="t" x="360" y="168">Makes the files read-only</text><text class="s" x="360" y="187">with the rules of rico guard, Claude Code also refuses to edit them</text>
+  <rect class="cli" x="40" y="144" width="640" height="56" rx="8"/><text class="t" x="360" y="168">Makes the files read-only</text><text class="s" x="360" y="187">with the rules of rico guard, the AI tool also refuses to edit them (except Codex)</text>
   <path class="a" d="M360 220V242" marker-end="url(#tip)"/>
   <rect class="group" x="20" y="246" width="680" height="206" rx="12"/><text class="t l" x="40" y="273">rico expect check</text><text class="n r" x="680" y="273">↻ before each commit</text>
   <rect class="cli" x="40" y="288" width="295" height="56" rx="8"/><text class="t" x="187.5" y="312">Computes the SHA-256 again</text><text class="s" x="187.5" y="331">of the files as they are now</text>

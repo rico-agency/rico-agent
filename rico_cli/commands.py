@@ -295,11 +295,12 @@ def cmd_expect(args):
         files = expect.closed_files(root, target)
         if any(p not in files for p in before):
             expect.hold(cfg, key, [])
-        done = expect.hold(cfg, key, files)
+        held, could = expect.hold(cfg, key, files)
+        hide_guards(cfg)
         say(said)
-        say("The files are read-only" + (", and Claude Code refuses to edit them." if done else "."))
-        if done is False:
-            say("  ℹ To make Claude Code refuse to edit them too, and ask you before an unlock: `rico guard`.")
+        say("The files are read-only" + (f", and these AI tools are told to refuse to edit them: {', '.join(held)}." if held else "."))
+        if could:
+            say(f"  ℹ To make {', '.join(could)} refuse to edit them too, and ask you before an unlock: `rico guard`.")
     elif rest:
         expect.fail(EXPECT_USAGE)
     elif action == "unlock":
@@ -314,6 +315,7 @@ def cmd_expect(args):
         files = expect.closed_files(root, target)
         if files and not {str(p) for p in files} <= set(cfg.get("locks", {}).get(key, [])):
             expect.hold(cfg, key, files)  # locked by an earlier version, or from another worktree
+            hide_guards(cfg)
         if problems:
             sys.exit(1)
     elif action == "selftest":
@@ -333,8 +335,10 @@ def cmd_guard(args):
     cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
     say("── Ask before a push, a pull request or a public comment")
     guard(cfg)
-    if cfg.get("locks") and guards.sync_locks(cfg):
+    if cfg.get("locks"):
+        guards.sync_locks(cfg)
         save_cfg(cfg)
+        hide_guards(cfg)
 
 
 def hook_text(cfg):

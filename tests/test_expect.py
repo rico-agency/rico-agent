@@ -12,10 +12,11 @@ from support import RICO, Sandbox, home_env
 
 class Locked(Sandbox):
     """A repository with a committed test file, and `rico expect` run in it."""
+    TOOLS = "2"
 
     def setUp(self):
         super().setUp()
-        self.init(tools="2")
+        self.init(tools=self.TOOLS)
         (self.repo / "test").mkdir()
         self.expected = self.repo / "test/discount_test.dart"
         self.expected.write_text("expect(finalPrice(200), 180);\nexpect(finalPrice(50), 50);\n")
@@ -43,7 +44,7 @@ class Locked(Sandbox):
 class Expect(Locked):
     def test_a_locked_file_cannot_be_written_and_the_ai_tool_refuses_it(self):
         out = self.expect("lock", "PROJ-42", "test/discount_test.dart")[1]
-        self.assertIn("read-only, and Claude Code refuses to edit them", out)
+        self.assertIn("told to refuse to edit them: Claude Code.", out)
         with self.assertRaises(PermissionError):
             self.expected.write_text("bent\n")
         self.assertIn(f"Edit(/{self.expected.as_posix()})", self.deny())
@@ -105,6 +106,9 @@ class Expect(Locked):
         self.assertEqual((self.repo / ".claude/settings.local.json").read_text(), "{}")
         self.rico("guard", stdin="y\n")
         self.assertIn(f"Edit(/{self.expected.as_posix()})", self.deny())  # the lock already there gets its rules
+
+    def test_a_tool_the_guard_was_refused_for_gets_no_rule(self):
+        self.assertFalse((self.repo / ".opencode/opencode.json").exists())  # the project uses Claude Code only
 
     def test_lock_then_check_is_green(self):
         code, out = self.expect("lock", "PROJ-42", "test/discount_test.dart")
@@ -191,6 +195,63 @@ CODE = "def final(amount):\n    if amount > 100:\n        return amount * 0.9\n 
 TESTS = ("from price import final\n"
          "for amount, expected in [(200, 180), (100, 100), (50, 50)]:\n"
          "    assert abs(final(amount) - expected) < 1e-9, (amount, final(amount))\n")
+
+
+class OtherTools(Locked):
+    """OpenCode and Antigravity refuse a locked file too, each in its own format; Codex has no rule for one file."""
+    TOOLS = "all"
+
+    def setUp(self):
+        super().setUp()
+        self.rico("guard", stdin="y\n" * 6)
+        self.project = self.repo / ".opencode/opencode.json"
+        self.antigravity = self.home / ".gemini/antigravity-cli/settings.json"
+
+    def test_each_tool_gets_its_rules_and_gives_them_back(self):
+        settings = self.antigravity.read_text()
+        out = self.expect("lock", "PROJ-42", "test/discount_test.dart")[1]
+        for name in ("Claude Code", "OpenCode", "Antigravity"):
+            self.assertIn(name, out)
+        self.assertNotIn("Codex", out)
+        rules = json.loads(self.project.read_text())["permissions"]
+        # OpenCode compares the path from the folder it is opened in: an absolute one would refuse nothing
+        self.assertIn({"action": "edit", "resource": "test/discount_test.dart", "effect": "deny"}, rules)
+        self.assertIn({"action": "edit", "resource": ".rico/tickets/PROJ-42/EXPECT.lock", "effect": "deny"}, rules)
+        self.assertIn({"action": "shell", "resource": "chmod *discount_test.dart*", "effect": "deny"}, rules)
+        self.assertIn(f"write_file({self.expected.as_posix()})", json.loads(self.antigravity.read_text())["permissions"]["deny"])
+        self.assertEqual(self.git("status", "--short"), "")
+        self.expect("unlock", "PROJ-42")
+        self.assertFalse(self.project.exists())
+        self.assertEqual(json.loads(self.antigravity.read_text()), json.loads(settings))
+
+    def test_the_users_settings_stay_and_ricos_rules_come_last(self):
+        users = {"theme": "dark", "permissions": [{"action": "edit", "resource": "*", "effect": "allow"}]}
+        self.project.write_text(json.dumps(users))
+        self.expect("lock", "PROJ-42", "test/discount_test.dart")
+        rules = json.loads(self.project.read_text())["permissions"]
+        self.assertEqual((rules[0], rules[-1]["effect"]), (users["permissions"][0], "deny"))
+        self.rico("uninstall", "repo", stdin="y\n")
+        self.assertEqual(json.loads(self.project.read_text()), users)
+
+    def test_a_versioned_settings_file_is_left_alone(self):
+        self.project.write_text("{}\n")
+        self.git("add", "-f", ".opencode/opencode.json")
+        out = self.expect("lock", "PROJ-42", "test/discount_test.dart")[1]
+        self.assertNotIn("OpenCode", out)
+        self.assertEqual(self.project.read_text(), "{}\n")
+
+    def test_the_first_format_of_opencode(self):
+        f = self.home / ".config/opencode/opencode.json"
+        self.rico("uninstall", "repo", stdin="y\n")
+        f.write_text(json.dumps({"permission": {"bash": "allow"}}))
+        self.init()
+        self.rico("guard", stdin="y\n" * 6)
+        self.expect("lock", "PROJ-42", "test/discount_test.dart")
+        rules = json.loads(self.project.read_text())["permission"]
+        self.assertEqual(rules["edit"]["test/discount_test.dart"], "deny")
+        self.assertEqual(rules["bash"]["rm *discount_test.dart*"], "deny")
+        self.expect("unlock", "PROJ-42")
+        self.assertFalse(self.project.exists())
 
 
 class Selftest(Locked):

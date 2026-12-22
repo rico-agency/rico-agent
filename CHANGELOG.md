@@ -6,7 +6,7 @@ The expected tests are really locked, the review names the files to read yoursel
 
 ### Added
 
-- **The expected tests are really locked.** `rico expect lock` makes the files read-only on the disk. With the rules of `rico guard`, Claude Code also refuses to edit them, and to run `chmod`, `rm` or `mv` on them. The lock file itself is refused too.
+- **The expected tests are really locked.** `rico expect lock` makes the files read-only on the disk. With the rules of `rico guard`, Claude Code, OpenCode and Antigravity also refuse to edit them; Claude Code and OpenCode refuse to run `chmod`, `rm` or `mv` on them too. The lock file itself is refused as well. In Codex, the files are read-only and `rico expect check` sees a change.
 - **`rico expect unlock <KEY>`** is the only way to change a lock: `rico expect lock` now refuses a locked file that changed. Your AI tool asks you before it runs `unlock`, and the lock keeps a dated line of it. `rico clean` and `rico uninstall` make the files writable again.
 - **Files sorted by risk.** The review names at most five files to read yourself, because a mistake there costs much and does not show on the screen: money, data saved, access, what leaves, what cannot be undone. Each comes with the question to ask while reading and the test that checks it, if there is one. `/rico-build` starts its guided walk with them; `/rico-quick` shows them before the commit.
 - **Two diagrams** in the README and the docs: who does what in `/rico-build`, and what the command does from the lock to the selftest. The docs also name the known ideas behind them: scenarios, tests first, mutants.
