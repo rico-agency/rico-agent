@@ -20,12 +20,12 @@ The full path, from the ticket to the pull request.
 
 0. **Estimate.** Before any agent runs, Rico sizes the ticket from its text and a quick look at what it touches, then proposes a path (`/rico-quick` for a small one, the full plan, or a refinement first for a big or vague one) and the effort the agents will work with. **Stop: you choose.**
 1. **Analysis and plan.** The analyst reads the ticket and the code, then writes the plan: small steps, one commit each. The reviewer, who did not write it, checks it point by point: every rule has a step, the order holds, the architecture decisions are respected, the tests are planned. **Stop: you validate the plan, with that verdict in front of you.**
-2. **Expected tests, if you want them.** Before any code, the qa agent writes the tests that say what the code must do, its scenarios grouped by criterion, each in three short lines: given a cart of 200 €, when I check out, then I pay 180 €. The reviewer checks that no rule, limit or error case is missing and that the tests fail without the code. **Stop: you validate the scenarios**, by their number ("fix 2: it is 5.90 €"). Rico commits the tests and locks them with `rico expect lock`: the files become read-only, and Claude Code refuses to edit them. While coding, `rico expect check` runs before each commit: if a locked test changed, Rico stops and shows you the diff, and only you can accept it. After the review, the qa agent writes plausible mistakes and `rico expect selftest` puts each one in the code: a mistake the tests let through is a missing test, which you can add.
+2. **Expected tests, if you want them.** Before any code, the qa agent writes the tests that say what the code must do, its scenarios grouped by criterion, each in three short lines: given a cart of 200 €, when I check out, then I pay 180 €. It also asks what a right screen does not show: what must be saved, and who must not have access. The reviewer checks that no rule, limit or error case is missing and that the tests fail without the code. **Stop: you validate the scenarios**, by their number ("fix 2: it is 5.90 €"). Rico commits the tests and locks them with `rico expect lock`: the files become read-only, and Claude Code refuses to edit them. While coding, `rico expect check` runs before each commit: if a locked test changed, Rico stops and shows you the diff, and only you can accept it. After the review, the qa agent writes plausible mistakes and `rico expect selftest` puts each one in the code: a mistake the tests let through is a missing test, which you can add.
 3. **Code.** You choose how:
    - `step`: one step at a time. **Stop after each step: you validate the commit.**
    - `auto`: all the steps in a row, with local commits. It stops at the first problem and never pushes.
    - `me`: you write the code and an assistant guides you and checks your diff.
-4. **Review.** The reviewer reads everything that changed. Problems are fixed, then reviewed again, until nothing is left.
+4. **Review.** The reviewer reads everything that changed. Problems are fixed, then reviewed again, until nothing is left. It also sorts the files by risk: at most five to read yourself, because a mistake there costs much and does not show on the screen (money, data saved, access, what leaves, what cannot be undone), each with the question to ask while reading. The guided walk through the files starts with them.
 5. **Then, each one offered:** a guided walk through the changed files, acceptance testing, the pull request.
 
 If part of the work is already done (a refinement, a validated plan), `/rico-build` starts from there.
@@ -37,7 +37,7 @@ The short path, for a small fix.
 1. If you are on the main branch, Rico proposes the branch of the ticket and creates it on your yes. Nothing is pushed.
 2. The analyst checks that it really is small and writes a short plan. **Stop: you validate.**
 3. The code is written in one go, then reviewed.
-4. **Stop: you validate the commit.** The pull request is offered.
+4. **Stop: you validate the commit**, with the sensitive files to read yourself, if any. The pull request is offered.
 
 If the fix grows (a file outside the plan, a second part of the code, a behavior nobody described), Rico says so and sends you to `/rico-build`.
 

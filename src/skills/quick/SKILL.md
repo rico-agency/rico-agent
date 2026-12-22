@@ -44,7 +44,7 @@ Check here, without taking the agent at its word: `git diff` limited to the plan
 
 Run `reviewer` on `git diff <baseline_revision>` (uncommitted work included), with `ANALYSIS.md` and `PLAN.md`. A finding to fix: rerun the same code agent with it, then the same `reviewer` on the fix; twice at most, then go back to the full path.
 
-**Stop 2**: show the diff summary (`path:line`), the checks done and not done, the review (findings fixed, findings left, blind spots), and the full commit message in the sheet's format with the files. Question "Commit?": "Validate" (commit; `done (<short sha>)` on the steps of `PLAN.md`), "Correct" (the code: rerun the same agent; or the message), "Stop" (nothing committed), plus "See the diff" (each file in a `diff` block, one sentence per hunk, then the same question).
+**Stop 2**: show the diff summary (`path:line`), the checks done and not done, the review (findings fixed, findings left, blind spots), its "To read yourself" list, or that no file is sensitive, and the full commit message in the sheet's format with the files. Question "Commit?": "Validate" (commit; `done (<short sha>)` on the steps of `PLAN.md`), "Correct" (the code: rerun the same agent; or the message), "Stop" (nothing committed), plus "See the diff" (each file in a `diff` block, one sentence per hunk, then the same question).
 
 One commit for the ticket, unless the plan says otherwise.
 

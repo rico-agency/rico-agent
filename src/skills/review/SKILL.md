@@ -48,11 +48,22 @@ UI: compare to the mockup format by format, as the sheet describes. If the MR is
 - Already there before the change, and the change does not make it worse: it is not a finding on this change. Keep it for "Already there".
 - Otherwise keep it, marked `confirmed` (you followed the path from the entry to the fault, or a command you ran shows it) or `to check` (plausible; say what you could not see that would settle it).
 
+**Sort the files by risk.** A screen can show the right result while something is wrong behind it: a cart shows 90 € and the order is saved at 100 €; `/orders/42` is right and `/orders/43` opens someone else's. Apart from the findings, name the changed files the user should read with their own eyes, because a mistake there costs much and does not show:
+
+- **Money**: a price, a total, a discount, a tax, an invoice, a payment.
+- **Data saved**: what is written, changed or deleted in a database or a file, a migration.
+- **Access**: sign-in, session, roles, and whose data a request can read or change.
+- **What leaves**: an email, a message, a call to another service, a personal data or a secret on its way out.
+- **What cannot be undone**: a deletion, a sending, a job that runs on everything.
+
+Judge by what the changed lines do, not by the name of the file: a wording changed in the payment page is not sensitive. Five files at most, the most costly mistake first; when more qualify, say how many are left out and name them. A sensitive file with no finding is still named: the review may have missed something, which is why it is on the list.
+
 ## 4. Return the review
 
 - The list of references read.
 - The checks run: each command and its result, in one line.
 - The findings from most to least severe, each with file, line, problem, concrete scenario that triggers it, and `confirmed` or `to check`. No finding without a scenario. Then one line: how many were kept, and how many dropped after the challenge.
+- "To read yourself": the files sorted by risk (step 3), one entry each: `path:line` of the lines that matter, the kind of risk, the question to ask while reading ("is the saved total the one after the discount?"), and the test that checks it (`file:line`) or "no test". Then one line for the others: "<n> other files, nothing sensitive seen". When there is none: "no sensitive file in this change", never "no risk".
 - "Already there": at most five problems the change did not create, one line each. "None" if none.
 - Architecture: table of the `D-n` decisions concerned, respected / violated / not checkable.
 - Traceability, if `TRACE.md` exists: per item, `covered`, `code missing`, `test missing`, `wrong` (cite the finding) or `not checkable`. The reviewer writes nothing: the main session copies these verdicts in the Review column of `TRACE.md`, dated, and updates them after each re-review.
@@ -62,4 +73,4 @@ UI: compare to the mockup format by format, as the sheet describes. If the MR is
 
 ## 5. Re-review
 
-When findings have been fixed, rerun the same `reviewer` on the diff of the fixes (since the commit of the previous review), with the list of handled findings: for each, fixed, partially or not fixed, then the new findings and blind spots. Repeat as long as there are findings to fix; beyond two re-reviews, ask before continuing.
+When findings have been fixed, rerun the same `reviewer` on the diff of the fixes (since the commit of the previous review), with the list of handled findings: for each, fixed, partially or not fixed, then the new findings and blind spots, and the "To read yourself" list again if a fix touched one of its files or a new sensitive one. Repeat as long as there are findings to fix; beyond two re-reviews, ask before continuing.

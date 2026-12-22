@@ -44,6 +44,11 @@ class Notes(Sandbox):
         self.assertEqual((home / "ARCHITECTURE.md").read_text(), "other\n")
         self.assertEqual((team / "ARCHITECTURE.md").read_text(), "mine\n")
 
+    def test_the_review_sorts_the_files_by_risk_and_the_stops_show_it(self):
+        self.init(tools="2")
+        for skill in ("review", "build", "quick"):  # one name everywhere: the skills quote the section of the review
+            self.assertIn('"To read yourself"', (self.repo / f".claude/skills/rico-{skill}/SKILL.md").read_text(), skill)
+
     def test_every_agent_and_skill_says_what_an_id_means(self):
         self.init(tools="2")
         for f in (".claude/agents/rico-reviewer.md", ".claude/skills/rico-plan/SKILL.md"):

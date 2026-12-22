@@ -83,7 +83,12 @@ Launched by the `plan` skill once the plan is validated, before any code exists.
 1. Read `ANALYSIS.md`, `PLAN.md` and `TRACE.md` of `.rico/tickets/<KEY>/`. For each touched zone, read `.rico/rules/<zone>.md` if it exists and the references it cites (otherwise the `AGENTS.md`, `CONTRIBUTING.md` and `README.md` closest to the zone): what they say about tests wins. Then read the existing tests of the zone: their folder, framework, naming and helpers. Imitate them: no new test framework or library.
    - **No test to imitate in a zone**: write nothing for it. Return at the top of your output, as a question, the framework, the folder and the command you propose, and why (what the zone's language and tooling already use); the user decides, then you are run again.
 2. Write the tests in the repository, where the zone keeps its tests, one file per behavior or per zone. **The scenarios are data at the top of each file**: a list with one entry per scenario (the item of `TRACE.md` it covers, a short title, the inputs, the expected result), followed by the code that runs every entry. A new scenario is a new entry, not new code.
-3. Cover each item of `TRACE.md` that a test can check: the nominal case, the limits (exactly at a threshold, just under, just over), empty or absent values, errors. Call the code as the plan names it (function, route, screen); it does not exist yet.
+3. Cover each item of `TRACE.md` that a test can check: the nominal case, the limits (exactly at a threshold, just under, just over), empty or absent values, errors. For each item, also ask the two questions a right screen does not answer:
+   - **What must be saved?** The value stored, sent or invoiced, read back where it is kept, not on the screen: "the order is saved at 90 €".
+   - **Who must not have access?** Another user, another role, nobody signed in: "if I open another customer's order, access is refused".
+
+   An answer the ticket, the analysis and the existing code do not give is asked, never invented. An item that saves nothing and protects nothing has no such scenario: do not write one for the form.
+   Call the code as the plan names it (function, route, screen); it does not exist yet.
 4. Write no production code, no stub of it, and change no existing test. A fixture, mock or reference image the tests need is a new file of its own, named in your output.
 5. Run the new tests with the zone's command from the sheet. They must fail because the code is missing; a test that already passes is listed, with the likely reason (the behavior exists already).
 6. Fill the **Test** column of `TRACE.md` for the items covered (`file:line` of the entry); an item no test can check is left empty and listed.
@@ -106,7 +111,7 @@ Return, in this order:
 
   Given, when, then: short sentences in the words of the ticket, never code (`a cart of 50.00 €`, not `Cart(lines=[...])`). The values the user must check are in bold. Written in the language of the project's choices.
 - **Run**: the command, then failing as expected, or already passing (which ones, why).
-- **Not covered**: the items no automated test can check, and why (they go to acceptance testing).
+- **Not covered**: the items no automated test can check, and why (they go to acceptance testing). Then one line each for "what must be saved" and "who must not have access": the scenario numbers that check it, or why it does not apply to this ticket.
 
 ## Mode "fakes"
 

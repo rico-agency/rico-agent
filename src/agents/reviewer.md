@@ -45,7 +45,7 @@ Read `ANALYSIS.md`, `PLAN.md` and `TRACE.md` of `.rico/tickets/<KEY>/`, the outp
 Return one line per point, `ok` or `not ok` with what is wrong (the item, the scenario number, `file:line`):
 
 1. **Coverage**: each item of `TRACE.md` that a test can check has at least one scenario; the others are listed by the `qa` as not covered, with a reason.
-2. **Limits**: each threshold, list or optional value has its limit, empty and error scenarios.
+2. **Limits**: each threshold, list or optional value has its limit, empty and error scenarios. What the ticket saves is checked where it is stored, and what belongs to someone is refused to the others; "does not apply" from the `qa` is checked against the plan.
 3. **Faithful**: each scenario of the list (its given, when and then) matches the entry in the file, and the code runs every entry and compares the result with its expected value. A test that asserts nothing, catches every error, or always passes is `not ok`.
 4. **Behavior**: the tests check what the user or a caller sees, not how the code is written (no private function, no count of internal calls unless the ticket asks for it).
 5. **Values**: each expected value comes from the ticket, the analysis or the mockup; an invented one is `not ok`, with where it should come from.
