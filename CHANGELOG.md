@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 — 2026-12-23
+
+The scenarios you validate are kept in a file. To get it: `npm update -g rico-agent`, then in each project `rico update`.
 
 ### Added
 
