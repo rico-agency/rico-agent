@@ -11,7 +11,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macOS is left out for now: since 21 December 2026 GitHub gives this account no macOS machine, the jobs
+        # wait, then are cancelled, and every run shows red. Put macos-latest back once GitHub has answered.
+        os: [ubuntu-latest, windows-latest]
         python: ["3.11", "3.13"]
     steps:
       - uses: actions/checkout@v4
