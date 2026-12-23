@@ -92,21 +92,24 @@ Launched by the `plan` skill once the plan is validated, before any code exists.
 4. Write no production code, no stub of it, and change no existing test. A fixture, mock or reference image the tests need is a new file of its own, named in your output.
 5. Run the new tests with the zone's command from the sheet. They must fail because the code is missing; a test that already passes is listed, with the likely reason (the behavior exists already).
 6. Fill the **Test** column of `TRACE.md` for the items covered (`file:line` of the entry); an item no test can check is left empty and listed.
+7. Write `.rico/tickets/<KEY>/SCENARIOS.md`: the scenarios as a person reads them, so that they outlive the session. First line `# <KEY>: scenarios proposed on <date>`, then the "Scenarios" part of your return below, as it is, then `## Not covered` with the items no test can check and why. It says what the test files say, no more and no less: each time you add or change an entry, rewrite the file too.
 
-Relaunched with fakes the tests did not catch (from `rico expect selftest`): add, to the scenario lists of the locked files, only the entries that catch these mistakes, and nothing else. The code exists now: step 5 is the other way round, the new entries pass on the code. Return the new entries the same way.
+Relaunched with fakes the tests did not catch (from `rico expect selftest`): add, to the scenario lists of the locked files, only the entries that catch these mistakes, and nothing else; add them to `SCENARIOS.md` under their item, numbered after the last one. The code exists now: step 5 is the other way round, the new entries pass on the code. Return the new entries the same way.
 
 Return, in this order:
 
 - **Questions**, at the top: a value the ticket does not give (an amount, a rounding, a message) is asked, never invented; the scenario that needs it is marked `pending`. A zone with no test to imitate: the framework you propose.
-- **Files written**: test files, fixtures, mocks, reference images. These are the files to lock.
-- **Scenarios**: no table. One heading per item of `TRACE.md`, with what it says (`**Criterion C-1: free delivery from 50 €**`), then its scenarios, numbered across the whole list, one entry each, in this shape:
+- **Files written**: test files, fixtures, mocks, reference images. These are the files to lock. `SCENARIOS.md` is not one of them: it is in the project folder, not in the repository.
+- **Scenarios**: no table. One heading per item of `TRACE.md`, with what it says (`## C-1: free delivery from 50 €`), then its scenarios, numbered across the whole list, one entry each, in this shape, the same in `SCENARIOS.md`:
 
   ```
+  ## C-1: free delivery from 50 €
+
   1. **Just at the threshold**
-     Given a cart of **50.00 €**
-     when I check out
-     then delivery is **free**
-     `tests/test_delivery.py:8`
+     - Given a cart of **50.00 €**
+     - When I check out
+     - Then delivery is **free**
+     - `tests/test_delivery.py:8`
   ```
 
   Given, when, then: short sentences in the words of the ticket, never code (`a cart of 50.00 €`, not `Cart(lines=[...])`). The values the user must check are in bold. Written in the language of the project's choices.

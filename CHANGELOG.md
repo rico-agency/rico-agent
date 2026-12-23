@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **The validated scenarios are kept in a file.** The scenarios of the expected tests were only shown in the session. The qa agent now also writes them in `.rico/tickets/<ticket>/SCENARIOS.md`, one heading per criterion, each scenario in given, when and then; the reviewer checks that the file says what the tests say, and its first line says when you validated them.
+
 ## 0.3.0 — 2026-12-22
 
 The expected tests are really locked, the review names the files to read yourself, and Spec Driven Development is gone. To get it: `npm update -g rico-agent`, then in each project `rico update`, and `rico guard` once: it adds the rule that asks you before the lock of the expected tests is opened.

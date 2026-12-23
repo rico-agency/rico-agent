@@ -163,6 +163,24 @@
         "kept": "ticket"
       },
       {
+        "path": "tickets/<KEY>/SCENARIOS.md",
+        "written_by": [
+          "qa"
+        ],
+        "purpose": "The scenarios of the expected tests as a person reads them: one heading per item, each scenario in given, when and then with the values to check in bold and the `file:line` of its test. What the user validated before the lock, kept after the session.",
+        "kept": "ticket",
+        "then_filled_by": [
+          "session"
+        ],
+        "holds": [
+          "First line `# <KEY>: scenarios proposed on <date>`, changed by the session to `validated on <date>` once the user validated them",
+          "`## C-n: <what the item says>`, then its numbered scenarios; `## Not covered` at the end"
+        ],
+        "must": [
+          "# <KEY>: scenarios proposed on <date>"
+        ]
+      },
+      {
         "path": "tickets/<KEY>/EXPECT.lock",
         "written_by": [
           "rico"

@@ -64,12 +64,12 @@ Question "Write the expected tests before the code?": "Validate", "Stop" (write 
 3. Have them checked by someone who did not write them: run `reviewer` in "expected check" mode with the output of the `qa`. A point `not ok`: rerun the same `qa` (same session) with these points only, then the same `reviewer` on them. Once; what is still `not ok` is shown as it is.
 4. Check here, without taking the agents at their word: `git status --short` shows only new test files, fixtures, mocks or reference images; run the zone's test command of the sheet on them: they fail.
 
-**Stop**: show the scenarios as the `qa` wrote them, one heading per item, each scenario in given, when and then, with its number; then the files to lock, the items not covered and why, the run (already passing tests named), then the verdict of the check, point by point. Question "Do these tests say what the code must do?": "Validate", "Correct" (the user says which scenario or value; rerun the same `qa`, then the same `reviewer` on what changed), "Stop" (nothing is locked; the files stay uncommitted for the user to keep or delete), plus "See the files" (each test file in a code block, then the same question).
+**Stop**: show the scenarios as the `qa` wrote them in `.rico/tickets/<KEY>/SCENARIOS.md`, one heading per item, each scenario in given, when and then, with its number, and give the path of the file; then the files to lock, the items not covered and why, the run (already passing tests named), then the verdict of the check, point by point. Question "Do these tests say what the code must do?": "Validate", "Correct" (the user says which scenario or value; rerun the same `qa`, then the same `reviewer` on what changed), "Stop" (nothing is locked; the files stay uncommitted for the user to keep or delete), plus "See the files" (each test file in a code block, then the same question).
 
 After "Validate":
 
 1. Commit the files the `qa` named, and only them: message in the sheet's format ("tests: expected tests of <KEY>" adjusted to it) and files shown, options "Validate", "Correct", "Stop".
 2. Lock them: `rico expect lock <KEY> <file>...`, every file of the commit, from the checkout. It prints the commit it locked them at. From then on the files are read-only, and the AI tools the command names refuse to edit them. "Already locked", or a test file the `qa` could not write: another ticket holds it (`grep -l <path> .rico/tickets/*/EXPECT.lock`); say which one and ask before `rico expect unlock <that key>`.
-3. Write `expected: locked (<date>, <short sha>)` at the top of `PLAN.md`.
+3. Write `expected: locked (<date>, <short sha>)` at the top of `PLAN.md`, and change the first line of `SCENARIOS.md` to `# <KEY>: scenarios validated on <date>`: the file is what the user validated, kept after the session.
 
-Return: paths of `ANALYSIS.md` and `PLAN.md`, the locked files if any, open questions, and the next command (`/do <KEY>`).
+Return: paths of `ANALYSIS.md` and `PLAN.md`, the locked files and the path of `SCENARIOS.md` if any, open questions, and the next command (`/do <KEY>`).

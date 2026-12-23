@@ -52,6 +52,7 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 | `tickets/<KEY>/PLAN.md` | analyst | session | dev, publisher, qa, retro, reviewer | the ticket |
 | `tickets/<KEY>/TRACE.md` | analyst | dev, session, qa | publisher, retro, reviewer | the ticket |
 | `tickets/<KEY>/RETRO.md` | session | — | — | the ticket |
+| `tickets/<KEY>/SCENARIOS.md` | qa | session | reviewer | the ticket |
 | `tickets/<KEY>/EXPECT.lock` | rico | — | dev, publisher, qa | the ticket |
 | `tickets/<KEY>/fakes/<name>.fake` | qa | — | — | the ticket |
 | `tickets/<KEY>/UX.md` | designer | — | analyst, pm, po | the ticket |
@@ -80,6 +81,11 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 - Items are `C-n`. Ids are never renumbered
 
 **`tickets/<KEY>/RETRO.md`** — Trace that the retro of the ticket was done: its date and the lessons kept. `rico clean` asks for it before it deletes the ticket's folder.
+
+**`tickets/<KEY>/SCENARIOS.md`** — The scenarios of the expected tests as a person reads them: one heading per item, each scenario in given, when and then with the values to check in bold and the `file:line` of its test. What the user validated before the lock, kept after the session.
+
+- First line `# <KEY>: scenarios proposed on <date>`, changed by the session to `validated on <date>` once the user validated them
+- `## C-n: <what the item says>`, then its numbered scenarios; `## Not covered` at the end
 
 **`tickets/<KEY>/EXPECT.lock`** — The expected tests of the ticket, locked: one fingerprint per file, the commit they were locked at, and a dated line per later change. Written by `rico expect lock`, checked by `rico expect check`, never edited by hand.
 
