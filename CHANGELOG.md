@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.2 — 2026-12-24
+
+The command now checks that every rule of a ticket is followed, and that the code stayed in the plan. To get it: `npm update -g rico-agent`, then `rico update` in each project.
 
 ### Added
 
