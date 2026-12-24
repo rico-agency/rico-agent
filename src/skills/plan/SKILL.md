@@ -44,6 +44,7 @@ If the ticket falls into a "stronger model" case of the sheet, propose it in one
 Run `analyst` in "build" mode with the ticket, the chosen story if there is a slicing, and the mockup link if given. Without refinement, it does the full analysis: ticket, mockup, code, business rules, questions and "Blind spots" section (not covered, edge cases, side effects, memory pitfalls, not checked), then the plan. With refinement, it starts from `REFINEMENT.md` and `REFINEMENT-ANALYSIS.md` and only redoes what is missing for the plan.
 
 - If it returns a question or "Link … missing from the ticket": ask the user , then rerun the same agent with its `sessionID`.
+- Run `rico trace check <KEY>` in the checkout: each item of `TRACE.md` has a step that exists, and the plan and the table name the same items. Exit 1: rerun the same `analyst` (same session) with the lines it printed, until it exits 0; after two tries, show them to the user as they are.
 - Have the plan checked by someone who did not write it: run `reviewer` in "plan check" mode on the ticket folder. Do not do this check yourself. It returns one verdict per point: coverage of the rules, order of the zones, `D-n` decisions, tests, blind spots, steps.
 - A point `not ok`: rerun the same `analyst` (same session) with these points only, then the same `reviewer` on them. Once; what is still `not ok` after that is shown to the user as it is, not hidden.
 
@@ -62,14 +63,14 @@ Question "Write the expected tests before the code?": "Validate", "Stop" (write 
 1. **Branch**: the tests get committed, so first check the branch as step 0 of the `do` skill says ("Branch"), with the same question; never commit them on the main branch.
 2. Run `qa` in "expected tests" mode on the ticket folder, with the absolute path of the checkout. It returns a question: ask the user, then rerun the same `qa` with its `sessionID`.
 3. Have them checked by someone who did not write them: run `reviewer` in "expected check" mode with the output of the `qa`. A point `not ok`: rerun the same `qa` (same session) with these points only, then the same `reviewer` on them. Once; what is still `not ok` is shown as it is.
-4. Check here, without taking the agents at their word: `git status --short` shows only new test files, fixtures, mocks or reference images; run the zone's test command of the sheet on them: they fail.
+4. Check here, without taking the agents at their word: `git status --short` shows only new test files, fixtures, mocks or reference images; run the zone's test command of the sheet on them: they fail; `rico trace check <KEY>` exits 0: each item has its scenario in `SCENARIOS.md`, or its reason (exit 1: rerun the same `qa` with the lines it printed).
 
 **Stop**: show the scenarios as the `qa` wrote them in `.rico/tickets/<KEY>/SCENARIOS.md`, one heading per item, each scenario in given, when and then, with its number, and give the path of the file; then the files to lock, the items not covered and why, the run (already passing tests named), then the verdict of the check, point by point. Question "Do these tests say what the code must do?": "Validate", "Correct" (the user says which scenario or value; rerun the same `qa`, then the same `reviewer` on what changed), "Stop" (nothing is locked; the files stay uncommitted for the user to keep or delete), plus "See the files" (each test file in a code block, then the same question).
 
 After "Validate":
 
 1. Commit the files the `qa` named, and only them: message in the sheet's format ("tests: expected tests of <KEY>" adjusted to it) and files shown, options "Validate", "Correct", "Stop".
-2. Lock them: `rico expect lock <KEY> <file>...`, every file of the commit, from the checkout. It prints the commit it locked them at. From then on the files are read-only, and the AI tools the command names refuse to edit them. "Already locked", or a test file the `qa` could not write: another ticket holds it (`grep -l <path> .rico/tickets/*/EXPECT.lock`); say which one and ask before `rico expect unlock <that key>`.
+2. Lock them, once `rico trace check <KEY>` exits 0: `rico expect lock <KEY> <file>...`, every file of the commit, from the checkout. It prints the commit it locked them at. From then on the files are read-only, and the AI tools the command names refuse to edit them. "Already locked", or a test file the `qa` could not write: another ticket holds it (`grep -l <path> .rico/tickets/*/EXPECT.lock`); say which one and ask before `rico expect unlock <that key>`.
 3. Write `expected: locked (<date>, <short sha>)` at the top of `PLAN.md`, and change the first line of `SCENARIOS.md` to `# <KEY>: scenarios validated on <date>`: the file is what the user validated, kept after the session.
 
 Return: paths of `ANALYSIS.md` and `PLAN.md`, the locked files and the path of `SCENARIOS.md` if any, open questions, and the next command (`/do <KEY>`).

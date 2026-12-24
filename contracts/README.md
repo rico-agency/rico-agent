@@ -72,6 +72,7 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 **`tickets/<KEY>/PLAN.md`** — Commit-sized steps. The code follows it step by step.
 
 - At the top: `baseline_revision` once validated, `expected:` once the expected tests are locked or declined, `readiness:` after the gate, `quick: true` on the short path
+- The steps are the first table of the file: each line starts with the step number alone, one column lists its items `C-n`. Touched files are written with their path from the repository root, in backticks. `rico trace` reads both
 - Per step: number, title, zone, status; touched files; tests; verifiable completion criterion; decisions `D-n`; commit title
 - Blind spots, each one pointing to its step or listed as a risk or a question
 
@@ -79,13 +80,14 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 
 - `| Item | Plan step | Code | Test | Review | Acceptance |`
 - Items are `C-n`. Ids are never renumbered
+- Each line starts with its id; the plan step is numbers separated by commas, or `none`. `rico trace check` compares the table with `PLAN.md` and `SCENARIOS.md`
 
 **`tickets/<KEY>/RETRO.md`** — Trace that the retro of the ticket was done: its date and the lessons kept. `rico clean` asks for it before it deletes the ticket's folder.
 
 **`tickets/<KEY>/SCENARIOS.md`** — The scenarios of the expected tests as a person reads them: one heading per item, each scenario in given, when and then with the values to check in bold and the `file:line` of its test. What the user validated before the lock, kept after the session.
 
 - First line `# <KEY>: scenarios proposed on <date>`, changed by the session to `validated on <date>` once the user validated them
-- `## C-n: <what the item says>`, then its numbered scenarios; `## Not covered` at the end
+- `## C-n: <what the item says>`, then its numbered scenarios; `## Not covered` at the end, one line `- C-n: <why>` per item no test can check
 
 **`tickets/<KEY>/EXPECT.lock`** — The expected tests of the ticket, locked: one fingerprint per file, the commit they were locked at, and a dated line per later change. Written by `rico expect lock`, checked by `rico expect check`, never edited by hand.
 

@@ -36,6 +36,8 @@ UI: compare to the mockup format by format, as the sheet describes. If the MR is
 
 **Expected tests.** If `.rico/tickets/<KEY>/EXPECT.lock` exists, run `rico expect check <KEY>`. Exit 1 is a `confirmed` finding at the top, whatever the rest: a test the user locked changed without a new lock. Read the `# … relock`, `added` and `removed` lines of the lock: each one is said in the output with its date and reason, so the user sees what changed in the expected tests since they validated them.
 
+**Follow-up.** If `.rico/tickets/<KEY>/TRACE.md` exists, run `rico trace check <KEY>`, and `rico trace files <KEY>` when `PLAN.md` gives a `baseline_revision`. Each line they print is a `confirmed` finding: an item without its step or its scenario, a file changed that the plan does not name. The CLI finds the missing links; whether the code and the test named in a line do what the item says stays yours to read.
+
 **Run what can be run.** Reading a test is not seeing it pass. For each affected zone, run the format check, the static analysis and the tests the sheet gives, on the code under review (in the worktree for a branch other than the current one). A check that fails is a finding, with the command and the lines that say why.
 
 - Run only what checks. Nothing that rewrites a versioned file (a formatter in write mode, a snapshot update), installs, migrates, deploys, or reaches a service otherwise than to read it.

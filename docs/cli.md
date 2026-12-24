@@ -15,6 +15,7 @@
 | `rico connect` | Sets your code host, ticket tool and design tool. |
 | `rico guard` | Makes your AI tools ask before a push, a pull request or a public comment. Asked at the end of `rico install` too. |
 | `rico expect lock <KEY> <file>...` | Locks the expected tests of a ticket. `rico expect check <KEY>` then says whether one changed, and `rico expect selftest <KEY> --run "<command>"` whether they catch mistakes. `rico expect unlock <KEY>` opens the lock. |
+| `rico trace check <KEY>` | Checks the follow-up of a ticket: each rule has its plan step and its scenario. `rico trace files <KEY>` checks that each changed file is named by the plan. [Details](#check-the-follow-up-of-a-ticket). |
 | `rico extend <name>` | Adds your own rules to an agent or a command. |
 | `rico tool [tool]` | Switches the project to another AI tool: saves the project folder in a file, removes the links of the old tool, installs the new one. `--yes` asks nothing. |
 | `rico provider [provider]` | Changes whose models run the agents (`claude`, `gpt`, `gemini`…), for the tool that lets you choose: OpenCode. |
@@ -189,6 +190,34 @@ None of these is new. Rico puts them together for a case where the one who write
 | Mutants (mutation testing) | the fakes, and `rico expect selftest` |
 
 A mutation testing tool (Stryker, PIT…) makes many mutants on its own, from small changes of the code: `>` becomes `>=`. In Rico, the qa agent writes a few for the ticket, close to its rules: "the discount also applies under 100 €". So a good result speaks for these mistakes, not for every possible one. If your project already has such a tool, keep it: the two complete each other.
+
+## Check the follow-up of a ticket
+
+```bash
+rico trace check PROJ-42
+rico trace files PROJ-42
+```
+
+A ticket is cut into rules, numbered `C-1`, `C-2`… Each one is followed in a table, `TRACE.md`: its step of the plan, its code, its test. The agents write that table. These two commands check it, so that "every rule is covered" is said by the command, not by an agent.
+
+`rico trace check` reads three files of the ticket and compares them:
+
+- each rule has a step, and that step exists in the plan;
+- the plan and the table name the same rules, step by step;
+- once the scenarios are written, each rule has one in `SCENARIOS.md`, or a line that says why not.
+
+`rico trace files` compares what git says changed since the plan was validated with the files the plan names. A file nobody planned is where the AI improvised: it is named, and you decide whether it stays.
+
+```text
+✗ C-3: no plan step in TRACE.md. An item without a step is not built.
+✗ config.py: changed since the plan was validated, and no step of the plan names it.
+```
+
+- **When**: `/rico-plan` runs the first one after the plan and before the lock of the expected tests; `/rico-do` runs the first before coding and the second before each commit; the review runs both.
+- **Exit 0** when everything holds, **1** when a link is missing or a file is outside the plan, **2** when a file of the ticket is missing. A line the command cannot read counts as a problem, never as a success.
+- **Nothing is written, and no AI is asked.** The commands only read. They do not stop the AI from writing a file: they see it afterwards, before the commit.
+- **What they do not check**: that the test named for a rule really checks that rule. That stays the reviewer's reading, then the mutants'.
+- An expected test that is locked counts as planned. A file you accept outside the plan is written in the plan with your reason, and the command passes.
 
 ## Add your own rules
 

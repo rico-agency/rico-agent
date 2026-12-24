@@ -8,7 +8,7 @@ from support import RICO, ROOT
 
 
 class Layout(unittest.TestCase):
-    ORDER = ("core", "ui", "sources", "config", "build", "install", "integrations", "guards", "expect", "tickets", "commands", "cli")
+    ORDER = ("core", "ui", "sources", "config", "build", "install", "integrations", "guards", "expect", "trace", "tickets", "commands", "cli")
 
     def test_modules_only_import_the_ones_below_them(self):
         files = {p.stem for p in (ROOT / "rico_cli").glob("*.py")} - {"__init__"}

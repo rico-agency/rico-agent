@@ -124,6 +124,7 @@
         ],
         "holds": [
           "At the top: `baseline_revision` once validated, `expected:` once the expected tests are locked or declined, `readiness:` after the gate, `quick: true` on the short path",
+          "The steps are the first table of the file: each line starts with the step number alone, one column lists its items `C-n`. Touched files are written with their path from the repository root, in backticks. `rico trace` reads both",
           "Per step: number, title, zone, status; touched files; tests; verifiable completion criterion; decisions `D-n`; commit title",
           "Blind spots, each one pointing to its step or listed as a risk or a question"
         ],
@@ -131,7 +132,9 @@
           "Verifiable completion criterion",
           "Commit title in the sheet's format",
           "Blind spots",
-          "quick: true"
+          "quick: true",
+          "each line starts with the step number alone",
+          "with its path from the repository root, in backticks"
         ]
       },
       {
@@ -148,10 +151,12 @@
         ],
         "holds": [
           "`| Item | Plan step | Code | Test | Review | Acceptance |`",
-          "Items are `C-n`. Ids are never renumbered"
+          "Items are `C-n`. Ids are never renumbered",
+          "Each line starts with its id; the plan step is numbers separated by commas, or `none`. `rico trace check` compares the table with `PLAN.md` and `SCENARIOS.md`"
         ],
         "must": [
-          "| Item | Plan step | Code | Test | Review | Acceptance |"
+          "| Item | Plan step | Code | Test | Review | Acceptance |",
+          "numbers separated by commas"
         ]
       },
       {
@@ -174,10 +179,11 @@
         ],
         "holds": [
           "First line `# <KEY>: scenarios proposed on <date>`, changed by the session to `validated on <date>` once the user validated them",
-          "`## C-n: <what the item says>`, then its numbered scenarios; `## Not covered` at the end"
+          "`## C-n: <what the item says>`, then its numbered scenarios; `## Not covered` at the end, one line `- C-n: <why>` per item no test can check"
         ],
         "must": [
-          "# <KEY>: scenarios proposed on <date>"
+          "# <KEY>: scenarios proposed on <date>",
+          "- C-n: <why>"
         ]
       },
       {

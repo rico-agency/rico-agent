@@ -45,6 +45,8 @@ Run it here, by reading the files (no agent), before the first step coded in thi
 | Blind spots | a blind spot of the plan is neither sent to a step nor accepted |
 | Order | a step, or the story, comes `after:` one that is not `done` |
 
+With a `TRACE.md`, first run `rico trace check <KEY>` in the checkout: the CLI compares `TRACE.md`, `PLAN.md` and `SCENARIOS.md`, not you. Exit 1: each line it prints is blocking, under Coverage. Exit 0 does not replace the table above: it says the links exist, not that the questions are answered.
+
 All clear: write `readiness: ok (<date>)` at the top of `PLAN.md`, say it in one line and go on.
 
 Otherwise, **stop**: code nothing, but propose. Show the table with, per blocking check, the item concerned (`C-n`, step or question number) and one concrete proposal that would settle it: the recommended answer to an open question (with its source, never an invented business rule), the step to add or complete (files, tests, completion criterion), the wording of a missing criterion, where a blind spot goes. Nothing is written yet.
@@ -63,7 +65,7 @@ After "Validate": status `in progress` in `PLAN.md`, then run the zone's code ag
 
 Check here, without taking the agent at its word (including the step's `D-n` decisions, through their "Checkable by" when quick):
 
-- `git diff` limited to the planned files; any extra file is flagged.
+- Files: run `rico trace files <KEY>` in the checkout: it compares what git says changed since the plan was validated with the files the plan names. Exit 0: say "files in the plan" in the stop below. Exit 1: see "A file outside the plan". Exit 2 (no `baseline_revision` in `PLAN.md`): compare `git diff` with the planned files yourself, and say so.
 - Expected tests: if `.rico/tickets/<KEY>/EXPECT.lock` exists, run `rico expect check <KEY>` in the checkout. Exit 0: say "expected tests unchanged" in the stop below. Exit 1: see "A locked test changed".
 - Analysis and tests of the zone rerun (commands of the sheet).
 - `TRACE.md`: the lines of this step have their Code and Test columns filled (fill them yourself if the user coded the step); an item left with `none` as test is said in the stop below.
@@ -75,7 +77,7 @@ Check here, without taking the agent at its word (including the step's `D-n` dec
 
 Then "What now?": "Validate" (go to the commit), "Correct" (rerun the same agent with its `sessionID` and the feedback), "Stop" (step left `in progress`, go to the wrap-up), plus "I'll code it myself" (`dev-assistant`, then check the user's work).
 
-No commit is proposed while `rico expect check` exits 1.
+No commit is proposed while `rico expect check` or `rico trace files` exits 1.
 
 Commit: full message in the sheet's format (plan title adjusted to the diff) and included files, options "Validate" (commit), "Correct" (the message or the files), "Stop" (do not commit). Then `done (<short sha>)` in `PLAN.md`.
 
@@ -87,7 +89,7 @@ For each step:
 
 1. Run `dev-assistant` on the step (paths of `ANALYSIS.md` and `PLAN.md`, step number, zone) and show its guide: where, what, how (model to imitate `path:line`), pitfall, check. Status `in progress` in `PLAN.md`.
 2. Wait for the user to say they are done. Answer their questions in the meantime, without writing code in the repository unless they explicitly ask for it on a specific point.
-3. Check their work like an agent's: `git diff` limited to the planned files, `rico expect check <KEY>` if the ticket has expected tests, analysis and tests of the zone rerun, step's done criterion met; note what is missing or deviates from the zone's rules, with `path:line`, without correcting.
+3. Check their work like an agent's: `rico trace files <KEY>` for the files, `rico expect check <KEY>` if the ticket has expected tests, analysis and tests of the zone rerun, step's done criterion met; note what is missing or deviates from the zone's rules, with `path:line`, without correcting.
 4. "What now?": "Validate" (commit, same rules as above), "Correct" (the user takes over, back to point 3), "Stop", plus "The agent corrects" (zone's code agent on the findings). "The agent codes the rest" is said as a free answer.
 
 ### Autonomous mode
@@ -95,7 +97,7 @@ For each step:
 After the plan validation (always asked): chain the remaining steps without preview or question, with the zone's code agent for each (failing that `dev`).
 
 - Same checks at each step, one local commit per step, `done (<short sha>)` in `PLAN.md`.
-- Stop and come back to the user at the first red test after a fix, at a locked test changed (`rico expect check` exits 1), at the first file outside the plan, at an open question that affects the step, or at any question from an agent.
+- Stop and come back to the user at the first red test after a fix, at a locked test changed (`rico expect check` exits 1), at the first file outside the plan (`rico trace files` exits 1), at an open question that affects the step, or at any question from an agent.
 - Never push. Return the list of commits, what was not checked and the doubtful points.
 - Inside `/build`, the mode holds after the code: the review, its fixes, the selftest and the draft of the PR follow without a question, as its section 3 bis says.
 
@@ -104,6 +106,12 @@ After the plan validation (always asked): chain the remaining steps without prev
 `rico expect check` exits 1: a file the user validated and locked changed, or is missing. The CLI says so, not an agent. In any mode, stop here: no commit, no next step.
 
 Show what the CLI printed: each file and its diff against the locked version. Question "A locked test was changed. What now?": "Correct" (the locked version comes back: `git restore --source=<revision> -- <file>`, with the revision the CLI names, for these files only; then rerun the same code agent with its `sessionID`: its code must pass the test as it was), "Stop", plus "Accept and lock again" (the user gives the reason: the rule changed, the test was wrong; run `rico expect unlock <KEY> --reason "<their words>"`, which the AI tool asks the user about, then `rico expect lock <KEY> <every locked file> --reason "<their words>"`, which keeps a dated line of history; the new test goes in this step's commit; add at the end of `SCENARIOS.md`, if it exists, a line `Changed on <date>: <file>, <their words>`, since the file no longer says what that test says). Never choose for the user, not even in autonomous mode, and never get around the lock: no `chmod`, no script that writes, moves or deletes a locked file, no `rico expect unlock` without the user's answer here. Without a revision (the lock was not committed), "Correct" is done by hand: say so.
+
+### A file outside the plan
+
+`rico trace files` exits 1: a file changed that no step of the plan names. The CLI says so, not an agent. In any mode, stop here: no commit, no next step.
+
+Show what the CLI printed, and for each file what changed in it, in one sentence. Question "A file outside the plan changed. What now?": "Correct" (rerun the same code agent with its `sessionID`: the step is done within its files, and this file comes back as it was), "Stop", plus "Accept" (the user says why; add a line `Accepted outside the plan: \`<path>\` (<their words>, <date>)` in the section of this step in `PLAN.md`, then run the command again). Never add that line without the user's answer here, not even in autonomous mode. A file that carries a behavior nobody described is a change along the way, below: say so instead.
 
 ### Change along the way
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **The command checks the follow-up of a ticket.** The table that follows each rule of a ticket to its step and its test was written by agents and checked by an agent. `rico trace check <ticket>` now reads `TRACE.md`, `PLAN.md` and `SCENARIOS.md` and says which rule has no step, which step does not exist, and which rule has neither a scenario nor a reason. `rico trace files <ticket>` compares what git says changed since the plan was validated with the files the plan names: a file outside the plan is named, and you decide whether it stays. The plan, the code and the review run them; nothing is written and no AI is asked.
+
+### Changed
+
+- **The form of the plan and of the table is fixed.** The steps are the first table of the plan, each line starting with its number and naming its rules; the files a step touches are written with their path; a rule's steps are numbers separated by commas. The agents wrote them this way most of the time: it is now asked, so that the command can read them. The lock of the expected tests does not change.
+
 ## 0.3.1 — 2026-12-23
 
 The scenarios you validate are kept in a file. To get it: `npm update -g rico-agent`, then in each project `rico update`.

@@ -50,12 +50,13 @@ Otherwise, do the full analysis (steps 1 to 4 and output above, blind spots incl
 
 Write the output in `.rico/tickets/<KEY>/ANALYSIS.md`, with what the sheet requires for the mockup (the dev agents have no access to it).
 
-Then `.rico/tickets/<KEY>/PLAN.md`, a table of commit-sized steps, in the order of the sheet's zones:
+Then `.rico/tickets/<KEY>/PLAN.md`, a table of commit-sized steps, in the order of the sheet's zones. The form below is fixed, whatever the language of the titles: `rico trace` reads it, and a line it cannot read stops the ticket.
 
+- The steps are one table, the first of the file: each line starts with the step number alone, and one column lists the items `C-n` the step implements. Then one section per step, with what follows.
 - No., short title, zone, status (`to do`).
-- Touched files and what changes in each.
+- Touched files and what changes in each. Each file is written with its path from the repository root, in backticks (`web/app.py`; a folder ends with `/`): what git says changed is compared with these paths.
 - The file to imitate: one neighbor of the same type and its test (`path`), among those you read. The code agent reads it instead of searching for one.
-- Tests to add or adapt.
+- Tests to add or adapt, with their path the same way.
 - Verifiable completion criterion.
 - Decisions involved (`D-n`) and contracts touched.
 - Commit title in the sheet's format.
@@ -66,8 +67,8 @@ Then `.rico/tickets/<KEY>/TRACE.md`, the traceability table of the ticket: one l
 
 `| Item | Plan step | Code | Test | Review | Acceptance |`
 
-- **Item**: each business rule and acceptance criterion of `ANALYSIS.md`, numbered `C-1`, `C-2`… (number them the same way in `ANALYSIS.md`). One line each, never grouped.
-- **Plan step**: the step number(s) that implement it, and the same ids in the step of `PLAN.md`. An item with no step is written `none` and listed in the blind spots: it is either a missing step or a question.
+- **Item**: each business rule and acceptance criterion of `ANALYSIS.md`, numbered `C-1`, `C-2`… (number them the same way in `ANALYSIS.md`). One line each, never grouped; the line starts with the id. A decision `D-n` the ticket must respect may have its own line, with its step.
+- **Plan step**: the step number(s) that implement it, written as numbers separated by commas (`2, 3`) and nothing else, and the same ids in the line of that step in `PLAN.md`: the two must say the same thing. An item with no step is written `none` and listed in the blind spots: it is either a missing step or a question.
 - The four other columns stay empty: the code agent, the review and the acceptance testing fill them.
 
 When you correct the plan, correct the table with it. Ids are never renumbered.

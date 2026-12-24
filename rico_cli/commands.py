@@ -14,7 +14,7 @@ from .ui import ask, choose, confirm, interactive, say, tr
 from .sources import sources
 from .config import cfg_path, default_model, load_cfg, resolved, save_cfg, tiers_of
 from .build import build, with_prefix
-from . import expect, guards
+from . import expect, guards, trace
 from .install import (ENTRY_MARK, apply_install, blocked, drop_dead, foreign_link, git_dir, link_rico, owned, plan_install, rico_line,
                       exclude_in_git, shared_lines, targets, unexclude)
 from .integrations import connect
@@ -327,6 +327,20 @@ def cmd_expect(args):
             expect.fail(EXPECT_USAGE)
         if expect.selftest(root, target, opts["--run"], minutes * 60):
             sys.exit(1)
+
+
+TRACE_USAGE = "rico trace check <KEY> [project]\n       rico trace files <KEY> [project]"
+
+
+def cmd_trace(args):
+    """rico trace check|files: the follow-up of a ticket, checked by the CLI (exit 1 when a link is missing or a file is outside the plan)."""
+    if len(args) not in (2, 3) or args[0] not in ("check", "files"):
+        expect.fail(TRACE_USAGE)
+    project = args[2] if len(args) == 3 else current_project()
+    cfg = load_cfg(project) or sys.exit(f"Unknown project: {project}")
+    folder = trace.folder(project, args[1])
+    if trace.check(folder) if args[0] == "check" else trace.files(expect.repo_root(cfg), folder):
+        sys.exit(1)
 
 
 def cmd_guard(args):
