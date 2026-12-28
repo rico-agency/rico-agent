@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.3 — 2026-12-28
+
+You validate the scenarios before any test is written, and the plan says what it took from the refinement. To get it: `npm update -g rico-agent`, then `rico update` in each project.
 
 ### Changed
 
