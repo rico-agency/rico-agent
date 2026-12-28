@@ -110,7 +110,13 @@
           "analyst"
         ],
         "purpose": "Business rules and acceptance criteria, numbered `C-n`, with the affected code and the questions.",
-        "kept": "ticket"
+        "kept": "ticket",
+        "holds": [
+          "If the ticket was refined, a section \"From the refinement\": one line per criterion of the story and per answer obtained, with its `C-n` or step, or `not taken: <why>`"
+        ],
+        "must": [
+          "From the refinement"
+        ]
       },
       {
         "path": "tickets/<KEY>/PLAN.md",
@@ -172,13 +178,13 @@
         "written_by": [
           "qa"
         ],
-        "purpose": "The scenarios of the expected tests as a person reads them: one heading per item, each scenario in given, when and then with the values to check in bold and the `file:line` of its test. What the user validated before the lock, kept after the session.",
+        "purpose": "The scenarios of the expected tests as a person reads them: one heading per item, each scenario in given, when and then with the values to check in bold. What the user validates before any test is written; the tests are then written from it, and each scenario gets the `file:line` of its test. Kept after the session.",
         "kept": "ticket",
         "then_filled_by": [
           "session"
         ],
         "holds": [
-          "First line `# <KEY>: scenarios proposed on <date>`, changed by the session to `validated on <date>` once the user validated them",
+          "First line `# <KEY>: scenarios proposed on <date>`, changed by the session to `validated on <date>` once the user validated them, before the tests are written",
           "`## C-n: <what the item says>`, then its numbered scenarios; `## Not covered` at the end, one line `- C-n: <why>` per item no test can check"
         ],
         "must": [

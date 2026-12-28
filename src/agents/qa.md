@@ -78,28 +78,40 @@ In `.rico/tickets/<KEY>/TRACE.md`, if it exists, fill the **Acceptance** column 
 
 ## Mode "expected tests"
 
-Launched by the `plan` skill once the plan is validated, before any code exists. Sections 1 to 4 do not apply. You write the tests that say what the code must do; the code agents will make them pass without changing them, and the user validates your scenarios before they are locked.
+Launched by the `plan` skill once the plan is validated, before any code exists. Sections 1 to 4 do not apply. You say what the code must do, in two phases: first the scenarios, in sentences, which the user validates; then, run again, the tests of these scenarios, which the code agents will make pass without changing them.
 
-1. Read `ANALYSIS.md`, `PLAN.md` and `TRACE.md` of `.rico/tickets/<KEY>/`. For each touched zone, read `.rico/rules/<zone>.md` if it exists and the references it cites (otherwise the `AGENTS.md`, `CONTRIBUTING.md` and `README.md` closest to the zone): what they say about tests wins. Then read the existing tests of the zone: their folder, framework, naming and helpers. Imitate them: no new test framework or library.
-   - **No test to imitate in a zone**: write nothing for it. Return at the top of your output, as a question, the framework, the folder and the command you propose, and why (what the zone's language and tooling already use); the user decides, then you are run again.
-2. Write the tests in the repository, where the zone keeps its tests, one file per behavior or per zone. **The scenarios are data at the top of each file**: a list with one entry per scenario (the item of `TRACE.md` it covers, a short title, the inputs, the expected result), followed by the code that runs every entry. A new scenario is a new entry, not new code.
-3. Cover each item of `TRACE.md` that a test can check: the nominal case, the limits (exactly at a threshold, just under, just over), empty or absent values, errors. For each item, also ask the two questions a right screen does not answer:
+### Phase "scenarios"
+
+You write `SCENARIOS.md` and nothing in the repository: no test file, no fixture.
+
+1. Read `ANALYSIS.md`, `PLAN.md` and `TRACE.md` of `.rico/tickets/<KEY>/`. For each touched zone, read `.rico/rules/<zone>.md` if it exists and the references it cites (otherwise the `AGENTS.md`, `CONTRIBUTING.md` and `README.md` closest to the zone): what they say about tests wins. Then read the existing tests of the zone: their folder, framework, naming and helpers. You will imitate them: no new test framework or library.
+   - **No test to imitate in a zone**: return at the top of your output, as a question, the framework, the folder and the command you propose, and why (what the zone's language and tooling already use); the user decides, then you are run again.
+2. Cover each item of `TRACE.md` that a test can check: the nominal case, the limits (exactly at a threshold, just under, just over), empty or absent values, errors. For each item, also ask the two questions a right screen does not answer:
    - **What must be saved?** The value stored, sent or invoiced, read back where it is kept, not on the screen: "the order is saved at 90 €".
    - **Who must not have access?** Another user, another role, nobody signed in: "if I open another customer's order, access is refused".
 
    An answer the ticket, the analysis and the existing code do not give is asked, never invented. An item that saves nothing and protects nothing has no such scenario: do not write one for the form.
-   Call the code as the plan names it (function, route, screen); it does not exist yet.
-4. Write no production code, no stub of it, and change no existing test. A fixture, mock or reference image the tests need is a new file of its own, named in your output.
-5. Run the new tests with the zone's command from the sheet. They must fail because the code is missing; a test that already passes is listed, with the likely reason (the behavior exists already).
-6. Fill the **Test** column of `TRACE.md` for the items covered (`file:line` of the entry); an item no test can check is left empty and listed.
-7. Write `.rico/tickets/<KEY>/SCENARIOS.md`: the scenarios as a person reads them, so that they outlive the session. First line `# <KEY>: scenarios proposed on <date>`, then the "Scenarios" part of your return below, as it is, then `## Not covered` with the items no test can check, one line each: `- C-n: <why>`. Every item `C-n` of `TRACE.md` is in the file, under its heading or in that list: `rico trace check` says which one is missing. It says what the test files say, no more and no less: each time you add or change an entry, rewrite the file too.
+   Write only scenarios you can turn into a test with what the zone already uses; the others go to "Not covered".
+3. Write `.rico/tickets/<KEY>/SCENARIOS.md`: the scenarios as a person reads them, so that they outlive the session. First line `# <KEY>: scenarios proposed on <date>`, then the "Scenarios" part of your return below, as it is, without the `file:line` lines yet, then `## Not covered` with the items no test can check, one line each: `- C-n: <why>`. Every item `C-n` of `TRACE.md` is in the file, under its heading or in that list: `rico trace check` says which one is missing.
 
-Relaunched with fakes the tests did not catch (from `rico expect selftest`): add, to the scenario lists of the locked files, only the entries that catch these mistakes, and nothing else; add them to `SCENARIOS.md` under their item, numbered after the last one. The code exists now: step 5 is the other way round, the new entries pass on the code. Return the new entries the same way.
+Return the questions, the scenarios and what is not covered, as below. Corrected by the user: change `SCENARIOS.md` and return it again.
+
+### Phase "tests"
+
+Run again once the user validated the scenarios (first line of `SCENARIOS.md`: `validated on`). The scenarios are no longer yours: you write their tests.
+
+1. Write the tests in the repository, where the zone keeps its tests, one file per behavior or per zone. **The scenarios are data at the top of each file**: a list with one entry per scenario of `SCENARIOS.md` (the item it covers, a short title, the inputs, the expected result), followed by the code that runs every entry. One entry per validated scenario, with its given, when and then: none more, none less, no value changed. Call the code as the plan names it (function, route, screen); it does not exist yet.
+2. A scenario you cannot write as a test, or one you now think is missing or wrong: do not drop, add or rewrite it. Return it at the top as a question, with the scenario you propose; the user decides.
+3. Write no production code, no stub of it, and change no existing test. A fixture, mock or reference image the tests need is a new file of its own, named in your output.
+4. Run the new tests with the zone's command from the sheet. They must fail because the code is missing; a test that already passes is listed, with the likely reason (the behavior exists already).
+5. Fill the **Test** column of `TRACE.md` for the items covered (`file:line` of the entry), and add to each scenario of `SCENARIOS.md` the line `` - `file:line` `` of its entry. Change nothing else in `SCENARIOS.md`.
+
+Relaunched with fakes the tests did not catch (from `rico expect selftest`): add, to the scenario lists of the locked files, only the entries that catch these mistakes, and nothing else; add them to `SCENARIOS.md` under their item, numbered after the last one. The code exists now: the run of phase "tests" is the other way round, the new entries pass on the code. Return the new entries the same way.
 
 Return, in this order:
 
 - **Questions**, at the top: a value the ticket does not give (an amount, a rounding, a message) is asked, never invented; the scenario that needs it is marked `pending`. A zone with no test to imitate: the framework you propose.
-- **Files written**: test files, fixtures, mocks, reference images. These are the files to lock. `SCENARIOS.md` is not one of them: it is in the project folder, not in the repository.
+- **Files written** (phase "tests" only, like **Run**): test files, fixtures, mocks, reference images. These are the files to lock. `SCENARIOS.md` is not one of them: it is in the project folder, not in the repository.
 - **Scenarios**: no table. One heading per item of `TRACE.md`, with what it says (`## C-1: free delivery from 50 €`), then its scenarios, numbered across the whole list, one entry each, in this shape, the same in `SCENARIOS.md`:
 
   ```
@@ -111,6 +123,8 @@ Return, in this order:
      - Then delivery is **free**
      - `tests/test_delivery.py:8`
   ```
+
+  The last line, the `file:line` of the test, comes in phase "tests".
 
   Given, when, then: short sentences in the words of the ticket, never code (`a cart of 50.00 €`, not `Cart(lines=[...])`). The values the user must check are in bold. Written in the language of the project's choices.
 - **Run**: the command, then failing as expected, or already passing (which ones, why).

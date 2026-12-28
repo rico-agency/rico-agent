@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **You validate the scenarios before any test is written.** The qa agent used to write the tests and their scenarios together, and you validated both at once. It now writes the scenarios alone, in sentences; the reviewer checks them; you validate or correct them; only then are the tests written, one per validated scenario and none more. The reviewer then checks that each test says what its scenario says. A scenario that would change after your validation comes back to you: no agent adds, removes or rewrites one.
+- **The plan says what it took from the refinement.** When a ticket went through `/rico-refinement`, the analysis has a "From the refinement" section: each criterion of the story and each answer obtained, with the rule or the step that takes it, or the reason it was not taken. The reviewer checks it, and you see it when you validate the plan.
+
 ## 0.3.2 — 2026-12-24
 
 The command now checks that every rule of a ticket is followed, and that the code stayed in the plan. To get it: `npm update -g rico-agent`, then `rico update` in each project.

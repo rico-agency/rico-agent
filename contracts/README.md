@@ -69,6 +69,8 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 
 **`tickets/<KEY>/ANALYSIS.md`** — Business rules and acceptance criteria, numbered `C-n`, with the affected code and the questions.
 
+- If the ticket was refined, a section "From the refinement": one line per criterion of the story and per answer obtained, with its `C-n` or step, or `not taken: <why>`
+
 **`tickets/<KEY>/PLAN.md`** — Commit-sized steps. The code follows it step by step.
 
 - At the top: `baseline_revision` once validated, `expected:` once the expected tests are locked or declined, `readiness:` after the gate, `quick: true` on the short path
@@ -84,9 +86,9 @@ Agents do not talk to each other: one writes a file, the next one reads it. This
 
 **`tickets/<KEY>/RETRO.md`** — Trace that the retro of the ticket was done: its date and the lessons kept. `rico clean` asks for it before it deletes the ticket's folder.
 
-**`tickets/<KEY>/SCENARIOS.md`** — The scenarios of the expected tests as a person reads them: one heading per item, each scenario in given, when and then with the values to check in bold and the `file:line` of its test. What the user validated before the lock, kept after the session.
+**`tickets/<KEY>/SCENARIOS.md`** — The scenarios of the expected tests as a person reads them: one heading per item, each scenario in given, when and then with the values to check in bold. What the user validates before any test is written; the tests are then written from it, and each scenario gets the `file:line` of its test. Kept after the session.
 
-- First line `# <KEY>: scenarios proposed on <date>`, changed by the session to `validated on <date>` once the user validated them
+- First line `# <KEY>: scenarios proposed on <date>`, changed by the session to `validated on <date>` once the user validated them, before the tests are written
 - `## C-n: <what the item says>`, then its numbered scenarios; `## Not covered` at the end, one line `- C-n: <why>` per item no test can check
 
 **`tickets/<KEY>/EXPECT.lock`** — The expected tests of the ticket, locked: one fingerprint per file, the commit they were locked at, and a dated line per later change. Written by `rico expect lock`, checked by `rico expect check`, never edited by hand.

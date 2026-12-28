@@ -44,7 +44,7 @@ One line per blind spot with the follow-up: addition to the plan, question, or a
 
 ## Mode "build"
 
-If `.rico/tickets/<KEY>/REFINEMENT.md` exists, start from it (with `REFINEMENT-ANALYSIS.md`): its answers take precedence over the ticket, its open questions stay in the output, its blind spots are taken up and completed, and only the requested story is planned.
+If `.rico/tickets/<KEY>/REFINEMENT.md` exists, start from it (with `REFINEMENT-ANALYSIS.md`): its answers take precedence over the ticket, its open questions stay in the output, its blind spots are taken up and completed, and only the requested story is planned. Then write in `ANALYSIS.md` a section **From the refinement**: one line per criterion of the story and per answer obtained, with the item `C-n` or the step that takes it, or `not taken: <why>`. Nothing of the refinement disappears without a line here.
 
 Otherwise, do the full analysis (steps 1 to 4 and output above, blind spots included): it is the only analysis of the ticket.
 
